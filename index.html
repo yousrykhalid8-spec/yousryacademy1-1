@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YOUSRY ACADEMY | منصة يسري التعليمية</title>
+    <script>try{if(localStorage.getItem("yousry_bw_mode")==="1")document.documentElement.classList.add("bw-mode");}catch(e){}</script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -227,6 +228,55 @@
             box-shadow: 0 14px 30px rgba(16, 185, 129, 0.6);
         }
 
+
+        /* ===== أبيض وأسود للزائر ===== */
+        html.bw-mode::after {
+            content: ''; position: fixed; inset: 0; background: #ffffff;
+            mix-blend-mode: saturation; pointer-events: none; z-index: 2147483000;
+        }
+        @supports not (mix-blend-mode: saturation) { html.bw-mode { filter: grayscale(1); } }
+
+        /* ===== الخلفية المتحركة الخفيفة ورا المساعد ===== */
+        .ai-bg-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; opacity: .6; }
+        .ai-orb { position: absolute; border-radius: 9999px; filter: blur(26px); will-change: transform; }
+        .ai-orb-1 { width: 190px; height: 190px; top: -46px; right: -34px; background: rgb(var(--brand-500) / 0.55); animation: ai-drift-a 26s ease-in-out infinite; }
+        .ai-orb-2 { width: 150px; height: 150px; bottom: -34px; left: -26px; background: rgb(var(--brand2-500) / 0.45); animation: ai-drift-b 34s ease-in-out infinite; }
+        .ai-orb-3 { width: 120px; height: 120px; top: 46%; left: 38%; background: rgb(var(--brand-300) / 0.35); animation: ai-drift-c 40s ease-in-out infinite; }
+        .ai-ring { position: absolute; border-radius: 9999px; border: 1px solid rgb(var(--brand-500) / 0.22); will-change: transform; }
+        .ai-ring-1 { width: 270px; height: 270px; top: -80px; left: -70px; animation: ai-spin 70s linear infinite; }
+        .ai-ring-2 { width: 350px; height: 350px; bottom: -130px; right: -100px; border-color: rgb(var(--brand-400) / 0.16); animation: ai-spin 95s linear infinite reverse; }
+        @keyframes ai-drift-a { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-18px,24px,0) scale(1.08); } }
+        @keyframes ai-drift-b { 0%,100% { transform: translate3d(0,0,0) scale(1.05); } 50% { transform: translate3d(20px,-16px,0) scale(0.95); } }
+        @keyframes ai-drift-c { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(-24px,-20px,0); } }
+        @keyframes ai-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        #ai-chat-messages { position: relative; z-index: 1; }
+        html.adm-motion-off .ai-bg-layer { display: none !important; }
+        @media (prefers-reduced-motion: reduce) { .ai-bg-layer { display: none !important; } }
+
+        /* ===== مرفقات المساعد ===== */
+        .ai-thumb { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; border: 2px solid rgb(var(--brand-500) / 0.55); }
+        .ai-rec-bars { display: flex; align-items: center; gap: 3px; height: 18px; }
+        .ai-rec-bars span { width: 3px; height: 100%; border-radius: 9999px; background: rgb(var(--brand-400)); animation: wave-bar 0.75s ease-in-out infinite; }
+
+        /* ===== لوحة الأدمن ===== */
+        #accent-dots { display: none !important; }
+        body.adm-open #accent-dots { display: flex !important; }
+        .adm-swatch { width: 100%; height: 40px; border-radius: 12px; border: 1px solid rgba(148,163,184,.35); background: transparent; cursor: pointer; padding: 2px; }
+
+        /* ===== اللون الثانوي ===== */
+        html[data-adm-sec] .adm-sec-grad {
+            background-image: linear-gradient(to left, rgb(var(--brand2-800)), rgb(var(--brand2-600)), rgb(var(--brand2-700))) !important;
+        }
+
+        /* ===== الخلفية ولون النص المختارين ===== */
+        html[data-adm-bg] body { background-color: rgb(var(--adm-bg)) !important; }
+        html[data-adm-bg] #external-landing-view { background-image: none !important; background-color: rgb(var(--adm-bg)) !important; }
+        html.dark[data-adm-bg] .bg-midnight-950 { background-color: rgb(var(--adm-bg-950)) !important; }
+        html.dark[data-adm-bg] .bg-midnight-900 { background-color: rgb(var(--adm-bg-900)) !important; }
+        html.dark[data-adm-bg] .bg-midnight-850 { background-color: rgb(var(--adm-bg-850)) !important; }
+        html.dark[data-adm-bg] .bg-midnight-800 { background-color: rgb(var(--adm-bg-800)) !important; }
+        html[data-adm-text] body { color: rgb(var(--adm-text)) !important; }
+        html[data-adm-text] .text-slate-100, html[data-adm-text] .text-slate-200 { color: rgb(var(--adm-text)) !important; }
     </style>
 
 <style id="yousry-polish-v2">
@@ -290,8 +340,176 @@
   }
   #room-chat-messages > div { animation: fade-up-in .35s ease both; }
 </style>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%23070b09'/><text x='32' y='46' font-size='36' font-family='serif' font-weight='700' text-anchor='middle' fill='%2322c55e'>ي</text></svg>">
+<style id="ysr-neon">
+/* ================= هوية نيون: فحمي + أخضر ================= */
+html.dark { background-color: rgb(var(--adm-bg, 7 11 9)); }
+html.dark body { background-color: transparent !important; background-image: none !important; }
+body { position: relative; z-index: 1; }
+#external-landing-view { background-image: none !important; background-color: transparent !important; }
+
+#ysr-grid, #ysr-glow { position: fixed; z-index: -1; pointer-events: none; }
+#ysr-glow {
+    inset: 0;
+    background:
+        radial-gradient(760px 420px at 85% -10%, rgb(var(--brand-500) / .17), transparent 62%),
+        radial-gradient(700px 440px at -10% 18%, rgb(var(--brand-600) / .13), transparent 60%),
+        radial-gradient(640px 420px at 50% 116%, rgb(var(--brand-500) / .10), transparent 62%);
+}
+#ysr-grid {
+    inset: -48px;
+    opacity: .55;
+    background-image:
+        linear-gradient(to right, rgb(var(--brand-500) / .085) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(var(--brand-500) / .085) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: ysr-grid-drift 30s linear infinite;
+    -webkit-mask-image: radial-gradient(circle at 50% 26%, #000 0%, rgba(0,0,0,.42) 56%, transparent 88%);
+    mask-image: radial-gradient(circle at 50% 26%, #000 0%, rgba(0,0,0,.42) 56%, transparent 88%);
+}
+@keyframes ysr-grid-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,-48px,0); } }
+html:not(.dark) #ysr-grid {
+    background-image:
+        linear-gradient(to right, rgb(var(--brand-600) / .10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(var(--brand-600) / .10) 1px, transparent 1px);
+}
+html:not(.dark) #ysr-glow { opacity: .55; }
+
+/* ================= اللوجو الكاليجرافي ================= */
+.ysr-logo { display: inline-flex; align-items: center; gap: .55rem; }
+.ysr-logo-mark {
+    width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+    font-family: 'Aref Ruqaa', 'Cairo', serif; font-weight: 700; font-size: 21px; color: #03140a;
+    background: linear-gradient(145deg, rgb(var(--brand-200)), rgb(var(--brand-500)));
+    box-shadow: 0 0 0 1px rgb(var(--brand-300) / .6), 0 12px 34px -12px rgb(var(--brand-500) / .95);
+}
+.ysr-word {
+    font-family: 'Aref Ruqaa', 'Cairo', serif; font-size: 25px; line-height: 1.05; letter-spacing: .4px;
+    background: linear-gradient(180deg, rgb(var(--brand-100)), rgb(var(--brand-400)));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 14px rgb(var(--brand-500) / .5));
+}
+.ysr-word-sub {
+    display: block; font-family: 'Outfit', 'Cairo', sans-serif; font-size: 9px; letter-spacing: .26em;
+    color: rgb(var(--brand-400) / .95); font-weight: 800; margin-top: 3px;
+}
+
+/* ================= مكعب 3D ================= */
+.ysr-cube-stage { --cube: 132px; width: var(--cube); height: var(--cube); margin: 0 auto; perspective: 900px; }
+.ysr-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: ysr-spin 26s linear infinite; }
+.ysr-face {
+    position: absolute; inset: 0; border-radius: 10px;
+    background-image:
+        linear-gradient(to right, rgba(0,0,0,.30) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,0,0,.30) 1px, transparent 1px),
+        linear-gradient(140deg, rgb(var(--brand-400) / .92), rgb(var(--brand-800) / .96));
+    background-size: 33.34% 100%, 100% 33.34%, 100% 100%;
+    border: 1px solid rgb(var(--brand-300) / .5);
+    box-shadow: inset 0 0 26px rgb(var(--brand-500) / .35);
+}
+.ysr-f1 { transform: translateZ(calc(var(--cube) / 2)); }
+.ysr-f2 { transform: rotateY(180deg) translateZ(calc(var(--cube) / 2)); }
+.ysr-f3 { transform: rotateY(90deg) translateZ(calc(var(--cube) / 2)); }
+.ysr-f4 { transform: rotateY(-90deg) translateZ(calc(var(--cube) / 2)); }
+.ysr-f5 { transform: rotateX(90deg) translateZ(calc(var(--cube) / 2)); }
+.ysr-f6 { transform: rotateX(-90deg) translateZ(calc(var(--cube) / 2)); }
+@keyframes ysr-spin {
+    from { transform: rotateX(-20deg) rotateY(0deg); }
+    to   { transform: rotateX(-20deg) rotateY(360deg); }
+}
+.ysr-cube-halo {
+    width: 210px; height: 46px; margin: -14px auto 0; border-radius: 9999px;
+    background: radial-gradient(closest-side, rgb(var(--brand-500) / .35), transparent 75%);
+    filter: blur(6px);
+}
+
+/* ================= لمسات نيون على العناصر ================= */
+.neon-btn { box-shadow: 0 14px 40px -14px rgb(var(--brand-500) / .95), inset 0 0 0 1px rgb(var(--brand-200) / .28) !important; }
+html.dark h1 span.text-transparent {
+    background-image: linear-gradient(to left, rgb(var(--brand-200)), rgb(var(--brand-400)), rgb(var(--brand-600))) !important;
+    filter: drop-shadow(0 0 20px rgb(var(--brand-500) / .35));
+}
+html.dark .rounded-3xl.shadow-xl {
+    border-color: rgb(var(--brand-500) / .18) !important;
+    box-shadow: 0 26px 64px -34px rgba(0,0,0,.95), 0 0 0 1px rgb(var(--brand-500) / .10) !important;
+}
+html.dark .bg-white.dark\:bg-midnight-900 { background-color: rgb(var(--adm-bg-900, 12 18 15)) !important; }
+
+/* ================= سوشيال دايري ملوّن ================= */
+#footer-ext-fb-link span:last-child, #footer-int-fb-link span:last-child { background: #1877F2 !important; color: #fff !important; }
+#footer-ext-ig-link span:last-child, #footer-int-ig-link span:last-child { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888) !important; color: #fff !important; }
+#footer-ext-yt-link span:last-child, #footer-int-yt-link span:last-child { background: #FF0000 !important; color: #fff !important; }
+#app-footer a[href^="https://wa.me"] span:last-child { background: #25D366 !important; color: #fff !important; }
+#app-footer a[id$="-fb-link"] span:last-child,
+#app-footer a[id$="-ig-link"] span:last-child,
+#app-footer a[id$="-yt-link"] span:last-child,
+#app-footer a[href^="https://wa.me"] span:last-child {
+    width: 34px !important; height: 34px !important; border-radius: 9999px !important;
+    display: inline-flex !important; align-items: center; justify-content: center !important;
+    font-size: 15px !important; box-shadow: 0 10px 22px -12px rgba(0,0,0,.95);
+}
+#app-footer a[id$="-fb-link"], #app-footer a[id$="-ig-link"], #app-footer a[id$="-yt-link"] { flex-direction: row-reverse; }
+
+/* ================= إيقاف الحركة ================= */
+html.adm-motion-off #ysr-grid, html.adm-motion-off .ysr-cube { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #ysr-grid, .ysr-cube { animation: none !important; } }
+@media (max-width: 420px) { .ysr-cube-stage { --cube: 112px; } }
+
+/* ================= هيدر زجاجي داكن ================= */
+#external-landing-view header.adm-sec-grad {
+    background-image: linear-gradient(180deg, rgba(9,17,13,.94), rgba(5,10,7,.94)) !important;
+    border: 1px solid rgb(var(--brand-500) / .30) !important;
+    box-shadow: 0 20px 54px -28px rgb(var(--brand-500) / .95), inset 0 1px 0 rgb(var(--brand-200) / .10) !important;
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+#top-header.adm-sec-grad {
+    background-image: linear-gradient(180deg, rgba(9,17,13,.96), rgba(5,10,7,.96)) !important;
+    border-width: 0 0 1px 0 !important;
+    border-color: rgb(var(--brand-500) / .30) !important;
+    box-shadow: 0 16px 44px -26px rgb(var(--brand-500) / .95) !important;
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+#external-landing-view header button { background-color: rgba(255,255,255,.08) !important; }
+#external-landing-view header button:hover { background-color: rgba(255,255,255,.16) !important; }
+
+/* ================= ضبط اللوجو ================= */
+.ysr-logo { gap: .7rem; }
+.ysr-word { font-size: 27px; }
+.ysr-word-sub { font-size: 8px; letter-spacing: .17em; white-space: nowrap; }
+
+/* ================= الجريد أوضح ================= */
+#ysr-grid {
+    opacity: .9;
+    background-image:
+        linear-gradient(to right, rgb(var(--brand-500) / .13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(var(--brand-500) / .13) 1px, transparent 1px);
+    -webkit-mask-image: radial-gradient(circle at 50% 34%, #000 0%, rgba(0,0,0,.6) 64%, transparent 94%);
+    mask-image: radial-gradient(circle at 50% 34%, #000 0%, rgba(0,0,0,.6) 64%, transparent 94%);
+}
+
+/* ================= توحيد ألوان الكروت والبطاقات ================= */
+#external-landing-view .grid.grid-cols-2 > div {
+    background-image: none !important;
+    background-color: rgb(var(--brand-500) / .07) !important;
+    border-color: rgb(var(--brand-500) / .22) !important;
+}
+#external-landing-view .rounded-3xl { border-color: rgb(var(--brand-500) / .18) !important; }
+#external-landing-view .text-slate-600 { color: #a8bdb2 !important; }
+html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500) / .18); }
+
+/* زر ثانوي زجاجي */
+#external-landing-view button.border-2 {
+    background-color: rgba(10,18,14,.85) !important;
+    border-color: rgb(var(--brand-500) / .32) !important;
+    color: #d9f3e5 !important;
+}
+</style>
 </head>
 <body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+    <div id="ysr-glow" aria-hidden="true"></div>
+    <div id="ysr-grid" aria-hidden="true"></div>
 
     <!-- إشعار عائم (Toast Notification) -->
     <div id="toast-box" class="fixed bottom-5 left-5 z-[130] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
@@ -308,6 +526,62 @@
             <img id="lightbox-img" src="" alt="صورة مكبرة" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl border border-white/20 object-contain">
             <div class="mt-3 flex items-center gap-3">
                 <a id="lightbox-download" href="#" download="image.png" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black shadow transition">⬇️ تحميل الصورة</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ نافذة الأدمن المخفية (5 ضغطات على اللوجو) ============ -->
+    <div id="adm-modal" class="hidden fixed inset-0 z-[140] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-gradient-to-l from-brand-700 to-brand-600 text-white flex items-center justify-between">
+                <span class="text-sm font-black">🔐 لوحة الأدمن</span>
+                <button onclick="admCloseModal()" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-rose-500 text-xs font-black transition cursor-pointer">✕</button>
+            </div>
+
+            <div id="adm-pin-view" class="p-5 space-y-3">
+                <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">اكتب الرقم السري عشان تفتح لوحة التحكم.</p>
+                <input id="adm-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-center text-lg font-black tracking-[0.4em] focus:outline-none focus:border-brand-500">
+                <button onclick="admTryPin()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">دخول</button>
+                <p id="adm-pin-err" class="text-[11px] font-bold text-rose-500 text-center hidden">الرقم غلط</p>
+            </div>
+
+            <div id="adm-panel-view" class="hidden p-5 space-y-3.5 overflow-y-auto">
+                <div>
+                    <label class="block text-[11px] font-black text-slate-500 mb-1">الخلفية</label>
+                    <input id="adm-c-bg" type="color" class="adm-swatch" oninput="admPick('b', this.value)">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-black text-slate-500 mb-1">اللون الأساسي</label>
+                    <input id="adm-c-primary" type="color" class="adm-swatch" oninput="admPick('p', this.value)">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-black text-slate-500 mb-1">اللون الثانوي / التمييز</label>
+                    <input id="adm-c-secondary" type="color" class="adm-swatch" oninput="admPick('s', this.value)">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-black text-slate-500 mb-1">لون النص</label>
+                    <input id="adm-c-text" type="color" class="adm-swatch" oninput="admPick('t', this.value)">
+                </div>
+                <label class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <span class="text-[11px] font-black text-slate-600 dark:text-slate-300">خلفية متحركة خفيفة ورا المساعد</span>
+                    <input id="adm-motion-toggle" type="checkbox" class="accent-brand-600 w-4 h-4" onchange="admPick('m', this.checked)">
+                </label>
+                <button onclick="admSave()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">حفظ الألوان</button>
+                <button onclick="admReset()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">رجّع الألوان الأصلية</button>
+
+                <div id="adm-code-box" class="hidden space-y-2 pt-1">
+                    <label class="block text-[11px] font-black text-slate-500">كود الألوان — ابعتهولي عشان أخلّيه افتراضي للكل</label>
+                    <textarea id="adm-code" rows="3" readonly dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[10px] font-mono break-all focus:outline-none"></textarea>
+                    <button onclick="admCopyCode()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">انسخ الكود 📋</button>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                    <label class="block text-[11px] font-black text-slate-500">تغيير الرقم السري</label>
+                    <div class="flex gap-2">
+                        <input id="adm-pin-new" type="password" inputmode="numeric" autocomplete="off" placeholder="رقم جديد" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                        <button onclick="admChangePin()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-black cursor-pointer shrink-0">حفظ</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -332,19 +606,17 @@
         </div>
 
         <div class="pt-4 px-4 sm:px-6 sticky top-0 z-40">
-            <header class="max-w-5xl mx-auto rounded-full bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 text-white px-4 sm:px-6 py-3 shadow-2xl shadow-brand-600/35 border border-white/20 backdrop-blur-md flex items-center justify-between gap-3">
+            <header class="adm-sec-grad max-w-5xl mx-auto rounded-full bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 text-white px-4 sm:px-6 py-3 shadow-2xl shadow-brand-600/35 border border-white/20 backdrop-blur-md flex items-center justify-between gap-3">
                 <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-black transition flex items-center gap-1.5 shadow-inner cursor-pointer">
                     <span>🔐</span>
                     <span>تسجيل الدخول</span>
                 </button>
 
-                <div class="flex items-center gap-2.5 select-none">
-                    <div class="w-10 h-10 rounded-2xl bg-white text-brand-700 flex items-center justify-center font-en font-black text-xl shadow-lg transform hover:rotate-12 transition">
-                        Y
-                    </div>
-                    <div class="text-center">
-                        <span class="font-en font-black tracking-widest text-sm sm:text-lg block leading-none">YOUSRY ACADEMY</span>
-                        <span class="text-[10px] text-amber-200 font-extrabold block mt-0.5">إمبراطورية التفوق والتميز 👑</span>
+                <div class="ysr-logo select-none">
+                    <div class="ysr-logo-mark">ي</div>
+                    <div class="text-right">
+                        <span class="ysr-word">يسري خالد</span>
+                        <span class="ysr-word-sub">YOUSRY ACADEMY</span>
                     </div>
                 </div>
 
@@ -366,6 +638,18 @@
                     <span class="font-en tracking-wider">YOUSRY ACADEMY • THE ROYAL STANDARD OF SUCCESS</span>
                 </div>
 
+                <div class="ysr-cube-stage">
+                    <div class="ysr-cube">
+                        <div class="ysr-face ysr-f1"></div>
+                        <div class="ysr-face ysr-f2"></div>
+                        <div class="ysr-face ysr-f3"></div>
+                        <div class="ysr-face ysr-f4"></div>
+                        <div class="ysr-face ysr-f5"></div>
+                        <div class="ysr-face ysr-f6"></div>
+                    </div>
+                </div>
+                <div class="ysr-cube-halo"></div>
+
                 <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight text-slate-900 dark:text-white">
                     هنا تُصنع الأوائل.. وتُكتب
                     <span class="text-transparent bg-clip-text bg-gradient-to-l from-brand-400 via-amber-400 to-brand-600 text-shimmer block sm:inline">
@@ -378,7 +662,7 @@
                 </p>
 
                 <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-                    <button onclick="openAuthModal('signup')" class="group px-8 py-4 rounded-2xl bg-gradient-to-l from-brand-600 via-brand-500 to-brand-700 hover:from-brand-500 hover:to-brand-400 text-white font-black text-base shadow-2xl shadow-brand-600/40 transform hover:-translate-y-1 transition-all cursor-pointer flex items-center gap-2">
+                    <button onclick="openAuthModal('signup')" class="neon-btn group px-8 py-4 rounded-2xl bg-gradient-to-l from-brand-600 via-brand-500 to-brand-700 hover:from-brand-500 hover:to-brand-400 text-white font-black text-base shadow-2xl shadow-brand-600/40 transform hover:-translate-y-1 transition-all cursor-pointer flex items-center gap-2">
                         <span>🚀 ابدأ رحلة القمة الآن (حساب جديد)</span>
                         <span class="group-hover:-translate-x-1 transition-transform">←</span>
                     </button>
@@ -701,9 +985,9 @@
     <div id="internal-platform-wrapper" class="hidden pb-12">
 
         <!-- الهيدر الرئيسي لمنصة يسري -->
-        <header id="top-header" class="bg-gradient-to-l from-brand-900 via-brand-950 to-midnight-950 text-white border-b border-brand-500/25 shadow-lg sticky top-0 z-40">
+        <header id="top-header" class="adm-sec-grad bg-gradient-to-l from-brand-900 via-brand-950 to-midnight-950 text-white border-b border-brand-500/25 shadow-lg sticky top-0 z-40">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
+                <div id="adm-tap-zone" class="flex items-center gap-3 cursor-pointer select-none" title="منصة يسري">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-midnight-950 font-black text-xl shadow-lg shadow-brand-500/25 shrink-0">
                         ي
                     </div>
@@ -735,7 +1019,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-1 bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-2xl" title="تغيير لون المنصة">
+                    <div id="accent-dots" class="flex items-center gap-1 bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-2xl" title="تغيير لون المنصة">
                         <button onclick="setAccentColor('emerald')" class="w-4 h-4 rounded-full bg-emerald-500 border border-white/60 hover:scale-125 transition cursor-pointer" title="أخضر زمردي"></button>
                         <button onclick="setAccentColor('crimson')" class="w-4 h-4 rounded-full bg-rose-500 border border-white/60 hover:scale-125 transition cursor-pointer" title="أحمر ياقوتي"></button>
                         <button onclick="setAccentColor('amber')" class="w-4 h-4 rounded-full bg-amber-400 border border-white/60 hover:scale-125 transition cursor-pointer" title="أصفر ذهبي"></button>
@@ -750,6 +1034,10 @@
 
                     <button onclick="toggleTheme()" title="تبديل المظهر" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm transition cursor-pointer">
                         <span class="theme-icon-sync">☀️</span>
+                    </button>
+
+                    <button onclick="admToggleBW()" id="bw-toggle" title="ألوان / أبيض وأسود" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-black transition cursor-pointer">
+                        <span id="bw-toggle-icon">⚫</span>
                     </button>
 
                     <button onclick="exportBackup()" title="حفظ نسخة احتياطية" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition hidden lg:flex items-center gap-1 cursor-pointer">
@@ -1555,8 +1843,15 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-8 bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden flex flex-col h-[560px]">
-                    <div class="px-5 py-3.5 bg-slate-50 dark:bg-midnight-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="relative lg:col-span-8 bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden flex flex-col h-[560px]">
+                    <div class="ai-bg-layer" aria-hidden="true">
+                        <span class="ai-orb ai-orb-1"></span>
+                        <span class="ai-orb ai-orb-2"></span>
+                        <span class="ai-orb ai-orb-3"></span>
+                        <span class="ai-ring ai-ring-1"></span>
+                        <span class="ai-ring ai-ring-2"></span>
+                    </div>
+                    <div class="relative z-10 px-5 py-3.5 bg-slate-50 dark:bg-midnight-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <span class="text-xs font-black flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></span>
                             <span>مستشار المذاكرة الذكي جاهز لمساعدتك</span>
@@ -1582,10 +1877,29 @@
                         </label>
                         <button type="button" onclick="aiQuestionsButton()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">🧪 ولّد أسئلة للبنك</button>
                     </div>
-                    <form onsubmit="sendAIMessage(event)" class="p-3.5 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
-                        <input type="text" id="ai-user-input" required placeholder="اسألني أي حاجة: اشرح لي كيرشوف / لخص الوراثة / حل المسألة دي..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
-                        <button type="submit" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
-                            اسأل AI ✨
+                    <div id="ai-attach-preview" class="hidden px-3.5 py-2 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 items-center gap-2">
+                        <img id="ai-attach-thumb" class="ai-thumb" alt="الصورة المرفقة">
+                        <span class="text-[11px] font-bold text-slate-400 flex-1 leading-snug">الصورة جاهزة — اكتب سؤالك أو ابعت زي ما هي</span>
+                        <button type="button" onclick="aiClearImage()" class="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-black cursor-pointer shrink-0">✕</button>
+                    </div>
+                    <div id="ai-rec-bar" class="hidden px-3.5 py-2 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 recording-dot shrink-0"></span>
+                        <span class="text-[11px] font-black text-rose-500 shrink-0">بيسجل</span>
+                        <div class="ai-rec-bars shrink-0">
+                            <span style="animation-delay:.05s"></span><span style="animation-delay:.15s"></span><span style="animation-delay:.25s"></span><span style="animation-delay:.10s"></span><span style="animation-delay:.30s"></span><span style="animation-delay:.20s"></span>
+                        </div>
+                        <span id="ai-rec-timer" class="text-[11px] font-black text-slate-400 shrink-0" dir="ltr">0:00</span>
+                        <span class="flex-1"></span>
+                        <button type="button" onclick="aiCancelRec()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer shrink-0">إلغاء</button>
+                        <button type="button" onclick="aiStopRec(true)" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-black cursor-pointer shrink-0">إرسال</button>
+                    </div>
+                    <form onsubmit="sendAIMessage(event)" class="p-3 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-1.5">
+                        <input type="file" id="ai-image-input" accept="image/*" class="hidden" onchange="aiImagePicked(event)">
+                        <button type="button" onclick="aiPickImage()" title="ابعت صورة" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-base shrink-0 cursor-pointer">📷</button>
+                        <button type="button" id="ai-mic-btn" onclick="aiToggleMic()" title="اتكلم" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-base shrink-0 cursor-pointer">🎤</button>
+                        <input type="text" id="ai-user-input" placeholder="اسأل أي حاجة… أو ابعت صورة/صوت" class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
+                        <button type="submit" class="px-4 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer shrink-0">
+                            اسأل ✨
                         </button>
                     </form>
                 </div>
@@ -2185,6 +2499,10 @@
         }
 
         function setAccentColor(accent) {
+            if (!document.body.classList.contains('adm-open')) {
+                showToast('الألوان بتتظبط من لوحة الأدمن 🔐', '🎨');
+                return;
+            }
             if (!ACCENT_LIST.includes(accent)) accent = 'emerald';
             document.documentElement.setAttribute('data-accent', accent);
             localStorage.setItem('yousry_accent_color', accent);
@@ -4299,7 +4617,9 @@
             '7) لو نتايج بحث جوجل رجعت لك: اعتمد عليها في الوقائع الحديثة، واذكر إنها من الويب. لو البحث مارجّعش حاجة مفيدة، قول كده بصراحة.',
             '8) مفيش إجابات جاهزة ولا ردود محفوظة: كل رد يكون مخصوص لسؤاله.',
             '9) متكتبش كود ولا HTML. نص عادي، وتقدر تستخدم **غامق** للنقاط المهمة و«-» للقوايم.',
-            '10) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.'
+            '10) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.',
+            '11) لو جالك صورة: اقرا السؤال اللي فيها واكتبه زي ما هو الأول، وبعدين حله خطوة بخطوة. لو الصورة مش واضحة قول إيه اللي مش واضح بالظبط.',
+            '12) لو جالك تسجيل صوتي: ابدأ بسطر «🎙️ سمعت:» وفيه نص السؤال اللي فهمته من الصوت، وبعدين حله. لو الصوت مش واضح قول كده.'
         ].join('\n');
 
         function aiPickExcerpt(notes, question, limit) {
@@ -4501,11 +4821,21 @@
             const contents = aiHistory.slice(-AI_MAX_TURNS).map(function (m) {
                 return { role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] };
             });
-            const ctx = aiBuildContext(question);
-            contents.push({
-                role: 'user',
-                parts: [{ text: ctx ? question + '\n\n--- سياق من المنصة (لو مفيد) ---\n' + ctx : question }]
+            const media = Array.isArray(options.media) ? options.media : [];
+            const hasAudio = media.some(function (m) { return m.kind === 'audio'; });
+            let qText = question;
+            if (!qText) {
+                qText = hasAudio
+                    ? 'اسمع الرسالة الصوتية دي، اكتب نص السؤال اللي فيها، وبعدين حله خطوة بخطوة.'
+                    : 'اقرا السؤال اللي في الصورة، اكتبه زي ما هو، وبعدين حله خطوة بخطوة.';
+            }
+            const ctx = aiBuildContext(qText);
+            const parts = [];
+            media.forEach(function (m) {
+                if (m && m.data && m.mimeType) parts.push({ inlineData: { mimeType: m.mimeType, data: m.data } });
             });
+            parts.push({ text: ctx ? qText + '\n\n--- سياق من المنصة (لو مفيد) ---\n' + ctx : qText });
+            contents.push({ role: 'user', parts: parts });
             const body = {
                 systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
                 contents: contents,
@@ -4779,13 +5109,16 @@
         // ---------- خط الإرسال ----------
         async function aiSubmit(text, forceOpts) {
             const clean = String(text || '').trim();
-            if (!clean || aiBusy) return;
             const opts = forceOpts || {};
+            const media = Array.isArray(opts.media) ? opts.media.filter(Boolean) : [];
+            const hasAudio = media.some(function (m) { return m.kind === 'audio'; });
+            const hasImage = media.some(function (m) { return m.kind === 'image'; });
+            if ((!clean && !media.length) || aiBusy) return;
             const wantSearch = opts.search !== undefined ? !!opts.search : (aiSearchToggleOn() || aiWantsSearch(clean));
-            const wantQuestions = opts.questions !== undefined ? !!opts.questions : aiWantsQuestions(clean);
+            const wantQuestions = media.length ? false : (opts.questions !== undefined ? !!opts.questions : aiWantsQuestions(clean));
             aiBusy = true;
-            aiPushBubble(true, clean);
-            const thinking = wantQuestions ? '🧪 بيجهز الأسئلة…' : (wantSearch ? '🔎 بيدور ويجاوب…' : '✍️ بيفكر…');
+            aiPushBubble(true, clean || (hasAudio ? '🎙️ رسالة صوتية' : '🖼️ صورة'));
+            const thinking = hasAudio ? '🎧 بسمع الرسالة…' : (hasImage ? '👀 بيقرا الصورة…' : (wantQuestions ? '🧪 بيجهز الأسئلة…' : (wantSearch ? '🔎 بيدور ويجاوب…' : '✍️ بيفكر…')));
             const body = aiPushBubble(false, '<p class="text-slate-400 font-bold animate-pulse">' + thinking + '</p>');
             const finish = function (html) {
                 if (body) body.innerHTML = html;
@@ -4799,6 +5132,10 @@
                 aiBusy = false;
             };
             if (!aiHasModel()) {
+                if (media.length) {
+                    finish(aiNote('الصور والصوت محتاجين مفتاح المساعد — حطّه من ⚙️ إعدادات المساعد الأول.'));
+                    return;
+                }
                 finish(aiCannedAnswer(clean) + aiNote('المساعد محتاج مفتاح عشان يجاوب على أي سؤال ويحل مسائل. دلوقتي هو شغال على مكتبة المنصة الثابتة بس — حط المفتاح من ⚙️ إعدادات المساعد.'));
                 return;
             }
@@ -4809,8 +5146,8 @@
                     finish(aiQuestionsHTML(pack));
                     return;
                 }
-                const res = await aiAskModel(clean, { search: wantSearch });
-                aiHistory.push({ role: 'user', text: clean });
+                const res = await aiAskModel(clean, { search: wantSearch, media: media });
+                aiHistory.push({ role: 'user', text: clean || (hasAudio ? '[رسالة صوتية]' : '[صورة]') });
                 aiHistory.push({ role: 'model', text: res.text });
                 if (aiHistory.length > AI_MAX_TURNS * 2) aiHistory = aiHistory.slice(-AI_MAX_TURNS * 2);
                 let html = aiRender(res.text);
@@ -4823,8 +5160,428 @@
                 finish(html);
             } catch (err) {
                 const why = escapeHTML((err && err.message) ? err.message : 'خطأ');
-                finish(aiCannedAnswer(clean) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
+                if (media.length) finish(aiNote('المساعد مردّش (' + why + '). جرّب تبعتها تاني.'));
+                else finish(aiCannedAnswer(clean) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
             }
+        }
+
+        // =====================================================================
+        // 📷 الصور و🎤 الصوت في المساعد
+        // =====================================================================
+        let aiPendingImage = null;
+        let aiRec = null, aiRecChunks = [], aiRecStream = null, aiRecTimer = null, aiRecSecs = 0, aiRecCancel = false;
+
+        function aiPickImage() {
+            const el = document.getElementById('ai-image-input');
+            if (el) { el.value = ''; el.click(); }
+        }
+
+        function aiB64FromBytes(u8) {
+            let out = '';
+            const CH = 0x8000;
+            for (let i = 0; i < u8.length; i += CH) out += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+            return btoa(out);
+        }
+
+        function aiShowAttach(url) {
+            const box = document.getElementById('ai-attach-preview');
+            const img = document.getElementById('ai-attach-thumb');
+            if (img) img.src = url || '';
+            if (box) { box.classList.remove('hidden'); box.classList.add('flex'); }
+        }
+
+        function aiClearImage() {
+            aiPendingImage = null;
+            const box = document.getElementById('ai-attach-preview');
+            if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+            const img = document.getElementById('ai-attach-thumb');
+            if (img) img.src = '';
+            const el = document.getElementById('ai-image-input');
+            if (el) el.value = '';
+        }
+
+        function aiImageFromFile(file) {
+            return new Promise(function (resolve, reject) {
+                if (!file) { reject(new Error('مفيش صورة')); return; }
+                const isImg = /^image\//.test(file.type || '') || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '');
+                if (!isImg) { reject(new Error('ده مش ملف صورة')); return; }
+                if (file.size > 18 * 1024 * 1024) { reject(new Error('الصورة كبيرة أوي — صورها تاني بجودة أقل')); return; }
+                const raw = new FileReader();
+                raw.onerror = function () { reject(new Error('مش عارف أقرا الصورة')); };
+                raw.onload = function () {
+                    const img = new Image();
+                    img.onerror = function () {
+                        const fr2 = new FileReader();
+                        fr2.onload = function () {
+                            const b64 = String(fr2.result || '').split(',')[1] || '';
+                            if (!b64) { reject(new Error('مش عارف أقرا الصورة')); return; }
+                            resolve({ kind: 'image', mimeType: file.type || 'image/jpeg', data: b64, preview: URL.createObjectURL(file) });
+                        };
+                        fr2.onerror = function () { reject(new Error('مش عارف أقرا الصورة')); };
+                        fr2.readAsDataURL(file);
+                    };
+                    img.onload = function () {
+                        try {
+                            let w = img.width || 0, h = img.height || 0;
+                            const MAX = 1400;
+                            if (Math.max(w, h) > MAX) { const k = MAX / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+                            const cv = document.createElement('canvas');
+                            cv.width = w || 800; cv.height = h || 800;
+                            const cx = cv.getContext('2d');
+                            cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+                            cx.drawImage(img, 0, 0, cv.width, cv.height);
+                            let url = cv.toDataURL('image/jpeg', 0.85);
+                            if (url.length > 1600000) url = cv.toDataURL('image/jpeg', 0.7);
+                            resolve({ kind: 'image', mimeType: 'image/jpeg', data: url.split(',')[1] || '', preview: url });
+                        } catch (e) { reject(new Error('مش عارف أجهز الصورة')); }
+                    };
+                    img.src = String(raw.result || '');
+                };
+                raw.readAsDataURL(file);
+            });
+        }
+
+        async function aiImagePicked(e) {
+            const input = e && e.target;
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            try {
+                const img = await aiImageFromFile(file);
+                aiPendingImage = img;
+                aiShowAttach(img.preview);
+                showToast('الصورة جاهزة — اكتب سؤالك وابعتها', '📷');
+            } catch (err) {
+                showToast((err && err.message) || 'مش عارف أقرا الصورة', '⚠️');
+            } finally { if (input) input.value = ''; }
+        }
+
+        function aiFmtTime(sec) {
+            const m = Math.floor(sec / 60), r = sec % 60;
+            return m + ':' + (r < 10 ? '0' : '') + r;
+        }
+
+        async function aiToggleMic() {
+            if (aiRec && aiRec.state === 'recording') { aiStopRec(true); return; }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                showToast('المتصفح ده مش بيسجل صوت. جرّب Chrome على أندرويد', '⚠️');
+                return;
+            }
+            try {
+                aiRecStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+            } catch (err) {
+                showToast('محتاج إذن الميكروفون عشان يسمعك', '🎤');
+                return;
+            }
+            let mime = '';
+            ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].forEach(function (m) {
+                if (!mime && window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime = m;
+            });
+            try { aiRec = mime ? new MediaRecorder(aiRecStream, { mimeType: mime }) : new MediaRecorder(aiRecStream); }
+            catch (e2) { showToast('مش عارف أبدأ التسجيل', '⚠️'); aiReleaseStream(); return; }
+            aiRecChunks = []; aiRecSecs = 0; aiRecCancel = false;
+            aiRec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) aiRecChunks.push(ev.data); };
+            aiRec.onstop = function () { aiFinishRec(); };
+            try { aiRec.start(); } catch (e3) { showToast('مش عارف أبدأ التسجيل', '⚠️'); aiReleaseStream(); return; }
+            const bar = document.getElementById('ai-rec-bar');
+            if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
+            const mb = document.getElementById('ai-mic-btn');
+            if (mb) { mb.style.background = '#f43f5e'; mb.style.color = '#fff'; }
+            aiRecTimer = setInterval(function () {
+                aiRecSecs++;
+                const t = document.getElementById('ai-rec-timer');
+                if (t) t.textContent = aiFmtTime(aiRecSecs);
+                if (aiRecSecs >= 90) aiStopRec(true);
+            }, 1000);
+        }
+
+        function aiReleaseStream() {
+            try { if (aiRecStream) aiRecStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+            aiRecStream = null;
+        }
+
+        function aiHideRecBar() {
+            const bar = document.getElementById('ai-rec-bar');
+            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+            const t = document.getElementById('ai-rec-timer');
+            if (t) t.textContent = '0:00';
+            const mb = document.getElementById('ai-mic-btn');
+            if (mb) { mb.style.background = ''; mb.style.color = ''; }
+            if (aiRecTimer) { clearInterval(aiRecTimer); aiRecTimer = null; }
+        }
+
+        function aiStopRec(send) {
+            aiRecCancel = !send;
+            if (aiRec && aiRec.state === 'recording') { try { aiRec.stop(); } catch (e) { aiHideRecBar(); aiReleaseStream(); } }
+            else { aiHideRecBar(); aiReleaseStream(); }
+        }
+
+        function aiCancelRec() { aiStopRec(false); showToast('اتلغى التسجيل', '🗑️'); }
+
+        async function aiAudioToWav(blob) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            const ab = await blob.arrayBuffer();
+            const ctx = new Ctx();
+            let buf;
+            try { buf = await new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); }
+            catch (e) { try { ctx.close(); } catch (e2) {} return null; }
+            const rate = 16000;
+            const chs = buf.numberOfChannels;
+            const ratio = buf.sampleRate / rate;
+            const outLen = Math.max(1, Math.floor(buf.length / ratio));
+            const data = [];
+            for (let c = 0; c < chs; c++) data.push(buf.getChannelData(c));
+            const pcm = new Int16Array(outLen);
+            for (let i = 0; i < outLen; i++) {
+                const pos = i * ratio, i0 = Math.floor(pos), i1 = Math.min(i0 + 1, buf.length - 1), f = pos - i0;
+                let v = 0;
+                for (let c = 0; c < chs; c++) v += data[c][i0] * (1 - f) + data[c][i1] * f;
+                v = v / chs;
+                v = v < -1 ? -1 : (v > 1 ? 1 : v);
+                pcm[i] = v < 0 ? v * 0x8000 : v * 0x7FFF;
+            }
+            const bytes = new Uint8Array(44 + pcm.length * 2);
+            const dv = new DataView(bytes.buffer);
+            function ws(off, str) { for (let i = 0; i < str.length; i++) bytes[off + i] = str.charCodeAt(i); }
+            ws(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+            dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+            dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+            ws(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
+            bytes.set(new Uint8Array(pcm.buffer), 44);
+            try { ctx.close(); } catch (e) {}
+            return { kind: 'audio', mimeType: 'audio/wav', data: aiB64FromBytes(bytes) };
+        }
+
+        async function aiFinishRec() {
+            aiHideRecBar();
+            const chunks = aiRecChunks.slice();
+            aiRecChunks = [];
+            const rec = aiRec;
+            aiRec = null;
+            const type = (rec && rec.mimeType) || 'audio/webm';
+            aiReleaseStream();
+            if (aiRecCancel || !chunks.length) return;
+            const blob = new Blob(chunks, { type: type });
+            if (blob.size < 1200) { showToast('التسجيل قصير أوي — جرّب تاني', '🎤'); return; }
+            const clean = type.split(';')[0].trim();
+            const ok = ['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mp3', 'audio/mpeg'].indexOf(clean) !== -1;
+            try {
+                let media;
+                if (ok) {
+                    const buf = await blob.arrayBuffer();
+                    media = { kind: 'audio', mimeType: clean, data: aiB64FromBytes(new Uint8Array(buf)) };
+                } else {
+                    media = await aiAudioToWav(blob);
+                    if (!media) throw new Error('صيغة الصوت مش مدعومة على المتصفح ده');
+                }
+                aiSubmit('', { media: [media] });
+            } catch (err) {
+                showToast((err && err.message) || 'مش عارف أجهز الصوت', '⚠️');
+            }
+        }
+
+        // =====================================================================
+        // 🔐 لوحة الأدمن (5 ضغطات على اللوجو) + الألوان + أبيض وأسود
+        // =====================================================================
+        const ADM_STORE = 'yousry_admin_cfg_v1';
+        const ADM_PIN_KEY = 'yousry_admin_pin_v1';
+        const ADM_BW_KEY = 'yousry_bw_mode';
+        const ADM_PIN_DEFAULT = '1212';
+        const ADM_THEME_DEFAULT = '{"b":"#070b09","p":"#22c55e","s":"#14b8a6","t":"#e8f3ec","m":1}';
+        let admCfg = { b: '', p: '', s: '', t: '', m: 1 };
+
+        function admHex2Rgb(hex) {
+            const h = String(hex || '').replace('#', '');
+            if (h.length !== 6) return { r: 16, g: 185, b: 129 };
+            return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+        }
+        function admRgb2Hsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+            let h = 0, sa = 0, l = (mx + mn) / 2;
+            if (d) {
+                sa = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+                if (mx === r) h = ((g - b) / d) % 6;
+                else if (mx === g) h = (b - r) / d + 2;
+                else h = (r - g) / d + 4;
+                h *= 60; if (h < 0) h += 360;
+            }
+            return { h: h, s: sa, l: l };
+        }
+        function admHsl2Rgb(h, sa, l) {
+            h = ((h % 360) + 360) % 360;
+            const c = (1 - Math.abs(2 * l - 1)) * sa;
+            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+            if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
+            else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+            return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
+        }
+        const ADM_L = { 50: 0.965, 100: 0.93, 200: 0.86, 300: 0.76, 400: 0.64, 500: 0.52, 600: 0.44, 700: 0.37, 800: 0.30, 900: 0.24, 950: 0.14 };
+        const ADM_KEYS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
+        function admRamp(hex) {
+            const rgb = admHex2Rgb(hex);
+            const hsl = admRgb2Hsl(rgb.r, rgb.g, rgb.b);
+            const out = {};
+            ADM_KEYS.forEach(function (k) {
+                const c = admHsl2Rgb(hsl.h, Math.min(1, hsl.s * 1.05), ADM_L[k]);
+                out[k] = c.r + ' ' + c.g + ' ' + c.b;
+            });
+            return out;
+        }
+
+        function admLoad() {
+            let raw = null;
+            try { raw = JSON.parse(localStorage.getItem(ADM_STORE) || 'null'); } catch (e) {}
+            if (!raw && ADM_THEME_DEFAULT) { try { raw = JSON.parse(ADM_THEME_DEFAULT); } catch (e) {} }
+            if (raw && typeof raw === 'object') {
+                if (typeof raw.b === 'string') admCfg.b = raw.b;
+                if (typeof raw.p === 'string') admCfg.p = raw.p;
+                if (typeof raw.s === 'string') admCfg.s = raw.s;
+                if (typeof raw.t === 'string') admCfg.t = raw.t;
+                if (raw.m === 0 || raw.m === 1) admCfg.m = raw.m;
+            }
+            if (!admCfg.s) admCfg.s = '#f59e0b';
+        }
+
+        function admApply() {
+            const root = document.documentElement;
+            if (admCfg.p) {
+                const r = admRamp(admCfg.p);
+                ADM_KEYS.forEach(function (k) { root.style.setProperty('--brand-' + k, r[k]); });
+            } else {
+                ADM_KEYS.forEach(function (k) { root.style.removeProperty('--brand-' + k); });
+            }
+            const r2 = admRamp(admCfg.s || '#f59e0b');
+            ADM_KEYS.forEach(function (k) { root.style.setProperty('--brand2-' + k, r2[k]); });
+            root.setAttribute('data-adm-sec', '1');
+            if (admCfg.b) {
+                const base = admHex2Rgb(admCfg.b);
+                root.style.setProperty('--adm-bg', base.r + ' ' + base.g + ' ' + base.b);
+                const mix = function (t) {
+                    const f = function (v) { return Math.round(v + (255 - v) * t); };
+                    return f(base.r) + ' ' + f(base.g) + ' ' + f(base.b);
+                };
+                root.style.setProperty('--adm-bg-950', mix(0.015));
+                root.style.setProperty('--adm-bg-900', mix(0.035));
+                root.style.setProperty('--adm-bg-850', mix(0.055));
+                root.style.setProperty('--adm-bg-800', mix(0.08));
+                root.setAttribute('data-adm-bg', '1');
+            } else root.removeAttribute('data-adm-bg');
+            if (admCfg.t) {
+                const tb = admHex2Rgb(admCfg.t);
+                root.style.setProperty('--adm-text', tb.r + ' ' + tb.g + ' ' + tb.b);
+                root.setAttribute('data-adm-text', '1');
+            } else root.removeAttribute('data-adm-text');
+            root.classList.toggle('adm-motion-off', admCfg.m === 0);
+        }
+
+        function admBWOn() { try { return localStorage.getItem(ADM_BW_KEY) === '1'; } catch (e) { return false; } }
+        function admApplyBW() {
+            const on = admBWOn();
+            document.documentElement.classList.toggle('bw-mode', on);
+            const ic = document.getElementById('bw-toggle-icon');
+            if (ic) ic.textContent = on ? '🎨' : '⚫';
+        }
+        function admToggleBW() {
+            try { localStorage.setItem(ADM_BW_KEY, admBWOn() ? '0' : '1'); } catch (e) {}
+            admApplyBW();
+            showToast(admBWOn() ? 'المنصة بقت أبيض وأسود' : 'رجعت الألوان', admBWOn() ? '⚫' : '🎨');
+        }
+
+        let admTaps = 0, admTapTimer = null;
+        function admTap() {
+            admTaps++;
+            if (admTapTimer) clearTimeout(admTapTimer);
+            admTapTimer = setTimeout(function () { admTaps = 0; }, 2200);
+            if (admTaps >= 5) { admTaps = 0; admOpenModal(); }
+        }
+        function admPinStored() { try { return localStorage.getItem(ADM_PIN_KEY) || ADM_PIN_DEFAULT; } catch (e) { return ADM_PIN_DEFAULT; } }
+        function admOpenModal() {
+            const m = document.getElementById('adm-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            const isOpen = document.body.classList.contains('adm-open');
+            const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
+            if (pv) pv.classList.toggle('hidden', isOpen);
+            if (qv) qv.classList.toggle('hidden', !isOpen);
+            const err = document.getElementById('adm-pin-err');
+            if (err) err.classList.add('hidden');
+            const inp = document.getElementById('adm-pin-input');
+            if (inp && !isOpen) { inp.value = ''; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120); }
+            if (isOpen) admFillPanel();
+        }
+        function admCloseModal() { const m = document.getElementById('adm-modal'); if (m) m.classList.add('hidden'); }
+        function admTryPin() {
+            const inp = document.getElementById('adm-pin-input');
+            const v = ((inp && inp.value) || '').trim();
+            if (v && v === admPinStored()) {
+                document.body.classList.add('adm-open');
+                const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
+                if (pv) pv.classList.add('hidden');
+                if (qv) qv.classList.remove('hidden');
+                admFillPanel();
+                showToast('أهلاً يا هندسة — لوحة الأدمن اتفتحت', '👑');
+            } else {
+                const err = document.getElementById('adm-pin-err');
+                if (err) err.classList.remove('hidden');
+                if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
+            }
+        }
+        function admFillPanel() {
+            const set = function (id, val) { const el = document.getElementById(id); if (el && val) el.value = val; };
+            set('adm-c-bg', admCfg.b || '#060a12');
+            set('adm-c-primary', admCfg.p || '#10b981');
+            set('adm-c-secondary', admCfg.s || '#f59e0b');
+            set('adm-c-text', admCfg.t || '#f1f5f9');
+            const mo = document.getElementById('adm-motion-toggle');
+            if (mo) mo.checked = admCfg.m !== 0;
+        }
+        function admPick(key, value) {
+            if (key === 'm') admCfg.m = value ? 1 : 0;
+            else admCfg[key] = value;
+            admApply();
+        }
+        function admSave() {
+            try { localStorage.setItem(ADM_STORE, JSON.stringify(admCfg)); } catch (e) {}
+            admApply();
+            const code = JSON.stringify({ b: admCfg.b || '', p: admCfg.p || '', s: admCfg.s || '', t: admCfg.t || '', m: admCfg.m ? 1 : 0 });
+            const box = document.getElementById('adm-code-box');
+            const ta = document.getElementById('adm-code');
+            if (ta) ta.value = code;
+            if (box) box.classList.remove('hidden');
+            showToast('الألوان اتحفظت على الجهاز ده', '🎨');
+        }
+        function admReset() {
+            admCfg = { b: '', p: '', s: '#f59e0b', t: '', m: 1 };
+            try { localStorage.removeItem(ADM_STORE); } catch (e) {}
+            admApply(); admFillPanel();
+            const box = document.getElementById('adm-code-box');
+            if (box) box.classList.add('hidden');
+            showToast('رجعت الألوان الأصلية', '↩️');
+        }
+        function admCopyCode() {
+            const ta = document.getElementById('adm-code');
+            if (!ta || !ta.value) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value);
+                else { ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', 'readonly'); }
+                showToast('الكود اتنسخ', '📋');
+            } catch (e) { try { ta.select(); } catch (e2) {} }
+        }
+        function admChangePin() {
+            const inp = document.getElementById('adm-pin-new');
+            const v = ((inp && inp.value) || '').trim();
+            if (v.length < 3) { showToast('خليه 3 أرقام على الأقل', '⚠️'); return; }
+            try { localStorage.setItem(ADM_PIN_KEY, v); } catch (e) {}
+            if (inp) inp.value = '';
+            showToast('الرقم السري اتغير', '🔑');
+        }
+        function admInit() {
+            admLoad(); admApply(); admApplyBW();
+            const z = document.getElementById('adm-tap-zone');
+            if (z) z.addEventListener('click', admTap);
         }
 
         function sendAIMessage(e) {
@@ -4832,9 +5589,11 @@
             const inp = document.getElementById('ai-user-input');
             if (!inp) return;
             const text = inp.value.trim();
-            if (!text) return;
+            const media = [];
+            if (aiPendingImage) { media.push(aiPendingImage); aiClearImage(); }
+            if (!text && !media.length) return;
             inp.value = '';
-            aiSubmit(text);
+            aiSubmit(text, { media: media });
         }
 
         function triggerAIPreset(type) {
@@ -4947,6 +5706,7 @@
         aiRefreshStatus();
         aiResetCfgStatus();
         setTimeout(aiRefreshStatus, 1200);
+        admInit();
 
         function applyAIPlanToToday() {
             const todayName = DAYS_LIST[new Date().getDay()] || 'الأحد';

@@ -4001,6 +4001,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const course = appState.courses.find(c => c.id === courseId);
             if (!course) return;
             activeCourseId = courseId;
+            try {
+                window.ysrCtx = { kind: 'course', title: course.title || '', subject: course.subject || '', book: course.title || '', unit: '', lesson: '' };
+            } catch (e) {}
 
             document.getElementById('courses-grid').classList.add('hidden');
             document.getElementById('course-detail-view').classList.remove('hidden');
@@ -4188,6 +4191,16 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
             activeCourseId = courseId;
             activeLessonId = lessonId;
+            try {
+                window.ysrCtx = {
+                    kind: 'lesson',
+                    title: (lesson.title || '') + (course.title ? ' — كورس: ' + course.title : ''),
+                    subject: lesson.subject || course.subject || '',
+                    book: course.title || '',
+                    unit: lesson.unit || '',
+                    lesson: lesson.title || ''
+                };
+            } catch (e) {}
 
             const workspace = document.getElementById('active-lesson-workspace');
             workspace.classList.remove('hidden');
@@ -5139,6 +5152,18 @@ a[href^="#"] { scroll-margin-top: 90px; }
         function aiBuildContext(question) {
             const parts = [];
             try {
+                const c = window.ysrCtx;
+                if (c && (c.title || c.lesson)) {
+                    const bits = [];
+                    if (c.title) bits.push('الصفحة/الدرس المفتوح دلوقتي: ' + c.title);
+                    if (c.subject) bits.push('المادة: ' + c.subject);
+                    if (c.book) bits.push('الكتاب/الكورس: ' + c.book);
+                    if (c.unit) bits.push('الوحدة: ' + c.unit);
+                    if (c.lesson && c.lesson !== c.title) bits.push('الدرس: ' + c.lesson);
+                    parts.push('سياق اللي الطالب فاتحه دلوقتي — ' + bits.join(' • ') + '. خلي إجابتك وأسئلتك في نفس الدرس ده.');
+                }
+            } catch (e) {}
+            try {
                 const lessons = Array.isArray(appState.lessons) ? appState.lessons : [];
                 const subs = [];
                 lessons.forEach(function (l) {
@@ -5432,7 +5457,20 @@ a[href^="#"] { scroll-margin-top: 90px; }
             }
             const parsed = aiParseJSONLoose(aiTextFrom(data));
             if (!parsed) return null;
-            return aiNormalizeQuestions(parsed);
+            const pack = aiNormalizeQuestions(parsed);
+            try {
+                const c = window.ysrCtx;
+                if (c) {
+                    if (c.subject) {
+                        const hit = AI_KB.filter(function (x) { return x.id === c.subject || x.name === c.subject || (x.name || '').indexOf(c.subject) === 0; })[0];
+                        if (hit) pack.subject = hit.id;
+                    }
+                    if (c.book && (!pack.book || pack.book === 'أسئلة المساعد')) pack.book = c.book;
+                    if (c.unit && (!pack.unit || pack.unit === 'أسئلة مولّدة')) pack.unit = c.unit;
+                    if (c.lesson && (!pack.lesson || pack.lesson === 'مراجعة')) pack.lesson = c.lesson;
+                }
+            } catch (e) {}
+            return pack;
         }
 
         function aiQuestionsHTML(pack) {
@@ -5446,8 +5484,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     return '<div class="' + (right ? 'text-emerald-600 dark:text-emerald-400 font-black' : 'text-slate-600 dark:text-slate-300') + '">' +
                         letters[oi] + ') ' + escapeHTML(o) + (right ? ' ✅' : '') + '</div>';
                 }).join('');
-                return '<li class="space-y-0.5"><div class="font-bold">' + (i + 1) + '. ' + escapeHTML(q.q) + '</div>' + opts +
+                return '<li class="space-y-1 pb-2 border-b border-slate-200/60 dark:border-slate-700/60 last:border-0">' +
+                    '<div class="font-bold">' + (i + 1) + '. ' + escapeHTML(q.q) + '</div>' + opts +
                     (q.exp ? '<div class="text-[11px] text-amber-600 dark:text-amber-400 font-bold">💡 ' + escapeHTML(q.exp) + '</div>' : '') +
+                    '<button id="ai-q-add-one-' + id + '-' + i + '" onclick="aiAddOneQuestion(\'' + id + '\',' + i + ')" class="mt-1 px-3 py-1.5 rounded-lg bg-brand-600/10 hover:bg-brand-600 hover:text-white text-brand-600 dark:text-brand-300 text-[11px] font-black border border-brand-600/30 transition cursor-pointer">➕ أضف للبنك</button>' +
                     '</li>';
             }).join('');
             return '<div class="space-y-2">' +
@@ -5473,6 +5513,26 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     ? '<p class="text-[11px] font-black text-emerald-500">✅ اتضاف ' + n + ' سؤال لبنكك — هتلاقيهم في «اصنع امتحان».</p>'
                     : '<p class="text-[11px] font-black text-rose-500">مفيش سؤال صالح يتضاف.</p>';
             }
+        }
+
+        function aiAddOneQuestion(id, i) {
+            const pack = aiQRegistry[id];
+            const q = pack && Array.isArray(pack.questions) ? pack.questions[i] : null;
+            const btn = document.getElementById('ai-q-add-one-' + id + '-' + i);
+            if (!q) return;
+            if (typeof window.cqAddQuestions !== 'function') {
+                if (btn) btn.textContent = '⚠️ بنك الأسئلة مش محمّل — حدّث الصفحة';
+                return;
+            }
+            const n = window.cqAddQuestions(pack.subject, pack.book, pack.unit, pack.lesson, [q]);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = n > 0 ? '✅ اتضاف للبنك' : '⚠️ مش اتضاف';
+                btn.className = n > 0
+                    ? 'mt-1 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-black border border-emerald-500/30'
+                    : 'mt-1 px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[11px] font-black border border-rose-500/30';
+            }
+            if (typeof showToast === 'function') showToast(n > 0 ? 'السؤال اتضاف لبنك الأسئلة ✅' : 'السؤال مش صالح يتضاف', n > 0 ? '✅' : '⚠️');
         }
 
         function aiQuestionsButton() {
@@ -9016,6 +9076,16 @@ a[href^="#"] { scroll-margin-top: 90px; }
             title: selectionLabel(),
             sub: booksLabel + ' • ' + qs.length + ' سؤال'
         };
+        try {
+            window.ysrCtx = {
+                kind: 'exam',
+                title: exam.title,
+                subject: sel.subject || '',
+                book: booksLabel,
+                unit: sel.unitName || '',
+                lesson: sel.lessonName || ''
+            };
+        } catch (e) {}
         openRun();
     }
 

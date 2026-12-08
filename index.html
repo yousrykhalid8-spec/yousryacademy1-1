@@ -9633,6 +9633,14 @@ window.ysrTomb = (function () {
                 <button onclick="admTryPin()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">دخول</button>
             </div>
             <div id="adm-panel-view" class="hidden p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+                    <span class="text-[12px] font-black text-slate-700 dark:text-slate-200">🎓 إدارة الكورسات</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button onclick="admCloseModal(); switchAppPage('courses');" class="py-2 rounded-xl bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">فتح قسم الكورسات</button>
+                        <button onclick="admCloseModal(); toggleAddCourseModal();" class="py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-black cursor-pointer">+ إضافة كورس</button>
+                    </div>
+                    <p class="text-[10px] font-bold text-slate-400 leading-relaxed">كل كورس تحته زرار «✏️ تعديل» لتعديل البيانات والمحاضرات، و«مسح» لمسحه. الكورسات بتترفع للسحابة وكل الطلبة بيشوفوها.</p>
+                </div>
                 <div class="rounded-2xl border border-brand-500/30 bg-brand-500/5 p-3 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-[12px] font-black text-slate-700 dark:text-slate-200">🎛️ إعدادات المنصة</span>

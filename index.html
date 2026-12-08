@@ -11234,13 +11234,17 @@ window.ysrTomb = (function () {
     function callLogSave(state) {
         if (!callLog) return;
         var rec = callLog; callLog = null;
-        var a = api(), uid = curUid();
+        var a = api(), uid = '';
+        try {
+            var u0 = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : window.currentUser;
+            uid = (u0 && (u0.uid || u0.email)) || '';
+        } catch (e) { uid = ''; }
         if (!a || !uid) return;
         var now = Date.now();
         var ringSec = Math.max(0, Math.round(((rec.acceptedAt || now) - rec.startedAt) / 1000));
         var talkSec = rec.acceptedAt ? Math.max(0, Math.round((now - rec.acceptedAt) / 1000)) : 0;
         try {
-            a.set(a.ref(a.db, 'users/' + uid + '/activity/calls/' + safeKey(rec.key)), {
+            a.set(a.ref(a.db, 'users/' + uid + '/activity/calls/' + String(rec.key || '').replace(/[.#$\[\]\/]/g, '_')), {
                 dir: rec.dir, peer: String(rec.peer || '').slice(0, 80), kind: rec.kind,
                 at: rec.startedAt, ringSec: ringSec, talkSec: talkSec,
                 state: state || (rec.acceptedAt ? 'ended' : 'missed')

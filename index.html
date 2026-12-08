@@ -906,10 +906,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <span id="header-year-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
                                 دفعة 2026 / 2027
                             </span>
-                            <span id="header-admin-badge" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-midnight-950 shadow">
-                                👑 المشرف العام
+                            <span id="header-admin-badge" class="hidden items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-midnight-950 shadow">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 7.2 11 12 4.5 16.8 11 21 8.5l-1.8 10.5H4.8L3 8.5Z"/></svg>
+                                <span id="header-admin-badge-text">المشرف العام</span>
                             </span>
-                            <span id="header-online" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">🟢 متصل</span>
+                            <span id="header-online" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30"><span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 align-middle ml-1"></span>متصل</span>
                         </div>
                         <p class="text-xs text-brand-200/85 mt-0.5">
                             <span id="header-greet" class="font-black text-amber-200">أهلاً بك</span> يا <strong id="header-user-name" class="text-white">يسري خالد عيد</strong> • مكتبك الذكي للتفوق
@@ -919,10 +920,20 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
                 <div class="flex items-center gap-2 flex-wrap">
                     <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-2xl">
-                        <span class="text-base">🏅</span>
-                        <div class="text-right">
+                        <svg class="w-5 h-5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.2"/><path d="M8.7 13.6 7.5 21l4.5-2.4L16.5 21l-1.2-7.4"/></svg>
+                        <div class="text-right min-w-[104px]">
                             <span id="user-rank-label" class="block text-[11px] font-black text-amber-300 leading-tight">طالب مجتهد</span>
                             <span id="user-xp-label" class="block text-[10px] text-brand-200 font-bold tabular-nums">0 نقطة XP</span>
+                            <span class="block mt-1 h-1 rounded-full bg-white/20 overflow-hidden"><span id="user-xp-bar" class="block h-full bg-amber-400 rounded-full transition-all" style="width:4%"></span></span>
+                            <span id="user-xp-next" class="block text-[9px] text-brand-200/80 font-bold mt-0.5 tabular-nums">باقي 50 نقطة للمستوى 2</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-2xl" title="سلسلة المذاكرة اليومية">
+                        <svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5.2 4.3 5.2 9.1a5.2 5.2 0 0 1-10.4 0c0-2 .9-3.5 2-4.7.3 1.7 1 2.6 2 2.6 1.5 0 1.7-1.7 1.2-7Z"/></svg>
+                        <div class="text-right">
+                            <span id="user-streak-label" class="block text-[11px] font-black text-amber-300 leading-tight tabular-nums">0 يوم</span>
+                            <span class="block text-[9px] text-brand-200/80 font-bold">سلسلة مذاكرة</span>
                         </div>
                     </div>
 
@@ -935,7 +946,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     </div>
 
                     <button onclick="toggleFocusMode()" class="px-3 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-xs font-black shadow transition flex items-center gap-1.5 cursor-pointer">
-                        <span>🎯</span>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>
                         <span class="hidden sm:inline">تركيز</span>
                     </button>
 
@@ -945,15 +956,15 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     </div>
 
                     <button onclick="exportBackup()" title="حفظ نسخة احتياطية" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition hidden lg:flex items-center gap-1 cursor-pointer">
-                        <span>💾</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="m8 11 4 4 4-4"/><path d="M4.5 20h15"/></svg>
                     </button>
                     <label title="استرجاع نسخة احتياطية" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition hidden lg:flex items-center gap-1 cursor-pointer">
-                        <span>📂</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h5l2 2h10v8.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V7.5Z"/></svg>
                         <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
                     </label>
 
                     <button onclick="logoutUser()" title="تسجيل الخروج" class="px-3 py-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white border border-rose-500/30 text-xs font-black transition cursor-pointer">
-                        خروج 🚪
+                        <svg class="w-4 h-4 inline-block align-middle ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 12H4"/><path d="m7.5 8.5-3.5 3.5 3.5 3.5"/><path d="M11 4.5h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6"/></svg>
                     </button>
                 </div>
             </div>
@@ -963,25 +974,25 @@ a[href^="#"] { scroll-margin-top: 90px; }
         <nav id="main-nav-bar" class="bg-white/95 dark:bg-midnight-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-[68px] z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
                 <button id="nav-tab-study" onclick="switchAppPage('study')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs sm:text-sm font-black shadow transition shrink-0 cursor-pointer">
-                    <span>🏠</span>
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 10v9h13v-9"/><path d="M10 19v-5h4v5"/></svg>
                     <span>مكتبي الدراسي</span>
                 </button>
                 <button id="nav-tab-courses" onclick="switchAppPage('courses')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
-                    <span>🎓</span>
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9.5 12 5 2 9.5l10 4.5 10-4.5Z"/><path d="M6.5 11.6V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.4"/><path d="M22 9.5V15"/></svg>
                     <span>الكورسات والامتحانات</span>
                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 font-black">مطور</span>
                 </button>
                 <button id="nav-tab-ai" onclick="switchAppPage('ai')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
-                    <span>🤖</span>
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.7 8l4.5 1.7-4.5 1.7L12 15.9 10.3 11.4 5.8 9.7 10.3 8 12 3.5Z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></svg>
                     <span>المساعد الذكي (AI)</span>
                 </button>
                 <button id="nav-tab-room" onclick="switchAppPage('room')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition relative shrink-0 cursor-pointer">
-                    <span>💬</span>
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a7.9 7.9 0 0 1-8.1 7.8H8.2L4 22v-4.3a7.9 7.9 0 0 1-1.5-4.6A7.9 7.9 0 0 1 10.4 5h2a7.9 7.9 0 0 1 8.1 6.6Z"/><path d="M9 11h6"/><path d="M9 14.5h4"/></svg>
                     <span>غرفة الدردشة</span>
                     <span id="room-unread-dot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
                 </button>
                 <button id="nav-tab-devices" onclick="switchAppPage('devices')" class="hidden app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
-                    <span>🛡️</span>
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v6.2c0 4.3-2.9 7.5-7 8.8-4.1-1.3-7-4.5-7-8.8V6l7-2.5Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
                     <span>إدارة الأجهزة</span>
                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-midnight-950 font-black">مشرف</span>
                 </button>
@@ -1016,6 +1027,49 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     </span>
                 </div>
             </div>
+
+            <!-- سلسلة المذاكرة + تذكير المذاكرة -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl">🔥</span>
+                            <div>
+                                <h2 class="text-base font-black">سلسلة المذاكرة</h2>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">يوم ورا يوم من غير انقطاع</p>
+                            </div>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-2xl font-black text-amber-500 tabular-nums"><span id="ysr-streak-count">0</span> <span class="text-xs">يوم</span></div>
+                            <div class="text-[10px] font-bold text-slate-400">أطول سلسلة: <span id="ysr-streak-best" class="tabular-nums">0</span></div>
+                        </div>
+                    </div>
+                    <div id="ysr-streak-dots" class="flex items-center justify-between gap-1 mb-3"></div>
+                    <p id="ysr-streak-hint" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">ابدأ سلسلتك النهاردة: خلّص درس أو امتحان</p>
+                </div>
+
+                <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-10 h-10 rounded-2xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-xl">⏰</span>
+                            <div>
+                                <h2 class="text-base font-black">تذكير المذاكرة</h2>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">اختار وقتك وهنفكّرك كل يوم</p>
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="ysr-rem-toggle" onchange="ysrToggleReminder(this.checked)" class="w-4 h-4 accent-emerald-600">
+                            <span class="text-[11px] font-black text-slate-500 dark:text-slate-400">مفعّل</span>
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="time" id="ysr-rem-time" onchange="ysrSetReminderTime(this.value)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-sm font-black tabular-nums focus:outline-none focus:border-brand-500">
+                        <button onclick="ysrEnableNotify()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black text-slate-600 dark:text-slate-300 cursor-pointer">🔔 إشعار المتصفح</button>
+                        <button onclick="ysrWaReminder()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black shadow cursor-pointer">💬 ابعتلي تذكير على واتساب</button>
+                    </div>
+                    <p id="ysr-rem-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-2.5">هنفكّرك كل يوم الساعة 6:00 م</p>
+                </div>
+            </section>
 
             <!-- 1. الجدول الأسبوعي -->
             <section id="weekly-schedule-section" class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
@@ -2310,9 +2364,42 @@ a[href^="#"] { scroll-margin-top: 90px; }
         // المشرفان المعتمدان فقط (جهازان للمشرفين بالاسم والجيميل المحددين بدقة)
         // =====================================================================
         const ADMIN_FULL_NAMES = ['يسري خالد عيد 1', 'يسري خالد عيد'];
-        const ADMIN_EMAILS = ['yousrykhalid13@gmail.com', 'yousry@gmail.com', 'yousrykhalid11@gmail.com', 'yousrykhalid12@gmail.com'];
+        // الأدمن بقى بالجهاز + الرقم السري بس — مفيش أي إيميل أدمن في الكود
         const ASSISTANT_ADMIN_NAME = 'يوسري خالد سلام يوسري خالد واحد';
-        const ASSISTANT_ADMIN_EMAIL = 'يوسري خالد واحد@gmail.com';
+        const ASSISTANT_ADMIN_EMAIL = '';
+        const YSR_MASTER_DEVICE_KEY = 'ysr_master_device_v1';
+        // أجهزة المشرف — بالمعرّف بس، مفيش أي إيميل
+        const YSR_MASTER_DEVICES = ['DEV-KBDE8'];
+
+        function ysrIsMasterDevice(deviceId) {
+            try {
+                const dev = deviceId || (typeof CURRENT_DEVICE_ID !== 'undefined' ? CURRENT_DEVICE_ID : '') || localStorage.getItem(DEVICE_ID_KEY) || '';
+                if (!dev) return false;
+                if (YSR_MASTER_DEVICES.indexOf(dev) !== -1) return true;
+                if (localStorage.getItem(YSR_MASTER_DEVICE_KEY) === dev) return true;
+                if (window.cloudPromotedAdmins && window.cloudPromotedAdmins[dev]) return true;
+                const map = window.latestDevicesMap || null;
+                if (map && map[dev] && map[dev].isAdminDevice) return true;
+                if (typeof promotedAdminDevices !== 'undefined' && Array.isArray(promotedAdminDevices) && promotedAdminDevices.indexOf(dev) !== -1) return true;
+                return false;
+            } catch (e) { return false; }
+        }
+
+        // أول ما الرقم السري يتقبل على جهاز، الجهاز نفسه بيتسجل كجهاز المشرف
+        window.ysrClaimMasterDevice = function () {
+            try {
+                const dev = (typeof CURRENT_DEVICE_ID !== 'undefined' && CURRENT_DEVICE_ID) || localStorage.getItem(DEVICE_ID_KEY);
+                if (!dev) return;
+                localStorage.setItem(YSR_MASTER_DEVICE_KEY, dev);
+                try { if (typeof promotedAdminDevices !== 'undefined' && promotedAdminDevices.indexOf(dev) === -1) promotedAdminDevices.push(dev); } catch (e) {}
+                try { localStorage.setItem('yousry_promoted_admins_v1', JSON.stringify(typeof promotedAdminDevices !== 'undefined' ? promotedAdminDevices : [dev])); } catch (e) {}
+                if (window.__ysrApi && window.__ysrApi.db && window.__ysrApi.ref && window.__ysrApi.set) {
+                    Promise.resolve(window.__ysrApi.set(window.__ysrApi.ref(window.__ysrApi.db, 'yousry_promoted_admins/' + dev), true)).catch(function () {});
+                }
+                try { if (typeof currentUser !== 'undefined' && currentUser) currentUser.isAdmin = true; } catch (e) {}
+                try { if (window.refreshDevicesViewUI) window.refreshDevicesViewUI(); } catch (e) {}
+            } catch (e) {}
+        };
         let promotedAdminDevices = JSON.parse(localStorage.getItem('yousry_promoted_admins_v1') || '[]');
 
         function getOrCreateDeviceId() {
@@ -2491,11 +2578,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
         }
 
         function checkIsAdminAccount(name, email, deviceId = CURRENT_DEVICE_ID) {
-            const cleanName = (name || '').trim().replace(/\s+/g, ' ');
-            const cleanEmail = (email || '').trim().toLowerCase();
-            const matchesCredentials = ADMIN_EMAILS.includes(cleanEmail);
             const isPromoted = promotedAdminDevices.includes(deviceId) || (window.cloudPromotedAdmins && window.cloudPromotedAdmins[deviceId]);
-            return matchesCredentials || isPromoted;
+            return isPromoted || ysrIsMasterDevice(deviceId);
         }
 
         function isUserAdmin() {
@@ -2507,6 +2591,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
         // Firebase Auth + Realtime Database (مشروع yousrychat)
         // =====================================================================
         const ACCOUNTS_ENABLED = true;
+
+        // التبويب الحالي — لازم يكون في السكوب العام عشان كل الاسكريبتات تشوفه
+        var activeAppPage = 'study';
 
         function acctReady() { return !!(window.__ysrApi && window.__ysrApi.auth); }
 
@@ -2760,11 +2847,27 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 var hid = YSR_SETTINGS.hidden || {};
                 Object.keys(YSR_SECTIONS).forEach(function (k) {
                     var ids = YSR_SECTIONS[k] || [];
+                    var off = !!hid[k];
                     ids.forEach(function (id) {
                         var el = document.getElementById(id);
-                        if (el) el.classList.toggle('hidden', !!hid[k]);
+                        if (!el) return;
+                        if (id.indexOf('page-') === 0) {
+                            // صفحات الأقسام ممنوع تظهر لوحدها — التبديل مسؤولية switchAppPage بس
+                            el.setAttribute('data-section-off', off ? '1' : '0');
+                            if (off) { el.classList.add('hidden'); el.style.display = 'none'; }
+                        } else {
+                            el.classList.toggle('hidden', off);
+                        }
                     });
                 });
+                try {
+                    if (typeof window.switchAppPage === 'function') {
+                        var cur = (typeof activeAppPage !== 'undefined' && activeAppPage) || 'study';
+                        var curPage = document.getElementById('page-' + cur + '-view');
+                        if (curPage && curPage.getAttribute('data-section-off') === '1') cur = 'study';
+                        window.switchAppPage(cur);
+                    }
+                } catch (e) {}
             } catch (e) {}
         }
 
@@ -2841,6 +2944,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
                 if (pv) pv.classList.add('hidden');
                 if (qv) qv.classList.remove('hidden');
+                try { if (window.ysrClaimMasterDevice) window.ysrClaimMasterDevice(); } catch (e) {}
                 admLoadUsers();
                 try { admFillSettings(); } catch (e) {}
                 showToast('أهلاً يا هندسة — لوحة الأدمن اتفتحت', '👑');
@@ -2919,15 +3023,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 return;
             }
 
-            // منع انتحال اسم المشرف أو المشرف المساعد بجيميل غير معتمد
-            if (ADMIN_FULL_NAMES.includes(name) && !ADMIN_EMAILS.includes(email)) {
-                showAuthError('هذا الاسم محجوز للمشرف العام فقط! استخدم بريدك الشخصي كطالب.');
-                return;
-            }
-            if (name === ASSISTANT_ADMIN_NAME && email !== ASSISTANT_ADMIN_EMAIL.toLowerCase()) {
-                showAuthError('هذا الاسم محجوز للمشرف المساعد المعتمد فقط!');
-                return;
-            }
+            // الأدمن بالجهاز + الرقم السري بس — مفيش أسماء أو إيميلات محجوزة في الكود
 
             const isAdmin = checkIsAdminAccount(name, email);
 
@@ -2973,9 +3069,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 return;
             }
 
-            const isAdminEmail = ADMIN_EMAILS.includes(email);
-            const isAssistEmail = email === ASSISTANT_ADMIN_EMAIL.toLowerCase();
-            const defaultName = isAdminEmail ? 'يسري خالد عيد 1' : (isAssistEmail ? ASSISTANT_ADMIN_NAME : (found ? found.name : (email.split('@')[0] || 'طالب متفوق')));
+            const defaultName = found ? found.name : (email.split('@')[0] || 'طالب متفوق');
             const isAdmin = checkIsAdminAccount(defaultName, email);
 
             if (isAdmin && typeof window.canAdminDeviceRegister === 'function') {
@@ -3045,7 +3139,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 const st = document.getElementById('cloud-conn-status');
                 const txt = st ? st.textContent || '' : '';
                 const on = txt.indexOf('متصل') !== -1 && txt.indexOf('غير') === -1 && txt.indexOf('جاري') === -1;
-                badge.textContent = on ? '🟢 متصل' : '🟠 بيتصل…';
+                badge.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full ' + (on ? 'bg-emerald-400' : 'bg-amber-400') + ' align-middle ml-1"></span>' + (on ? 'متصل' : 'بيتصل…');
                 badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full border ' +
                     (on ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30' : 'bg-amber-400/15 text-amber-300 border-amber-400/30');
             } catch (e) {}
@@ -3092,8 +3186,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const editSocialBtn = document.getElementById('admin-edit-social-btn');
 
             if (isUserAdmin()) {
-                adminBadge.textContent = '👑 المشرف العام';
                 adminBadge.classList.remove('hidden');
+                adminBadge.classList.add('inline-flex');
+                var _abt = document.getElementById('header-admin-badge-text'); if (_abt) _abt.textContent = 'المشرف العام';
                 if (navDevicesTab) navDevicesTab.classList.remove('hidden');
                 if (editSocialBtn) editSocialBtn.classList.remove('hidden');
                 adminAddBox.classList.remove('hidden');
@@ -3102,8 +3197,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (adminClickHint) adminClickHint.classList.remove('hidden');
                 devSubtitle.textContent = '👑 بصفتك المشرف المعتمد، اضغط على أي جهاز لعرض تفاصيله الكاملة (فتح إمتى، قفل إمتى، سمع إيه، وحظر/حذف/إضافة مشرف)';
             } else if (isUserAssistantAdmin()) {
-                adminBadge.textContent = '🛡️ المشرف المساعد';
                 adminBadge.classList.remove('hidden');
+                adminBadge.classList.add('inline-flex');
+                var _abt2 = document.getElementById('header-admin-badge-text'); if (_abt2) _abt2.textContent = 'المشرف المساعد';
                 if (navDevicesTab) navDevicesTab.classList.remove('hidden');
                 if (editSocialBtn) editSocialBtn.classList.add('hidden');
                 adminAddBox.classList.add('hidden');
@@ -3389,6 +3485,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (appState.weeklyActivity && appState.weeklyActivity.currentWeek) {
                 appState.weeklyActivity.currentWeek[todayIdx] = Math.min(100, (appState.weeklyActivity.currentWeek[todayIdx] || 0) + Math.ceil(points / 2));
             }
+            if (typeof window.ysrTouchStreak === 'function') { try { window.ysrTouchStreak(); } catch (e) {} }
             saveState();
             renderXPHeader();
             renderLearningActivityChart();
@@ -3400,12 +3497,16 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const rankEl = document.getElementById('user-rank-label');
             if (xpEl) xpEl.textContent = `${xp} نقطة XP`;
 
-            let rank = 'طالب طموح 🌱';
-            if (xp >= 1000) rank = 'أسطورة الثانوية 👑';
-            else if (xp >= 500) rank = 'بطل متفوق 🔥';
-            else if (xp >= 200) rank = 'دحيح مجتهد ⭐';
-            else if (xp >= 50) rank = 'منطلق بقوة 🚀';
-            if (rankEl) rankEl.textContent = rank;
+            let lv = { no: 1, name: 'طالب طموح 🌱', pct: 0, toNext: 50, next: { min: 50 } };
+            if (typeof window.ysrLevelOf === 'function') { try { lv = window.ysrLevelOf(xp); } catch (e) {} }
+            if (rankEl) rankEl.textContent = 'مستوى ' + lv.no + ' • ' + lv.name;
+
+            const bar = document.getElementById('user-xp-bar');
+            if (bar) bar.style.width = Math.max(4, Math.min(100, lv.pct || 0)) + '%';
+            const nx = document.getElementById('user-xp-next');
+            if (nx) nx.textContent = lv.next ? ('باقي ' + lv.toNext + ' نقطة للمستوى ' + (lv.no + 1)) : 'وصلت لأعلى مستوى 👑';
+
+            if (typeof window.ysrRenderStreak === 'function') { try { window.ysrRenderStreak(); } catch (e) {} }
         }
 
         // الرسم البياني التفاعلي للنشاط التعليمي الأسبوعي
@@ -4349,6 +4450,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
             document.getElementById('quiz-submit-btn').classList.add('hidden');
             openCourseDetailView(course.id);
+            if (typeof window.ysrCertOpen === 'function') {
+                try {
+                    window.ysrCertOpen({ title: (lesson && lesson.title) || 'اختبار الدرس', pct: scorePct, correct: correctCount, total: questions.length, kind: 'اختبار درس' });
+                } catch (e) {}
+            }
 
             showToast(
                 passed
@@ -4536,6 +4642,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="font-black px-2 py-0.5 rounded-lg ${pct >= 85 ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">${pct}%</span>
+                            <button onclick="ysrCertFromExam(${ex.id})" title="شهادة إنجاز" class="text-amber-500 font-black cursor-pointer">🎓</button>
                             <button onclick="deleteExamRecord(${ex.id})" class="text-rose-500 font-black cursor-pointer">✕</button>
                         </div>
                     </div>
@@ -5907,7 +6014,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 return true;
             } catch (e) { return false; }
         };
-        let activeAppPage = 'study';
+        // activeAppPage معرّف في السكوب العام (اسكريبت الحسابات) — ممنوع نعرّفه هنا تاني
         let fixedAccountName = 'يسري خالد عيد';
         let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || 'يسري خالد عيد';
         let displayRoomCode = localStorage.getItem('yousry_room_code_display') || 'Yousry2026';
@@ -6448,13 +6555,12 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
         window.registerCurrentDeviceInCloud = async function(userObj) {
             if (!userObj) return;
-            const isAdminDev = checkIsAdminAccount(userObj.name, userObj.email);
+            const isAdminDev = checkIsAdminAccount(userObj.name, userObj.email) || Boolean((latestDevicesMap[myDeviceId] || {}).isAdminDevice);
             const telemetry = typeof window.getMyDeviceTelemetry === 'function' ? window.getMyDeviceTelemetry() : {};
 
             const devRecord = {
                 deviceId: myDeviceId,
                 studentName: userObj.name,
-                email: userObj.email || '',
                 grade: userObj.grade || 'الصف الثالث الثانوي',
                 year: userObj.year || '2026 / 2027',
                 deviceInfo: getDeviceInfoString(),
@@ -6820,7 +6926,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const devicesView = document.getElementById('page-devices-view');
 
             [studyView, aiView, coursesView, roomView, devicesView].forEach(el => {
-                if (el) el.classList.add('hidden');
+                if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
             });
 
             document.querySelectorAll('.app-nav-tab').forEach(btn => {
@@ -6832,13 +6938,26 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 activeBtn.className = 'app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs sm:text-sm font-black shadow transition relative shrink-0 cursor-pointer';
             }
 
-            if (pageName === 'study') studyView.classList.remove('hidden');
-            else if (pageName === 'ai') aiView.classList.remove('hidden');
+            const targetPage = document.getElementById('page-' + pageName + '-view');
+            if (targetPage && targetPage.getAttribute('data-section-off') === '1' && pageName !== 'study') {
+                showToast('القسم ده مقفول من إعدادات المنصة 🔒', '🔒');
+                activeAppPage = 'study';
+                return window.switchAppPage('study');
+            }
+            function showOnly(el) {
+                if (!el) return;
+                el.classList.remove('hidden');
+                el.style.display = 'block';
+                try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+            }
+
+            if (pageName === 'study') showOnly(studyView);
+            else if (pageName === 'ai') showOnly(aiView);
             else if (pageName === 'courses') {
-                coursesView.classList.remove('hidden');
+                showOnly(coursesView);
                 if (typeof renderCourses === 'function') renderCourses();
             } else if (pageName === 'room') {
-                roomView.classList.remove('hidden');
+                showOnly(roomView);
                 document.getElementById('room-unread-dot').classList.add('hidden');
                 markAllIncomingMessagesAsRead();
                 const chatBox = document.getElementById('room-chat-messages');
@@ -6849,7 +6968,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     switchAppPage('study');
                     return;
                 }
-                devicesView.classList.remove('hidden');
+                showOnly(devicesView);
                 if (typeof window.ensureAssistantMonitorSubs === 'function') window.ensureAssistantMonitorSubs();
                 window.refreshDevicesViewUI();
             }
@@ -7688,7 +7807,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (data.status === 'rejected' || data.status === 'revoked') { redeemMsg('الكود ده اتلغى — كلّم المشرف ❌', 'err'); return; }
             if (data.status === 'pending' && data.requestedBy && data.requestedBy.deviceId !== myDeviceId) { redeemMsg('الكود ده مستخدم من حد تاني ❌', 'err'); return; }
             try {
-                await update(codeRef, { status: 'pending', requestedBy: { deviceId: myDeviceId, name: currentUser.name || '', email: currentUser.email || '', at: Date.now() } });
+                await update(codeRef, { status: 'pending', requestedBy: { deviceId: myDeviceId, name: currentUser.name || '', at: Date.now() } });
                 redeemMsg('تم إرسال الكود ✅ — في انتظار تفعيل المشرف، وهيفتحلك الكورس تلقائياً أول ما يفعّله', 'wait');
             } catch (e) { redeemMsg('حصلت مشكلة وإحنا بنرسل الكود، جرّب تاني', 'err'); }
         };
@@ -9042,6 +9161,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             '</div></div>' +
             '<p class="text-sm font-black">صح <span class="font-en" dir="ltr">' + correct + '</span> من <span class="font-en" dir="ltr">' + total + '</span> • غلط <span class="font-en" dir="ltr">' + wrong + '</span></p>' +
             '<p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">' + verdict(pct) + '</p>' +
+            '<button onclick="ysrCertOpen({title: exam.title, pct: ' + pct + ', correct: ' + correct + ', total: ' + total + ', kind: \'امتحان\'})" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white text-sm font-black shadow transition cursor-pointer">🎓 استلم شهادة الإنجاز</button>' +
             '</div>';
 
         h += '<p class="text-[11px] font-black text-slate-400 pt-2">مراجعة الأسئلة</p>';
@@ -9705,5 +9825,286 @@ window.ysrTomb = (function () {
         setTimeout(onScroll, 400);
     })();
     </script>
+    <!-- شهادة الإنجاز -->
+    <div id="ysr-cert-modal" class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+        <div class="w-full max-w-2xl bg-white dark:bg-midnight-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-l from-amber-500/20 to-brand-500/10 border-b border-slate-200 dark:border-slate-800">
+                <h3 class="text-sm font-black">🎓 شهادة الإنجاز</h3>
+                <button onclick="ysrCertClose()" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-midnight-800 text-slate-600 dark:text-slate-300 font-black cursor-pointer">✕</button>
+            </div>
+            <div class="p-4 space-y-3">
+                <img id="ysr-cert-img" alt="شهادة الإنجاز" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800">
+                <div class="flex flex-wrap gap-2">
+                    <a id="ysr-cert-dl" download="certificate.png" class="flex-1 text-center py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black shadow cursor-pointer">⬇️ نزّل الشهادة صورة</a>
+                    <button onclick="ysrCertClose()" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 text-slate-600 dark:text-slate-300 text-sm font-black cursor-pointer">إغلاق</button>
+                </div>
+                <p class="text-[11px] text-slate-400 font-bold text-center">الشهادة بتنزل صورة PNG على جهازك — تقدر تطبعها أو تبعتها لحد.</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+/* ===== النقاط والمستويات + سلسلة المذاكرة + شهادة الإنجاز + تذكير المذاكرة ===== */
+(function () {
+    'use strict';
+    var LEVELS = [
+        { min: 0, name: 'طالب طموح 🌱' },
+        { min: 50, name: 'منطلق بقوة 🚀' },
+        { min: 200, name: 'دحيح مجتهد ⭐' },
+        { min: 500, name: 'بطل متفوق 🔥' },
+        { min: 1000, name: 'أسطورة الثانوية 👑' },
+        { min: 2000, name: 'نجم المنصة 💎' },
+        { min: 3500, name: 'عبقري يسري 🧠' }
+    ];
+    window.ysrLevels = LEVELS;
+    window.ysrLevelOf = function (xp) {
+        xp = Number(xp) || 0;
+        var i = 0;
+        for (var k = 0; k < LEVELS.length; k++) { if (xp >= LEVELS[k].min) i = k; }
+        var cur = LEVELS[i], next = LEVELS[i + 1] || null;
+        var pct = next ? Math.max(0, Math.min(100, Math.round((xp - cur.min) / (next.min - cur.min) * 100))) : 100;
+        return { index: i, no: i + 1, name: cur.name, next: next, pct: pct, toNext: next ? Math.max(0, next.min - xp) : 0 };
+    };
+
+    function st() { try { return appState; } catch (e) { return null; } }
+    function persist() { try { if (typeof saveState === 'function') saveState(); } catch (e) {} }
+    function key(d) {
+        d = d || new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function today() { return key(new Date()); }
+    function yesterday() { return key(new Date(Date.now() - 86400000)); }
+    function timeAr(hm) {
+        var p = String(hm || '18:00').split(':');
+        var h = parseInt(p[0], 10) || 0, m = p[1] || '00';
+        var suffix = h >= 12 ? 'م' : 'ص';
+        var h12 = h % 12; if (h12 === 0) h12 = 12;
+        return h12 + ':' + m + ' ' + suffix;
+    }
+
+    /* ---------- سلسلة المذاكرة ---------- */
+    window.ysrTouchStreak = function () {
+        var s = st(); if (!s) return;
+        if (!s.streak || typeof s.streak !== 'object') s.streak = { count: 0, best: 0, last: '', days: [] };
+        var k = s.streak, t = today();
+        if (k.last !== t) {
+            k.count = (k.last === yesterday()) ? ((k.count || 0) + 1) : 1;
+            k.last = t;
+            if (!Array.isArray(k.days)) k.days = [];
+            if (k.days.indexOf(t) === -1) k.days.push(t);
+            k.days = k.days.slice(-120);
+            k.best = Math.max(k.best || 0, k.count);
+            persist();
+        }
+        window.ysrRenderStreak();
+    };
+
+    window.ysrRenderStreak = function () {
+        var s = st(); if (!s) return;
+        var k = s.streak || { count: 0, best: 0, last: '', days: [] };
+        var studiedToday = (k.last === today());
+        var c = document.getElementById('ysr-streak-count'); if (c) c.textContent = (k.count || 0);
+        var b = document.getElementById('ysr-streak-best'); if (b) b.textContent = (k.best || 0);
+        var hd = document.getElementById('user-streak-label'); if (hd) hd.textContent = (k.count || 0) + ' يوم';
+        var hint = document.getElementById('ysr-streak-hint');
+        if (hint) {
+            hint.textContent = studiedToday
+                ? 'ذاكرت النهاردة ✅ كمّل بكرة تحافظ على السلسلة'
+                : ((k.count || 0) > 0 ? 'لسه ما ذاكرتش النهاردة — أي درس أو امتحان بيحافظ على السلسلة 🔥' : 'ابدأ سلسلتك النهاردة: خلّص درس أو امتحان');
+        }
+        var dots = document.getElementById('ysr-streak-dots');
+        if (dots) {
+            var names = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+            var out = '';
+            for (var i = 6; i >= 0; i--) {
+                var d = new Date(Date.now() - i * 86400000), kk = key(d);
+                var on = (k.days || []).indexOf(kk) !== -1;
+                out += '<div class="flex flex-col items-center gap-1">' +
+                    '<span class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-black ' +
+                    (on ? 'bg-amber-500 text-white shadow' : 'bg-slate-200 dark:bg-midnight-800 text-slate-400') + '">' +
+                    (on ? '🔥' : '•') + '</span>' +
+                    '<span class="text-[9px] font-bold text-slate-400">' + names[d.getDay()] + '</span></div>';
+            }
+            dots.innerHTML = out;
+        }
+    };
+
+    /* ---------- تذكير المذاكرة ---------- */
+    function rem() {
+        var s = st();
+        if (!s) return { enabled: true, time: '18:00', lastFired: '' };
+        if (!s.reminder || typeof s.reminder !== 'object') s.reminder = { enabled: true, time: '18:00', lastFired: '' };
+        if (!s.reminder.time) s.reminder.time = '18:00';
+        return s.reminder;
+    }
+    window.ysrRenderReminder = function () {
+        var r = rem();
+        var inp = document.getElementById('ysr-rem-time');
+        if (inp && document.activeElement !== inp) inp.value = r.time || '18:00';
+        var tg = document.getElementById('ysr-rem-toggle');
+        if (tg) tg.checked = (r.enabled !== false);
+        var sEl = document.getElementById('ysr-rem-status');
+        if (sEl) {
+            sEl.textContent = (r.enabled === false)
+                ? 'التذكير مقفول — فعّله من المفتاح فوق'
+                : ('هنفكّرك كل يوم الساعة ' + timeAr(r.time));
+        }
+    };
+    window.ysrSetReminderTime = function (v) {
+        var r = rem(); r.time = v || '18:00'; r.lastFired = ''; persist(); window.ysrRenderReminder();
+    };
+    window.ysrToggleReminder = function (on) {
+        var r = rem(); r.enabled = (on !== false); r.lastFired = ''; persist(); window.ysrRenderReminder();
+        if (typeof showToast === 'function') showToast(r.enabled ? 'التذكير اتفعّل ⏰' : 'التذكير اتقفل', r.enabled ? '⏰' : '🔕');
+    };
+    window.ysrEnableNotify = function () {
+        try {
+            if (!('Notification' in window)) { if (typeof showToast === 'function') showToast('المتصفح ده مش بيدعم الإشعارات', '⚠️'); return; }
+            Notification.requestPermission().then(function (p) {
+                if (typeof showToast === 'function') showToast(p === 'granted' ? 'الإشعارات اتفعّلت 🔔' : 'الإشعارات مرفوضة من المتصفح', '🔔');
+            });
+        } catch (e) {}
+    };
+    window.ysrWaReminder = function () {
+        var r = rem();
+        var nm = '';
+        try { if (window.currentUser && currentUser.name) nm = currentUser.name; } catch (e) {}
+        if (!nm) nm = localStorage.getItem('yousry_chat_active_name') || '';
+        var msg = 'السلام عليكم يا بشمهندس يسري 🌟' + '\n' +
+            'أنا ' + (nm || 'طالب من منصتك') + ' وعايز تذكير مذاكرة يومي على واتساب الساعة ' + timeAr(r.time) + '. شكراً!';
+        window.open('https://wa.me/201152633486?text=' + encodeURIComponent(msg), '_blank');
+    };
+
+    function tick() {
+        var r = rem();
+        if (r.enabled === false) return;
+        var t = today();
+        if (r.lastFired === t) return;
+        var now = new Date();
+        var hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        if (hm < (r.time || '18:00')) return;
+        var s = st();
+        if (s && s.streak && s.streak.last === t) return;
+        r.lastFired = t; persist();
+        if (typeof showToast === 'function') showToast('يا بطل، لسه ما ذاكرتش النهاردة 🔥 ٢٠ دقيقة وتبقى خلصت', '⏰');
+        try {
+            if (window.Notification && Notification.permission === 'granted') {
+                new Notification('منصة يسري', { body: 'لسه ما ذاكرتش النهاردة — ٢٠ دقيقة وتبقى بطل 🔥' });
+            }
+        } catch (e) {}
+    }
+
+    /* ---------- شهادة الإنجاز ---------- */
+    function platformName() {
+        try {
+            var s = JSON.parse(localStorage.getItem('ysr_platform_settings_v1') || '{}');
+            if (s && s.platformName) return s.platformName;
+        } catch (e) {}
+        return 'منصة يسري';
+    }
+    function studentName() {
+        try { if (window.currentUser && currentUser.name) return currentUser.name; } catch (e) {}
+        return localStorage.getItem('yousry_chat_active_name') || 'طالب';
+    }
+    function arDate() {
+        try { return new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); }
+        catch (e) { return ''; }
+    }
+    function clip(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+    window.ysrBuildCertificate = function (o) {
+        var W = 1240, H = 877;
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        var x = cv.getContext('2d');
+        var bg = x.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#052e22'); bg.addColorStop(0.55, '#064e3b'); bg.addColorStop(1, '#0b1220');
+        x.fillStyle = bg; x.fillRect(0, 0, W, H);
+
+        x.strokeStyle = '#d4af37'; x.lineWidth = 8; x.strokeRect(26, 26, W - 52, H - 52);
+        x.lineWidth = 2; x.strokeRect(46, 46, W - 92, H - 92);
+
+        x.textAlign = 'center';
+        x.fillStyle = '#fbbf24'; x.font = '900 40px Tajawal, Arial, sans-serif';
+        x.fillText('🏆', W / 2, 122);
+        x.fillStyle = '#ffffff'; x.font = '900 28px Tajawal, Arial, sans-serif';
+        x.fillText(platformName(), W / 2, 172);
+        x.fillStyle = '#fbbf24'; x.font = '900 62px Tajawal, Arial, sans-serif';
+        x.fillText('شهادة إنجاز', W / 2, 262);
+        x.fillStyle = '#cbd5e1'; x.font = '700 24px Tajawal, Arial, sans-serif';
+        x.fillText('تُمنح هذه الشهادة إلى', W / 2, 320);
+        x.fillStyle = '#ffffff'; x.font = '900 54px Tajawal, Arial, sans-serif';
+        x.fillText(clip(studentName(), 34), W / 2, 396);
+
+        x.strokeStyle = 'rgba(212,175,55,.75)'; x.lineWidth = 3;
+        x.beginPath(); x.moveTo(W / 2 - 300, 430); x.lineTo(W / 2 + 300, 430); x.stroke();
+
+        x.fillStyle = '#e2e8f0'; x.font = '700 24px Tajawal, Arial, sans-serif';
+        x.fillText('لاجتيازه ' + (o.kind || 'امتحان') + ' بعنوان', W / 2, 480);
+        x.fillStyle = '#ffffff'; x.font = '900 32px Tajawal, Arial, sans-serif';
+        x.fillText(clip(o.title || 'امتحان', 46), W / 2, 526);
+
+        var color = o.pct >= 85 ? '#10b981' : (o.pct >= 50 ? '#f59e0b' : '#f43f5e');
+        x.beginPath(); x.arc(W / 2, 640, 74, 0, Math.PI * 2);
+        x.fillStyle = 'rgba(255,255,255,.06)'; x.fill();
+        x.lineWidth = 10; x.strokeStyle = color; x.stroke();
+        x.fillStyle = '#ffffff'; x.font = '900 44px Tajawal, Arial, sans-serif';
+        x.fillText(o.pct + '%', W / 2, 656);
+        x.fillStyle = '#94a3b8'; x.font = '700 18px Tajawal, Arial, sans-serif';
+        x.fillText('النتيجة', W / 2, 686);
+
+        if (typeof o.correct === 'number' && typeof o.total === 'number' && o.total > 0) {
+            x.fillStyle = '#cbd5e1'; x.font = '700 20px Tajawal, Arial, sans-serif';
+            x.fillText('صح ' + o.correct + ' من ' + o.total, W / 2, 742);
+        }
+        x.fillStyle = '#cbd5e1'; x.font = '700 20px Tajawal, Arial, sans-serif';
+        x.fillText(arDate(), W / 2, 786);
+        x.fillStyle = '#94a3b8'; x.font = '700 17px Tajawal, Arial, sans-serif';
+        x.fillText('يسري خالد • مدرس العلوم — ' + platformName(), W / 2, 818);
+        return cv;
+    };
+
+    window.ysrCertOpen = function (o) {
+        o = o || {};
+        if (typeof o.pct !== 'number' || isNaN(o.pct)) o.pct = 0;
+        try {
+            var cv = window.ysrBuildCertificate(o);
+            var modal = document.getElementById('ysr-cert-modal');
+            var img = document.getElementById('ysr-cert-img');
+            var dl = document.getElementById('ysr-cert-dl');
+            if (!modal || !img) return;
+            var url = cv.toDataURL('image/png');
+            img.src = url;
+            if (dl) {
+                var safe = String(o.title || 'شهادة').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 40).trim();
+                dl.href = url;
+                dl.download = 'شهادة-إنجاز-' + (safe || 'شهادة') + '.png';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        } catch (e) {}
+    };
+    window.ysrCertClose = function () {
+        var m = document.getElementById('ysr-cert-modal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+    window.ysrCertFromExam = function (id) {
+        var s = st(); if (!s || !Array.isArray(s.exams)) return;
+        var ex = null;
+        s.exams.forEach(function (e) { if (String(e.id) === String(id)) ex = e; });
+        if (!ex) return;
+        var pct = ex.total ? Math.round((ex.score / ex.total) * 100) : 0;
+        window.ysrCertOpen({ title: ex.name, pct: pct, correct: ex.score, total: ex.total, kind: 'امتحان' });
+    };
+
+    function boot() {
+        try { window.ysrRenderStreak(); } catch (e) {}
+        try { window.ysrRenderReminder(); } catch (e) {}
+        setInterval(tick, 60000);
+        setTimeout(tick, 6000);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
+</script>
 </body>
 </html>

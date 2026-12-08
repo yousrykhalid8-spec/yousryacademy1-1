@@ -1489,12 +1489,18 @@
                     </div>
                     <div>
                         <h2 class="text-lg sm:text-2xl font-black">مساعد يسري الذكي (AI Study Coach)</h2>
-                        <p class="text-xs sm:text-sm text-brand-200/90 mt-0.5">عارف مناهج تالتة ثانوي: فيزياء، كيمياء، أحياء، رياضة، إنجليزي وعربي — اسأله عن أي باب أو قانون ويلخصهولك + ينظملك جدول مذاكرة</p>
+                        <p class="text-xs sm:text-sm text-brand-200/90 mt-0.5">مساعد حقيقي بيجاوب على أي سؤال في منهجك: فيزياء، كيمياء، أحياء، جيولوجيا، عربي وإنجليزي — شرح، تلخيص، حل مسائل، وأسئلة تدريب. ولو مش عارف حاجة بيقولك مش عارف.</p>
                     </div>
                 </div>
-                <button onclick="applyAIPlanToToday()" id="apply-ai-schedule-btn" class="hidden px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-midnight-950 text-xs font-black shadow-lg transition cursor-pointer">
-                    📅 أضف الجدول المقترح ليوم النهاردة
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="ai-status-pill" class="px-3 py-1.5 rounded-full border text-[10px] font-black bg-amber-400/20 border-amber-300/40 text-amber-100">…</span>
+                    <button onclick="openExamBuilder()" class="px-4 py-2.5 rounded-2xl bg-white text-brand-700 hover:bg-brand-50 text-xs font-black shadow-lg transition cursor-pointer">
+                        📝 اصنع امتحان
+                    </button>
+                    <button onclick="applyAIPlanToToday()" id="apply-ai-schedule-btn" class="hidden px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-midnight-950 text-xs font-black shadow-lg transition cursor-pointer">
+                        📅 أضف الجدول المقترح ليوم النهاردة
+                    </button>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1504,6 +1510,10 @@
                             <span>⚡</span>
                             <span>أوامر ذكية بضغطة واحدة</span>
                         </h3>
+                        <button onclick="openExamBuilder()" class="w-full text-right p-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-600/25 transition space-y-1 cursor-pointer">
+                            <span class="block text-xs sm:text-sm font-black">📝 اصنع امتحان من كتبك</span>
+                            <span class="block text-[11px] text-brand-100">اختار المادة والكتاب والباب والدرس، وحدد 30 / 40 / 50 سؤال</span>
+                        </button>
                         <button onclick="triggerAIPreset('daily_plan')" class="w-full text-right p-3.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 hover:border-brand-500 border border-slate-200 dark:border-slate-700 transition space-y-1 cursor-pointer">
                             <span class="block text-xs sm:text-sm font-black">📅 نظّملي جدول مذاكرة النهاردة</span>
                             <span class="block text-[11px] text-slate-400">تقسيم ذكي بالساعات بناءً على دروسك المسجلة</span>
@@ -1521,6 +1531,30 @@
                             <span class="block text-[11px] text-slate-400">خطوات عملية تبدأ بيها في 5 دقايق</span>
                         </button>
                     </div>
+
+                    <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden">
+                        <button onclick="aiToggleSettings()" class="w-full flex items-center justify-between px-5 py-3.5 text-right cursor-pointer">
+                            <span class="text-xs font-black text-slate-500 dark:text-slate-300">⚙️ إعدادات المساعد (مفتاح Gemini)</span>
+                            <span id="ai-cfg-chevron" class="text-slate-400 text-xs">▼</span>
+                        </button>
+                        <div id="ai-cfg-body" class="hidden px-5 pb-5 pt-3 space-y-2.5 border-t border-slate-200 dark:border-slate-800">
+                            <label class="block text-[11px] font-black text-slate-500">مفتاح Gemini API</label>
+                            <input id="ai-cfg-key" type="password" dir="ltr" autocomplete="off" placeholder="AIza..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
+                            <label class="block text-[11px] font-black text-slate-500">الموديل</label>
+                            <input id="ai-cfg-model" type="text" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
+                            <label class="block text-[11px] font-black text-slate-500">ملاحظات من كتبي (اختياري) — الزق هنا نص الشرح والمساعد يستخدمه</label>
+                            <textarea id="ai-cfg-notes" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500"></textarea>
+                            <label class="block text-[11px] font-black text-slate-500">رابط بروكسي (اختياري — بدل ما المفتاح يبقى على الجهاز)</label>
+                            <input id="ai-cfg-proxy" type="text" dir="ltr" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button onclick="aiSaveSettings()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-black cursor-pointer">حفظ</button>
+                                <button onclick="aiTestKey()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">جرّب المفتاح</button>
+                                <button onclick="aiClearKey()" class="px-4 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-[11px] font-black cursor-pointer">مسح المفتاح</button>
+                            </div>
+                            <p id="ai-cfg-status" class="text-[11px] font-bold text-slate-400"></p>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">المفتاح بيتخزن على الجهاز ده بس، مش جوه الملف ومش على الموقع. تجيبه من aistudio.google.com/apikey</p>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="lg:col-span-8 bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden flex flex-col h-[560px]">
@@ -1537,14 +1571,14 @@
                             <div class="w-9 h-9 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-base shrink-0">🤖</div>
                             <div class="bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 rounded-2xl rounded-tr-sm p-4 text-xs sm:text-sm leading-relaxed shadow-sm max-w-[85%]">
                                 <p class="font-black text-brand-600 dark:text-brand-400 mb-1">أهلاً يا بطل! أنا مساعدك الذكي في منصة يسري 👋</p>
-                                <p>اسألني عن أي مادة في منهج تالتة ثانوي (مثلاً: <strong>قوانين كيرشوف</strong>، <strong>الاتزان الكيميائي</strong>، <strong>قواعد التفاضل</strong>، <strong>الشرط في الإنجليزي</strong>) أو اطلب جدول مذاكرة!</p>
+                                <p>اسألني أي حاجة: <strong>اشرح لي كيرشوف</strong>، <strong>حل المسألة دي</strong>، <strong>لخص الوراثة</strong>، <strong>امتحنّي في الاتزان الكيميائي</strong>، أو اطلب جدول مذاكرة.</p>
                                 <div id="ai-subject-chips" class="flex flex-wrap gap-1.5 pt-2"></div>
                             </div>
                         </div>
                     </div>
 
                     <form onsubmit="sendAIMessage(event)" class="p-3.5 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
-                        <input type="text" id="ai-user-input" required placeholder="اسألني: اشرح لي قوانين كيرشوف / ملخص الوراثة / قواعد التكامل..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
+                        <input type="text" id="ai-user-input" required placeholder="اسألني أي حاجة: اشرح لي كيرشوف / لخص الوراثة / حل المسألة دي..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
                         <button type="submit" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
                             اسأل AI ✨
                         </button>
@@ -4058,7 +4092,7 @@
         // =====================================================================
         // مساعد يسري الذكي v2: قاعدة معرفة لمناهج الصف الثالث الثانوي
         // =====================================================================
-        const AI_KB = [
+        const AI_KB_ALL = [
             { id: 'physics', name: 'الفيزياء', emoji: '⚡', keys: ['فيزياء', 'فيزيا', 'physics', 'كهرباء', 'كهربيه', 'كهربي'],
               overview: 'منهج فيزياء 3 ثانوي بيدور حوالين الكهرباء والمغناطيسية والفيزياء الحديثة. ركّز على القوانين وطريقة تطبيقها في المسائل.',
               topics: [
@@ -4163,6 +4197,8 @@
               overview: 'الفلسفة والمنطق/علم النفس: افهم التعريفات والفروق بين المفاهيم وحفظ أمثلة لكل مفهوم.', topics: [], tips: ['اعمل جدول للفروق بين المدارس والمفاهيم.', 'اكتب مثالاً من حياتك لكل مفهوم.'] }
         ];
 
+        const AI_KB = AI_KB_ALL.filter(function (s) { return s.id !== 'math'; });
+
         function aiNorm(s) {
             return (s || '').toLowerCase()
                 .replace(/[\u064B-\u0652\u0640]/g, '')
@@ -4200,48 +4236,450 @@
             return null;
         }
 
-        function sendAIMessage(e) {
-            if (e && e.preventDefault) e.preventDefault();
-            const inp = document.getElementById('ai-user-input');
-            const text = inp.value.trim();
-            if (!text) return;
-            inp.value = '';
-            appendAIChatBubble(true, text);
+        // =====================================================================
+        // المساعد الذكي v3: موديل حقيقي (Gemini) + رجوع أمين لمكتبة المنصة
+        // =====================================================================
+        const AI_CFG_STORE = 'yousry_ai_cfg_v1';
+        const AI_DEFAULT_MODEL = 'gemini-3.8-flash';
+        const AI_MAX_TURNS = 8;
+        const AI_TIMEOUT_MS = 60000;
+
+        function aiLoadCfg() {
+            const base = { key: '', model: AI_DEFAULT_MODEL, proxy: '', notes: '' };
+            try {
+                const raw = JSON.parse(localStorage.getItem(AI_CFG_STORE) || '{}');
+                if (raw && typeof raw === 'object') {
+                    if (typeof raw.key === 'string') base.key = raw.key;
+                    if (typeof raw.model === 'string' && raw.model.trim()) base.model = raw.model.trim();
+                    if (typeof raw.proxy === 'string') base.proxy = raw.proxy;
+                    if (typeof raw.notes === 'string') base.notes = raw.notes;
+                }
+            } catch (e) {}
+            return base;
+        }
+
+        let aiCfg = aiLoadCfg();
+        let aiHistory = [];
+        let aiBusy = false;
+
+        function aiModelName() {
+            return (aiCfg.model || AI_DEFAULT_MODEL).trim() || AI_DEFAULT_MODEL;
+        }
+        function aiHasModel() {
+            return !!(aiCfg.proxy || aiCfg.key);
+        }
+        function aiSaveCfg() {
+            try { localStorage.setItem(AI_CFG_STORE, JSON.stringify(aiCfg)); } catch (e) {}
+            aiRefreshStatus();
+        }
+
+        const AI_SYSTEM_PROMPT = [
+            'أنت «مساعد يسري» — مدرس خصوصي مصري شغال جوه منصة يسري التعليمية.',
+            'الطالب في تالتة ثانوي، شعبة علمي علوم: عربي، فيزياء، كيمياء، أحياء، جيولوجيا، إنجليزي. مفيش رياضة عنده.',
+            'قواعد لازم تلتزم بيها:',
+            '1) اتكلم بالمصري البسيط وباختصار. هو بيقرأ على موبايل.',
+            '2) جاوب أي سؤال يخص المنهج أو المذاكرة: اشرح، لخّص، حل مسألة، قارن، اعمل أسئلة تدريب.',
+            '3) القوانين والخطوات والأرقام بالتفصيل، من غير حشو.',
+            '4) لو السؤال ناقص أو مش واضح، اسأل سؤال توضيحي واحد قصير بدل ما تخمّن.',
+            '5) لو مش متأكد من معلومة أو رقم أو إجابة: قول «مش متأكد» واذكر اللي انت متأكد منه. ممنوع تألّف معلومة أو إجابة أو رقم صفحة.',
+            '6) لو عندك سياق من المنصة (مواد/دروس/كتب/ملاحظات) استخدمه. لو بيسأل عن حاجة جوه كتابه مش موجودة عندك، قول إنك محتاج يبعتلك الصفحة أو الصورة.',
+            '7) مفيش إجابات جاهزة ولا ردود محفوظة: كل رد يكون مخصوص لسؤاله.',
+            '8) متكتبش كود ولا HTML. نص عادي، وتقدر تستخدم **غامق** للنقاط المهمة و«-» للقوايم.',
+            '9) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.'
+        ].join('\n');
+
+        function aiPickExcerpt(notes, question, limit) {
+            const text = String(notes || '').trim();
+            if (!text) return '';
+            if (text.length <= limit) return text;
+            const words = aiNorm(question).split(/\s+/).filter(function (w) { return w.length > 2; });
+            const paras = text.split(/\n\s*\n/).filter(function (p) { return p.trim(); });
+            const scored = paras.map(function (p, i) {
+                const np = aiNorm(p);
+                let s = 0;
+                words.forEach(function (w) { if (np.indexOf(w) !== -1) s += w.length; });
+                return { p: p, i: i, s: s };
+            });
+            scored.sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); });
+            let out = '';
+            for (let k = 0; k < scored.length; k++) {
+                if (out.length + scored[k].p.length + 2 > limit) continue;
+                out += (out ? '\n\n' : '') + scored[k].p;
+                if (out.length > limit * 0.85) break;
+            }
+            return out || text.slice(0, limit);
+        }
+
+        function aiBuildContext(question) {
+            const parts = [];
+            try {
+                const lessons = Array.isArray(appState.lessons) ? appState.lessons : [];
+                const subs = [];
+                lessons.forEach(function (l) {
+                    if (l && l.subject && subs.indexOf(l.subject) === -1) subs.push(l.subject);
+                });
+                if (subs.length) parts.push('المواد المسجلة عنده في المنصة: ' + subs.join('، '));
+                const pending = lessons.filter(function (l) { return l && !l.done; }).slice(0, 10);
+                if (pending.length) {
+                    parts.push('دروس لسه مخلصهاش: ' + pending.map(function (l) {
+                        return (l.title || '') + ' (' + (l.subject || '') + ')';
+                    }).join(' | '));
+                }
+            } catch (e) {}
+            try {
+                const bank = window.EXAM_BANK_DATA;
+                if (bank && Array.isArray(bank.books) && bank.books.length) {
+                    const lines = bank.books.map(function (b) {
+                        let q = 0;
+                        (b.units || []).forEach(function (u) {
+                            (u.lessons || []).forEach(function (le) { q += (le.questions || []).length; });
+                        });
+                        return (b.name || '') + ' (' + (b.subject || '') + ') — ' + q + ' سؤال';
+                    });
+                    parts.push('بنك أسئلة كتبه المحفوظ في المنصة: ' + lines.join(' | '));
+                }
+            } catch (e) {}
+            if (aiCfg.notes && aiCfg.notes.trim()) {
+                parts.push('مقتطف من شرح كتبه (الطالب لزقه بنفسه):\n' + aiPickExcerpt(aiCfg.notes, question, 3000));
+            }
+            return parts.join('\n');
+        }
+
+        function aiErrorFor(res, data) {
+            const msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+            if (res.status === 400 && /api key/i.test(msg)) return 'المفتاح مش صحيح أو مش مفعّل';
+            if (res.status === 400 && /model/i.test(msg)) return 'اسم الموديل مش مظبوط';
+            if (res.status === 403) return 'المفتاح مش مسموح له بالطلب ده';
+            if (res.status === 404) return 'الموديل مش موجود بالاسم ده';
+            if (res.status === 429) return 'الحد المسموح خلص، استنى شوية وجرب';
+            if (res.status >= 500) return 'سيرفر الموديل واقع دلوقتي';
+            return msg.slice(0, 140);
+        }
+
+        function aiEndpoint() {
+            if (aiCfg.proxy) return aiCfg.proxy;
+            return 'https://generativelanguage.googleapis.com/v1beta/models/' +
+                encodeURIComponent(aiModelName()) + ':generateContent?key=' + encodeURIComponent(aiCfg.key);
+        }
+
+        async function aiPostJSON(body, timeoutMs) {
+            const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || AI_TIMEOUT_MS) : null;
+            let res;
+            try {
+                res = await fetch(aiEndpoint(), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                    signal: ctrl ? ctrl.signal : undefined
+                });
+            } catch (err) {
+                if (timer) clearTimeout(timer);
+                if (err && err.name === 'AbortError') throw new Error('الرد اتأخر أكتر من دقيقة');
+                throw new Error('النت مش واصل');
+            }
+            if (timer) clearTimeout(timer);
+            const data = await res.json().catch(function () { return null; });
+            if (!res.ok) throw new Error(aiErrorFor(res, data));
+            return data;
+        }
+
+        function aiTextFrom(data) {
+            const cand = data && data.candidates && data.candidates[0];
+            if (data && data.promptFeedback && data.promptFeedback.blockReason) {
+                throw new Error('السؤال اترفض من فلتر الأمان');
+            }
+            const parts = cand && cand.content && cand.content.parts;
+            const text = Array.isArray(parts) ? parts.map(function (p) { return p.text || ''; }).join('').trim() : '';
+            if (!text) throw new Error('رد فاضي من الموديل');
+            return text;
+        }
+
+        async function aiAskModel(question) {
+            const contents = aiHistory.slice(-AI_MAX_TURNS).map(function (m) {
+                return { role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] };
+            });
+            const ctx = aiBuildContext(question);
+            contents.push({
+                role: 'user',
+                parts: [{ text: ctx ? question + '\n\n--- سياق من المنصة (لو مفيد) ---\n' + ctx : question }]
+            });
+            const body = {
+                systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
+                contents: contents,
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 2500,
+                    thinkingConfig: { thinkingLevel: 'LOW' }
+                }
+            };
+            let data;
+            try {
+                data = await aiPostJSON(body);
+            } catch (err) {
+                // لو الموديل اللي اختاره مابيدعمش thinking، نعيد المحاولة من غيره
+                if (!aiCfg.proxy && /thinking/i.test((err && err.message) || '')) {
+                    delete body.generationConfig.thinkingConfig;
+                    data = await aiPostJSON(body);
+                } else { throw err; }
+            }
+            return aiTextFrom(data);
+        }
+
+        function aiRender(text) {
+            let t = escapeHTML(String(text || ''));
+            t = t.replace(/\r\n/g, '\n').replace(/```[a-zA-Z]*\n?/g, '').replace(/`/g, '');
+            t = t.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+            t = t.replace(/^\s*#{1,6}\s*(.+)$/gm, '<span class="block font-black text-brand-500 mt-1">$1</span>');
+            t = t.replace(/^\s*[-*•]\s+/gm, '• ');
+            t = t.replace(/\n{3,}/g, '\n\n');
+            t = t.replace(/\n/g, '<br>');
+            return '<div class="leading-relaxed">' + t + '</div>';
+        }
+
+        function aiNote(html) {
+            return '<p class="text-[10px] text-slate-400 font-bold pt-1 border-t border-slate-200/60 dark:border-slate-700/60">' + html + '</p>';
+        }
+
+        function aiPushBubble(isUser, html) {
+            const box = document.getElementById('ai-chat-messages');
+            if (!box) return null;
+            const row = document.createElement('div');
+            row.className = isUser ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+            row.innerHTML = isUser
+                ? `<div class="bg-brand-600 text-white rounded-2xl rounded-tl-sm p-3.5 text-xs sm:text-sm font-bold shadow max-w-[80%]">${escapeHTML(html)}</div>`
+                : `<div class="w-9 h-9 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-base shrink-0">🤖</div>
+                   <div class="ai-bot-body bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 rounded-2xl rounded-tr-sm p-4 text-xs sm:text-sm leading-relaxed shadow-sm max-w-[85%] space-y-2"></div>`;
+            box.appendChild(row);
+            const body = row.querySelector('.ai-bot-body');
+            if (body && html) body.innerHTML = html;
+            box.scrollTop = box.scrollHeight;
+            return body;
+        }
+
+        // ---------- الردود الثابتة: بقت احتياطي بس (مفيش مفتاح أو النت وقع) ----------
+        function aiCannedDailyPlanHTML() {
+            const applyBtn = document.getElementById('apply-ai-schedule-btn');
+            const pending = (Array.isArray(appState.lessons) ? appState.lessons : []).filter(function (l) { return !l.done; });
+            lastAISuggestedTasks = pending.length
+                ? pending.slice(0, 3).map(function (l, i) { return 'جلسة ' + (i + 1) + ': ' + l.title + ' (' + l.subject + ')'; })
+                : ['جلسة 1: مذاكرة مادة أساسية 50 دقيقة', 'جلسة 2: حل تدريبات شاملة 50 دقيقة', 'جلسة 3: مراجعة سريعة قبل النوم'];
+            if (applyBtn) applyBtn.classList.remove('hidden');
+            return `
+                    <p class="font-black text-brand-500">📅 خطتك الذكية المقترحة لليوم:</p>
+                    <ul class="list-disc pr-5 space-y-1 font-bold">
+                        <li><strong>الساعة 4:00 م - 5:30 م:</strong> ${escapeHTML(lastAISuggestedTasks[0] || 'مذاكرة الدرس الأول بتركيز')}</li>
+                        <li><strong>الساعة 6:00 م - 7:30 م:</strong> ${escapeHTML(lastAISuggestedTasks[1] || 'حل أسئلة وتطبيقات')}</li>
+                        <li><strong>الساعة 8:30 م - 9:30 م:</strong> ${escapeHTML(lastAISuggestedTasks[2] || 'مراجعة القوانين والملاحظات')}</li>
+                    </ul>
+                    <p class="text-[11px] text-amber-500 font-extrabold">💡 اضغط على الزر الأصفر بالأعلى لإضافة هذا الجدول ليومك فوراً!</p>`;
+        }
+
+        function aiCannedAnswer(text) {
             const q = aiNorm(text);
-
-            setTimeout(() => {
-                if (/(جدول|خطه|نظم|ساعات|ساعه)/.test(q)) return triggerAIPreset('daily_plan');
-                if (/(متراكم|متاخر|متأخر)/.test(q)) return triggerAIPreset('backlog_killer');
-                if (/(تسويف|مش قادر|ملل|كسل|مفيش حماس)/.test(q)) return triggerAIPreset('beat_procrastination');
-                if (/(احفظ|حفظ|نسيان|انسي|بنسي)/.test(q)) return triggerAIPreset('memory_hacks');
-
-                const hit = aiFindAnswer(text);
-                if (hit && hit.type === 'topic') {
-                    const s = hit.subject, t = hit.topic;
-                    const others = s.topics.filter(x => x !== t).map(x => aiChip(x.title, `${s.name} ${x.title}`)).join('');
-                    appendAIChatBubble(false, `
+            if (/(جدول|خطه|نظم|ساعات|ساعه)/.test(q)) return aiCannedDailyPlanHTML();
+            if (/(متراكم|متاخر|متأخر)/.test(q)) {
+                const backlogs = (Array.isArray(appState.lessons) ? appState.lessons : []).filter(function (l) { return l.type === 'backlog' && !l.done; });
+                return `
+                    <p class="font-black text-rose-500">🔥 خطة إنقاذ المتراكم (${backlogs.length} دروس متراكمة لديك):</p>
+                    <p>1. <strong>قاعدة الـ 30%:</strong> خصص ساعتين يومياً للمتراكم فقط دون المساس بجدول حصصك الجديدة.</p>
+                    <p>2. <strong>ابدأ بالملخصات والحل:</strong> شاهد ملخص الدرس ثم حل 20 سؤالاً متدرجاً فوراً لتثبيت الفكرة.</p>
+                    <p>3. <strong>استخدم بومودورو 50/10:</strong> قسّم كل درس متراكم إلى جزئين، كل جزء 50 دقيقة.</p>`;
+            }
+            if (/(تسويف|مش قادر|ملل|كسل|مفيش حماس)/.test(q)) {
+                return `
+                    <p class="font-black text-sky-500">🚀 كسر حاجز البداية في 5 دقائق:</p>
+                    <p>1. <strong>قاعدة الـ 5 دقائق:</strong> اتفق مع عقلك إنك هتذاكر 5 دقائق فقط، وبمجرد البدء ستستمر تلقائياً.</p>
+                    <p>2. <strong>أبعد المشتتات:</strong> فعّل وضع التركيز 🎯 في المنصة وضع هاتفك في غرفة أخرى.</p>
+                    <p>3. <strong>ابدأ بأسهل مهمة:</strong> افتح كشكول الدروس واختر أصغر جزئية لتشعر بالإنجاز الفوري.</p>`;
+            }
+            if (/(احفظ|حفظ|نسيان|انسي|بنسي)/.test(q)) {
+                return `
+                    <p class="font-black text-amber-500">🧠 أقوى 3 تقنيات علمية لتثبيت المعلومات:</p>
+                    <p>1. <strong>تقنية فاينمان:</strong> اشرح الدرس بصوت عالٍ كأنك مدرس تشرح لطالب مبتدئ.</p>
+                    <p>2. <strong>الاسترجاع النشط:</strong> أغلق الكتاب واكتب كل ما تتذكره في ورقة بيضاء ثم راجع ما نسيته.</p>
+                    <p>3. <strong>التكرار المتباعد:</strong> راجع الدرس بعد 24 ساعة، ثم بعد 3 أيام، ثم بعد أسبوع.</p>`;
+            }
+            const hit = aiFindAnswer(text);
+            if (hit && hit.type === 'topic') {
+                const s = hit.subject, t = hit.topic;
+                const others = s.topics.filter(function (x) { return x !== t; }).map(function (x) { return aiChip(x.title, s.name + ' ' + x.title); }).join('');
+                return `
                         <p class="font-black text-brand-500">${s.emoji} ${s.name} — ${t.title}</p>
-                        <ul class="space-y-1.5 font-bold leading-relaxed">${t.body.map(b => `<li>${b}</li>`).join('')}</ul>
+                        <ul class="space-y-1.5 font-bold leading-relaxed">${t.body.map(function (b) { return '<li>' + b + '</li>'; }).join('')}</ul>
                         <p class="text-[11px] text-amber-500 font-extrabold">💡 ${s.tips[Math.floor(Math.random() * s.tips.length)]}</p>
                         <div class="flex flex-wrap gap-1.5 pt-1">${others}</div>
-                        <p class="text-[10px] text-slate-400">راجع كتابك المدرسي للتفاصيل الكاملة — ده ملخص سريع للمراجعة.</p>`);
-                } else if (hit && hit.type === 'subject') {
-                    const s = hit.subject;
-                    const chips = s.topics.map(x => aiChip(x.title, `${s.name} ${x.title}`)).join('');
-                    appendAIChatBubble(false, `
+                        <p class="text-[10px] text-slate-400">راجع كتابك المدرسي للتفاصيل الكاملة — ده ملخص سريع للمراجعة.</p>`;
+            }
+            if (hit && hit.type === 'subject') {
+                const s = hit.subject;
+                const chips = s.topics.map(function (x) { return aiChip(x.title, s.name + ' ' + x.title); }).join('');
+                return `
                         <p class="font-black text-brand-500">${s.emoji} ${s.name} — 3 ثانوي</p>
                         <p class="font-bold">${s.overview}</p>
                         ${chips ? `<p class="text-[11px] font-black text-slate-400">اختار باب وأشرحه لك:</p><div class="flex flex-wrap gap-1.5">${chips}</div>` : ''}
-                        <ul class="list-disc pr-5 space-y-1 text-[12px]">${s.tips.map(x => `<li>${x}</li>`).join('')}</ul>`);
-                } else {
-                    appendAIChatBubble(false, `
+                        <ul class="list-disc pr-5 space-y-1 text-[12px]">${s.tips.map(function (x) { return '<li>' + x + '</li>'; }).join('')}</ul>`;
+            }
+            return `
                         <p class="font-black text-brand-500">محتاج توضيح أكتر 🤔</p>
                         <p>اكتب اسم المادة والباب اللي عايزه، مثلاً: <strong>«قوانين كيرشوف»</strong> أو <strong>«شرح الاتزان الكيميائي»</strong> أو <strong>«الشرط في الإنجليزي»</strong>. أو اختار مادة:</p>
-                        <div class="flex flex-wrap gap-1.5">${AI_KB.map(s => aiChip(`${s.emoji} ${s.name}`, `منهج ${s.name}`)).join('')}</div>`);
-                }
-            }, 350);
+                        <div class="flex flex-wrap gap-1.5">${AI_KB.map(function (s) { return aiChip(s.emoji + ' ' + s.name, 'منهج ' + s.name); }).join('')}</div>`;
         }
 
+        // ---------- خط الإرسال ----------
+        async function aiSubmit(text) {
+            const clean = String(text || '').trim();
+            if (!clean || aiBusy) return;
+            aiBusy = true;
+            aiPushBubble(true, clean);
+            const body = aiPushBubble(false, '<p class="text-slate-400 font-bold animate-pulse">✍️ بيفكر…</p>');
+            const finish = function (html) {
+                if (body) body.innerHTML = html;
+                const scrollDown = function () {
+                    const box = document.getElementById('ai-chat-messages');
+                    if (box) box.scrollTop = box.scrollHeight;
+                };
+                scrollDown();
+                if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(scrollDown);
+                setTimeout(scrollDown, 150);
+                aiBusy = false;
+            };
+            if (!aiHasModel()) {
+                finish(aiCannedAnswer(clean) + aiNote('مفيش مفتاح Gemini متظبط، فالإجابة دي من مكتبة المنصة الثابتة — مش من الموديل.'));
+                return;
+            }
+            try {
+                const answer = await aiAskModel(clean);
+                aiHistory.push({ role: 'user', text: clean });
+                aiHistory.push({ role: 'model', text: answer });
+                if (aiHistory.length > AI_MAX_TURNS * 2) aiHistory = aiHistory.slice(-AI_MAX_TURNS * 2);
+                finish(aiRender(answer) + aiNote('إجابة من Gemini — لو رقم أو إجابة امتحان مهمة، راجع كتابك.'));
+            } catch (err) {
+                const why = escapeHTML((err && err.message) ? err.message : 'خطأ');
+                finish(aiCannedAnswer(clean) + aiNote('الموديل مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
+            }
+        }
+
+        function sendAIMessage(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const inp = document.getElementById('ai-user-input');
+            if (!inp) return;
+            const text = inp.value.trim();
+            if (!text) return;
+            inp.value = '';
+            aiSubmit(text);
+        }
+
+        function triggerAIPreset(type) {
+            if (type === 'daily_plan') {
+                aiPushBubble(true, 'نظّملي جدول مذاكرة النهاردة بناءً على دروسي');
+                aiPushBubble(false, aiCannedDailyPlanHTML());
+                return;
+            }
+            const q = type === 'backlog_killer' ? 'اعمل لي خطة للقضاء على المتراكم'
+                : type === 'memory_hacks' ? 'عاوز طرق للحفظ السريع وعدم النسيان'
+                : 'عندي تسويف ومش قادر أبدأ مذاكرة';
+            aiSubmit(q);
+        }
+
+        // ---------- إعدادات المساعد ----------
+        function aiFillSettings() {
+            const k = document.getElementById('ai-cfg-key');
+            const m = document.getElementById('ai-cfg-model');
+            const n = document.getElementById('ai-cfg-notes');
+            const p = document.getElementById('ai-cfg-proxy');
+            if (k) k.value = aiCfg.key || '';
+            if (m) m.value = aiModelName();
+            if (n) n.value = aiCfg.notes || '';
+            if (p) p.value = aiCfg.proxy || '';
+        }
+
+        function aiReadSettings() {
+            const k = document.getElementById('ai-cfg-key');
+            const m = document.getElementById('ai-cfg-model');
+            const n = document.getElementById('ai-cfg-notes');
+            const p = document.getElementById('ai-cfg-proxy');
+            if (k) aiCfg.key = k.value.trim();
+            if (m) aiCfg.model = m.value.trim() || AI_DEFAULT_MODEL;
+            if (n) aiCfg.notes = n.value;
+            if (p) aiCfg.proxy = p.value.trim();
+            aiSaveCfg();
+        }
+
+        function aiToggleSettings() {
+            const body = document.getElementById('ai-cfg-body');
+            const chev = document.getElementById('ai-cfg-chevron');
+            if (!body) return;
+            const willShow = body.classList.contains('hidden');
+            body.classList.toggle('hidden');
+            if (chev) chev.textContent = willShow ? '▲' : '▼';
+            if (willShow) { aiFillSettings(); aiRefreshStatus(); aiResetCfgStatus(); }
+        }
+
+        function aiSaveSettings() {
+            aiReadSettings();
+            aiSetCfgStatus('<span class="text-emerald-500">✅ اتحفظ على الجهاز ده</span>');
+        }
+
+        function aiClearKey() {
+            aiCfg.key = '';
+            const k = document.getElementById('ai-cfg-key');
+            if (k) k.value = '';
+            aiSaveCfg();
+            aiSetCfgStatus('<span class="text-amber-500">اتمسح — المساعد هيرجع لمكتبة المنصة</span>');
+        }
+
+        async function aiTestKey() {
+            aiReadSettings();
+            if (!aiHasModel()) {
+                aiSetCfgStatus('<span class="text-amber-500">لسه مفيش مفتاح — حطّه الأول</span>');
+                return;
+            }
+            aiSetCfgStatus('<span class="text-slate-400">بنجرب المفتاح…</span>');
+            try {
+                const data = await aiPostJSON({
+                    contents: [{ role: 'user', parts: [{ text: 'اكتب كلمة واحدة: تمام' }] }],
+                    generationConfig: { maxOutputTokens: 64, thinkingConfig: { thinkingLevel: 'LOW' } }
+                }, 30000);
+                const t = aiTextFrom(data);
+                aiSetCfgStatus('<span class="text-emerald-500">✅ المفتاح شغال — الموديل رد: ' + escapeHTML(t.slice(0, 40)) + '</span>');
+            } catch (err) {
+                aiSetCfgStatus('<span class="text-rose-500">❌ مش شغال: ' + escapeHTML((err && err.message) || 'خطأ') + '</span>');
+            }
+            aiRefreshStatus();
+        }
+
+        function aiRefreshStatus() {
+            const pill = document.getElementById('ai-status-pill');
+            const on = aiHasModel();
+            if (pill) {
+                pill.textContent = on ? '🤖 Gemini متصل' : '📚 مكتبة ثابتة';
+                pill.className = 'px-3 py-1.5 rounded-full border text-[10px] font-black ' +
+                    (on ? 'bg-emerald-400/20 border-emerald-300/40 text-emerald-100'
+                        : 'bg-amber-400/20 border-amber-300/40 text-amber-100');
+            }
+        }
+
+        function aiSetCfgStatus(html) {
+            const st = document.getElementById('ai-cfg-status');
+            if (!st) return;
+            st.dataset.touched = '1';
+            st.innerHTML = html;
+        }
+
+        function aiResetCfgStatus() {
+            const st = document.getElementById('ai-cfg-status');
+            if (!st) return;
+            delete st.dataset.touched;
+            st.innerHTML = aiHasModel()
+                ? '<span class="text-emerald-500">شغال على ' + escapeHTML(aiModelName()) + '</span>'
+                : '<span class="text-amber-500">مفيش مفتاح — المساعد بيجاوب من المكتبة الثابتة</span>';
+        }
+
+        aiFillSettings();
+        aiRefreshStatus();
+        aiResetCfgStatus();
+        setTimeout(aiRefreshStatus, 1200);
 
         function applyAIPlanToToday() {
             const todayName = DAYS_LIST[new Date().getDay()] || 'الأحد';
@@ -4261,6 +4699,7 @@
         function clearAIChat() {
             const box = document.getElementById('ai-chat-messages');
             if (box) box.innerHTML = '';
+            aiHistory = [];
         }
 
         function exportBackup() {
@@ -6948,5 +7387,1110 @@
         <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/><path d="M12 2C6.486 2 2 6.486 2 12c0 1.825.494 3.535 1.352 5.008L2 22l5.125-1.344A9.946 9.946 0 0 0 12 22c5.514 0 10-4.486 10-10S17.514 2 12 2zm0 18c-1.576 0-3.05-.456-4.296-1.242l-.308-.194-3.194.838.853-3.112-.201-.32A7.956 7.956 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
     </a>
 
+
+    <!-- ===================================================================== -->
+    <!-- منشئ الامتحانات من كتبك (Exam Builder) — إضافة مستقلة داخل المساعد الذكي -->
+    <!-- ===================================================================== -->
+    <div id="exam-builder-modal" class="hidden fixed inset-0 z-[140] bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center">
+        <div class="w-full sm:max-w-lg max-h-[92vh] bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-l from-brand-700 to-midnight-950 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-base sm:text-lg font-black">📝 اصنع امتحان</h3>
+                    <p id="eb-crumbs" class="text-[11px] text-brand-200 truncate">اختار المادة</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="eb-back-btn" data-eb="back" class="hidden w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-sm font-black cursor-pointer" title="رجوع">→</button>
+                    <button data-eb="close" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-500 text-xs font-black cursor-pointer" title="إغلاق">✕</button>
+                </div>
+            </div>
+            <div id="eb-body" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3"></div>
+            <div id="eb-foot" class="hidden px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-midnight-850 shrink-0"></div>
+        </div>
+    </div>
+
+    <!-- شاشة الامتحان -->
+    <div id="exam-run-modal" class="hidden fixed inset-0 z-[145] bg-slate-100 dark:bg-midnight-950 flex flex-col">
+        <div class="px-4 py-3 bg-gradient-to-l from-brand-700 to-midnight-950 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="min-w-0">
+                <h3 id="ex-title" class="text-sm sm:text-base font-black truncate">امتحان</h3>
+                <p id="ex-sub" class="text-[11px] text-brand-200 truncate"></p>
+            </div>
+            <button data-ex="close" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-500 text-xs font-black shrink-0 cursor-pointer">✕</button>
+        </div>
+        <div class="h-1 bg-slate-300 dark:bg-white/10 shrink-0"><div id="ex-progress" class="h-full bg-brand-500 transition-all" style="width:0%"></div></div>
+        <div id="ex-body" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3"></div>
+        <div id="ex-foot" class="shrink-0 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-midnight-900 flex items-center justify-between gap-3"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- بنك أسئلة الكتب (مفيش أي سؤال متألّف — الأسئلة بتتحمّل من كتب يسري)      -->
+    <!-- ===================================================================== -->
+    <script>
+        /* =====================================================================
+           شكل السؤال:
+             { q: "نص السؤال", options: ["أ","ب","ج","د"], correct: 0, exp: "التفسير (اختياري)", page: 128 }
+             correct = رقم الإجابة الصحيحة جوه options (يبدأ من 0)
+
+           شكل الكتاب:
+             { id: "physics-emtehan", subject: "physics", name: "كتاب الامتحان",
+               units: [ { id: "u1", name: "الباب الأول: التيار الكهربي",
+                          lessons: [ { id: "l1", name: "الدرس الأول: التيار الكهربي", questions: [ ... ] } ] } ] }
+
+           subject = نفس id المادة (physics, chemistry, biology, math, english, arabic, geology, history, geography, philosophy)
+
+           لو مفيش أسئلة محمّلة، سيبها فاضية زي ما هي:
+           المنصة بتقول للمستخدم "مفيش أسئلة من الكتاب ده" بدل ما تألّف أسئلة من عندها.
+           ===================================================================== */
+        window.EXAM_BANK_DATA = {"books":[{"id":"chem-curriculum","subject":"chemistry","name":"بنك المنهج","units":[{"id":"chem-u1","name":"الكيمياء الكهربية","lessons":[{"id":"chem-u1-l1","name":"أسئلة الوحدة","questions":[{"q":"في الخلية الجلفانية، تحدث عملية الأكسدة عند القطب الذي يسمى:","options":["الأنود (القطب السالب)","الكاثود (القطب الموجب)","المحلول الإلكتروليتي","الجسر الملحي"],"correct":0,"exp":"الأنود هو قطب الأكسدة دائما في الخلية الجلفانية، وفيه تفقد المادة إلكترونات، ويكون سالب الشحنة."},{"q":"أي العبارات التالية تصف الكاثود في الخلية الجلفانية؟","options":["يحدث عنده تأكسد وتقل كتلته","يحدث عنده اختزال وتزداد كتلته عادة","لا يحدث عنده أي تفاعل","يكون سالب الشحنة دائما"],"correct":1,"exp":"الكاثود قطب الاختزال؛ تكتسب عنده الكاتيونات إلكترونات فتترسب الفلزات وتزداد كتلته في الغالب."},{"q":"الجسر الملحي في الخلية الجلفانية وظيفته الأساسية:","options":["نقل الإلكترونات بين القطبين","إكمال الدائرة والحفاظ على التعادل الكهربي للمحلولين","زيادة فرق الجهد بين القطبين","منع مرور الأيونات"],"correct":1,"exp":"الجسر الملحي يسمح بانتقال الأيونات لتعويض الشحنات، فيحفظ التعادل الكهربي ويغلق الدائرة."},{"q":"جهد القطب القياسي لقطب الهيدروجين القياسي عند 25 درجة مئوية يساوي:","options":["1 فولت","صفر","1.36 فولت","0.76 فولت"],"correct":1,"exp":"اتُّخذ قطب الهيدروجين القياسي مرجعا عالميا، وجهد اختزاله صفر فولت عند 25°م وضغط جوي واحد."},{"q":"قوة دافعة خلية جلفانية تُحسب من جهود الاختزال القياسية بالعلاقة:","options":["E = جهد الأنود + جهد الكاثود","E = جهد الكاثود − جهد الأنود","E = جهد الأنود − جهد الكاثود","E = جهد الكاثود × جهد الأنود"],"correct":1,"exp":"القوة الدافعة القياسية تساوي جهد اختزال الكاثود ناقص جهد اختزال الأنود."},{"q":"إذا كانت قوة دافعة خلية جلفانية محسوبة بالقانون القياسي قيمة سالبة، فهذا يعني أن التفاعل:","options":["تلقائي ويحدث من تلقاء نفسه","غير تلقائي ويحتاج مصدر طاقة خارجي","في حالة اتزان","لا علاقة للجهد بالتلقائية"],"correct":1,"exp":"الإشارة السالبة تعني أن التفاعل غير تلقائي في الظروف القياسية، أي يحتاج طاقة خارجية ليحدث."},{"q":"كمية الكهربية المارة في موصل تُحسب من العلاقة:","options":["Q = I × t","Q = I ÷ t","Q = t ÷ I","Q = I + t"],"correct":0,"exp":"كمية الكهربية Q بالكولوم تساوي شدة التيار I بالأمبير مضروبة في الزمن t بالثواني."},{"q":"قانون فاراداي الأول في التحليل الكهربي ينص على أن كتلة المادة المترسبة:","options":["تتناسب طرديا مع شدة التيار فقط","تتناسب طرديا مع كمية الكهربية المارة","تتناسب عكسيا مع الزمن","لا تتأثر بزمن التحليل"],"correct":1,"exp":"كتلة المادة المترسبة على القطب تتناسب طرديا مع كمية الكهربية المارة، أي مع حاصل ضرب التيار في الزمن."},{"q":"المكافئ الكهروكيميائي للمادة هو كتلة المادة التي تترسب أو تتحلل عند مرور:","options":["1 أمبير لمدة ساعة","1 كولوم من الكهربية","96500 كولوم","1 مول من الإلكترونات"],"correct":1,"exp":"المكافئ الكهروكيميائي هو كتلة المادة بالجرام التي تترسب عند مرور كولوم واحد."},{"q":"عند التحليل الكهربي لمحلول كبريتات النحاس باستخدام أقطاب من النحاس، فإن:","options":["كتلة الأنود تزداد وكتلة الكاثود تقل","كتلة الأنود تقل وكتلة الكاثود تزداد","كتلتي القطبين ثابتة","يترسب النحاس على القطبين"],"correct":1,"exp":"الأنود النحاسي يتأكسد ويذوب، فيقل وزنه، بينما تترسب أيونات النحاس على الكاثود فيزداد وزنه."},{"q":"في البطارية الجافة (خزانة الكربون)، القطب الذي يعمل كأنود هو:","options":["الجرافيت","الزنك","النحاس","الفضة"],"correct":1,"exp":"في البطارية الجافة يتأكسد الزنك (الغلاف الخارجي) فيكون الأنود، والجرافيت هو الكاثود."},{"q":"في بطارية الرصاص الحمضية، المادة الفعالة عند الكاثود أثناء التفريغ هي:","options":["الرصاص Pb","ثاني أكسيد الرصاص PbO2","حمض الكبريتيك H2SO4","كبريتات الرصاص PbSO4"],"correct":1,"exp":"أثناء التفريغ يُختزل ثاني أكسيد الرصاص عند الكاثود إلى كبريتات رصاص، بينما يتأكسد الرصاص عند الأنود."},{"q":"الإلكتروليت المستخدم في بطارية الرصاص الحمضية هو:","options":["محلول حمض الهيدروكلوريك","محلول حمض الكبريتيك","محلول هيدروكسيد البوتاسيوم","محلول كلوريد الصوديوم"],"correct":1,"exp":"بطارية الرصاص تعمل بمحلول حمض الكبريتيك المخفف، وهو الإلكتروليت الذي ينقل الأيونات بين القطبين."},{"q":"الغرض من طلاء الحديد بالزنك (الجلفنة) هو:","options":["زيادة لمعان الحديد فقط","حماية الحديد من التآكل لأن الزنك أكثر نشاطا منه","تقليل تكلفة الحديد","زيادة صلابة الحديد"],"correct":1,"exp":"الزنك أنشط من الحديد فيتأكسد بدلا منه ويحميه من الصدأ، وهذا ما يسمى الحماية بالتضحية."},{"q":"في الخلية الإلكتروليتية، التحول الطاقي الذي يحدث هو:","options":["تحويل الطاقة الكيميائية إلى كهربية","تحويل الطاقة الكهربية إلى كيميائية","تحويل الطاقة الحرارية إلى كهربية","تحويل الطاقة الضوئية إلى كيميائية"],"correct":1,"exp":"الخلية الإلكتروليتية تستهلك تيارا كهربائيا خارجيا لدفع تفاعل كيميائي غير تلقائي، فتتحول الطاقة الكهربية إلى كيميائية."}]}]},{"id":"chem-u2","name":"الاتزان الكيميائي","lessons":[{"id":"chem-u2-l1","name":"أسئلة الوحدة","questions":[{"q":"التفاعل الانعكاسي هو التفاعل الذي:","options":["يحدث في اتجاه واحد فقط حتى تنتهي المتفاعلات","يحدث في الاتجاهين الطردي والعكسي في نفس الظروف","لا يحدث إلا في وجود عامل حفاز","ينتهي دائما بتكوين راسب"],"correct":1,"exp":"في التفاعل الانعكاسي يسير التفاعل في الاتجاهين في وقت واحد حتى يصل إلى حالة الاتزان."},{"q":"عند الوصول إلى حالة الاتزان الكيميائي، فإن:","options":["يتوقف التفاعل تماما","تتساوى سرعتا التفاعل الطردي والعكسي","تتساوى تراكيز المتفاعلات والنواتج دائما","يستهلك أحد المتفاعلات بالكامل"],"correct":1,"exp":"الاتزان حالة ديناميكية تتساوى فيها سرعتا التفاعلين الطردي والعكسي، فلا تتغير التراكيز."},{"q":"ثابت الاتزان Kc لتفاعل ما يعتمد على:","options":["درجة الحرارة فقط","الضغط فقط","التركيز الابتدائي للمتفاعلات","وجود عامل حفاز"],"correct":0,"exp":"ثابت الاتزان يعتمد على درجة الحرارة وحدها؛ التركيز والحفاز لا يغيران قيمته."},{"q":"في تعبير ثابت الاتزان، تُكتب المواد الصلبة والسوائل النقية:","options":["بتركيز يساوي 1 مول/لتر","بتركيزها الفعلي","لا تُكتب في التعبير","بضغطها الجزئي"],"correct":2,"exp":"المواد الصلبة والسوائل النقية لها كثافة ثابتة، فتُهمل من تعبير ثابت الاتزان."},{"q":"زيادة تركيز أحد المتفاعلات في نظام متزن تؤدي إلى:","options":["إزاحة الاتزان ناحية النواتج","إزاحة الاتزان ناحية المتفاعلات","تغيير قيمة Kc","توقف التفاعل"],"correct":0,"exp":"حسب قاعدة لوشاتيليه، يتحرك النظام في الاتجاه الذي يستهلك الزيادة، أي ناحية تكوين النواتج."},{"q":"رفع درجة حرارة نظام متزن يفضّل:","options":["التفاعل الطارد للحرارة","التفاعل الماص للحرارة","لا يغير موضع الاتزان","يزيد ثابت الاتزان دائما"],"correct":1,"exp":"الحرارة عامل يفضّل الاتجاه الماص للحرارة، لأن النظام يقاوم الزيادة بامتصاصها."},{"q":"في التفاعل المتزن N2(g) + 3H2(g) = 2NH3(g)، زيادة الضغط تؤدي إلى:","options":["إزاحة الاتزان ناحية النواتج","إزاحة الاتزان ناحية المتفاعلات","لا تأثير للضغط","تحلل الأمونيا فورا"],"correct":0,"exp":"زيادة الضغط تفضّل الاتجاه الأقل في عدد مولات الغاز؛ هنا النواتج مولان مقابل أربعة، فالاتزان يتجه للنواتج."},{"q":"العامل الحفاز في التفاعل المتزن:","options":["يزيد كمية النواتج عند الاتزان","يسرّع الوصول إلى الاتزان دون تغيير Kc","يغير قيمة Kc","يوقف التفاعل العكسي"],"correct":1,"exp":"الحفاز يقصّر الزمن اللازم للوصول للاتزان، لكنه لا يغيّر موضع الاتزان ولا قيمة ثابت الاتزان."},{"q":"إذا كانت قيمة Kc لتفاعل ما كبيرة جدا، فإن الاتزان يكون:","options":["في اتجاه المتفاعلات","في اتجاه النواتج","لا يمكن تحديده","عند تراكيز متساوية"],"correct":1,"exp":"كبر قيمة Kc يعني أن تراكيز النواتج أكبر بكثير من المتفاعلات عند الاتزان، أي أن التفاعل الطردي هو السائد."},{"q":"العلاقة بين Kp و Kc هي Kp = Kc × (RT)^Δn، حيث Δn تمثل:","options":["عدد مولات النواتج الغازية ناقص عدد مولات المتفاعلات الغازية","عدد مولات المتفاعلات الغازية ناقص النواتج","مجموع مولات الغازات","عدد مولات المواد الصلبة"],"correct":0,"exp":"Δn هي الفرق بين عدد مولات الغازات في النواتج وعددها في المتفاعلات."},{"q":"سحب أحد النواتج باستمرار من نظام متزن يؤدي إلى:","options":["إزاحة الاتزان ناحية النواتج","إزاحة الاتزان ناحية المتفاعلات","تغيير Kc","لا تغيير"],"correct":0,"exp":"إزالة الناتج تجعل النظام يعوّض النقص فيسير في الاتجاه الطردي."},{"q":"في تفاعل متزن، إضافة عامل حفاز إلى النظام:","options":["تزيد كمية النواتج","تقلل الزمن اللازم للوصول للاتزان","تزيد قيمة Kc","تزيح الاتزان ناحية المتفاعلات"],"correct":1,"exp":"الحفاز يقلل طاقة التنشيط فيسرّع التفاعلين معا، فيصل النظام للاتزان أسرع دون تغيير كمياته."},{"q":"ثابت الاتزان لتفاعل عكسي يساوي ثابت الاتزان للتفاعل الطردي:","options":["مضروبا في نفسه","مقلوبا","مساويا له","مضافا إليه"],"correct":1,"exp":"عند عكس معادلة التفاعل، يصبح ثابت الاتزان مقلوب قيمته الأصلية."},{"q":"في التفاعل المتزن CaCO3(s) = CaO(s) + CO2(g)، تعبير Kc الصحيح هو:","options":["Kc = [CO2]","Kc = [CaO][CO2] / [CaCO3]","Kc = [CaCO3] / [CO2]","Kc = [CaO] + [CO2]"],"correct":0,"exp":"كربونات الكالسيوم وأكسيد الكالسيوم مواد صلبة تُهمل، فيبقى تركيز ثاني أكسيد الكربون وحده في التعبير."},{"q":"الاتزان الكيميائي يوصف بأنه اتزان ديناميكي لأن:","options":["التفاعل يتوقف تماما","التفاعلين الطردي والعكسي مستمران بمعدل متساوٍ","التراكيز تتغير باستمرار","الحفاز يعمل باستمرار"],"correct":1,"exp":"عند الاتزان لا تتوقف الجزيئات عن التفاعل؛ كل من الاتجاهين مستمر لكن بمعدلين متساويين."}]}]},{"id":"chem-u3","name":"الاتزان الأيوني","lessons":[{"id":"chem-u3-l1","name":"أسئلة الوحدة","questions":[{"q":"قيمة Kw للماء النقي عند 25 درجة مئوية تساوي:","options":["1 × 10^-7","1 × 10^-14","1 × 10^14","14"],"correct":1,"exp":"حاصل ضرب تركيز أيوني الهيدروجين والهيدروكسيد في الماء عند 25°م يساوي 1 × 10^-14."},{"q":"إذا كان تركيز أيون الهيدروجين في محلول 1 × 10^-3 مولر، فإن pH المحلول يساوي:","options":["3","11","1","14"],"correct":0,"exp":"pH = -log[H+] = -log(10^-3) = 3، فالمحلول حمضي."},{"q":"في أي محلول مائي عند 25 درجة مئوية يكون:","options":["pH + pOH = 14","pH + pOH = 7","pH - pOH = 14","pH × pOH = 14"],"correct":0,"exp":"من Kw = 10^-14 نحصل على العلاقة pH + pOH = 14 عند 25°م."},{"q":"المحلول الذي قيمة pH له 10 يكون:","options":["حمضيا قويا","قاعديا","متعادلا","حمضيا ضعيفا"],"correct":1,"exp":"قيمة pH أكبر من 7 تعني وسطا قاعديا، وكلما زادت زادت القاعدية."},{"q":"قانون أوستفالد للتخفيف يربط ثابت التأين Ka بدرجة التأين α والتركيز C بالعلاقة:","options":["Ka = α × C","Ka = α^2 × C","Ka = C / α","Ka = α / C"],"correct":1,"exp":"لقاعدة ضعيفة أو حمض ضعيف، Ka تساوي مربع درجة التأين مضروبا في التركيز الابتدائي."},{"q":"كلما زاد تخفيف محلول حمض ضعيف، فإن درجة التأين:","options":["تزداد","تقل","لا تتغير","تصبح صفرا"],"correct":0,"exp":"التخفيف يزيد نسبة الجزيئات المتأينة، فتزداد درجة التأين ويقل تركيز أيون الهيدروجين."},{"q":"المحلول المنظم هو المحلول الذي:","options":["لا يتغير pH له أبدا","يقاوم التغير في pH عند إضافة قليل من حمض أو قاعدة","يكون متعادلا دائما","يحتوي على حمض قوي فقط"],"correct":1,"exp":"المنظم يتكون من حمض ضعيف مع ملحه أو قاعدة ضعيفة مع ملحها، فيقاوم التغير في الأس الهيدروجيني."},{"q":"محلول منظم يمكن تحضيره من:","options":["حمض الهيدروكلوريك وكلوريد الصوديوم","حمض الإيثانويك وإيثانوات الصوديوم","هيدروكسيد الصوديوم وكلوريد الصوديوم","حمض الكبريتيك وكبريتات الصوديوم"],"correct":1,"exp":"المنظم يحتاج زوجا من حمض ضعيف وملحه؛ حمض الإيثانويك مع إيثانوات الصوديوم مثال صحيح."},{"q":"حاصل الإذابة Ksp لملح قليل الذوبان يعبر عن:","options":["حاصل ضرب تراكيز الأيونات في المحلول المشبع","كتلة الملح الذائبة","درجة حرارة الذوبان","حجم المحلول المشبع"],"correct":0,"exp":"Ksp هو حاصل ضرب تراكيز أيونات الملح في محلوله المشبع، كل أيون مرفوع لأس عدد الأيونات."},{"q":"الملح الناتج من حمض قوي وقاعدة قوية يكون محلوله المائي:","options":["حمضيا","قاعديا","متعادلا","لا يذوب"],"correct":2,"exp":"لا يحدث تميؤ لكاتيون أو أنيون هذا الملح، فيبقى المحلول متعادلا و pH يساوي 7."},{"q":"محلول ملح كلوريد الأمونيوم يكون:","options":["حمضيا لأن كاتيون الأمونيوم يتميأ","قاعديا لأن الكلوريد يتميأ","متعادلا","قاعديا لوجود الأمونيا"],"correct":0,"exp":"كلوريد الأمونيوم ملح حمض قوي وقاعدة ضعيفة، فيتميأ كاتيون الأمونيوم وينتج أيونات هيدروجين فيصبح المحلول حمضيا."},{"q":"محلول إيثانوات الصوديوم يكون:","options":["حمضيا","قاعديا","متعادلا","لا يتأين"],"correct":1,"exp":"الملح ناتج من حمض ضعيف وقاعدة قوية، فيتميأ أنيون الإيثانوات وينتج أيونات هيدروكسيد فيصبح المحلول قاعديا."},{"q":"زيادة تركيز أيون مشترك في محلول مشبع لملح قليل الذوبان تؤدي إلى:","options":["زيادة ذوبان الملح","تقليل ذوبان الملح","عدم تأثير","زيادة Ksp"],"correct":1,"exp":"زيادة أحد الأيونات تزيح اتزان الإذابة ناحية الملح الصلب، فتقل الذوبانية، وهذا تأثير الأيون المشترك."},{"q":"الدليل المناسب لمعايرة حمض قوي مع قاعدة قوية هو:","options":["الميثيل البرتقالي","الفينول فثالين","أي دليل يتغير لونه قرب pH 7","لا يحتاج دليلا"],"correct":2,"exp":"نقطة التعادل في هذه الحالة عند pH 7 تقريبا، فيُختار دليل يتغير لونه في هذا المدى."},{"q":"المحلول الذي تركيز أيون الهيدروكسيد فيه 1 × 10^-2 مولر عند 25 درجة مئوية يكون:","options":["pH له 2","pH له 12","متعادلا","pH له 7"],"correct":1,"exp":"pOH = 2، وبالتالي pH = 14 - 2 = 12، وهو محلول قاعدي."}]}]},{"id":"chem-u4","name":"الكيمياء العضوية","lessons":[{"id":"chem-u4-l1","name":"أسئلة الوحدة","questions":[{"q":"الصيغة الجزيئية العامة للألكانات هي:","options":["CnH2n","CnH2n+2","CnH2n-2","CnH2n-6"],"correct":1,"exp":"الألكانات هيدروكربونات مشبعة، وصيغتها العامة CnH2n+2، وتتفاعل بالاستبدال."},{"q":"الألكينات تتميز عن الألكانات بأنها:","options":["تحتوي على رابطة ثنائية وتتفاعل بالإضافة","تحتوي على رابطة ثلاثية","مشبعة تماما","لا تتفاعل مع الهيدروجين"],"correct":0,"exp":"الألكينات غير مشبعة لاحتوائها على رابطة ثنائية بين ذرتي كربون، وأشهر تفاعلاتها الإضافة."},{"q":"المركب الذي صيغته C2H2 ينتمي إلى:","options":["الألكانات","الألكينات","الألكاينات","الكحولات"],"correct":2,"exp":"الصيغة C2H2 تطابق CnH2n-2، وهي الصيغة العامة للألكاينات التي تحتوي رابطة ثلاثية."},{"q":"اسم المركب CH3-CH2-CH2-OH حسب نظام IUPAC هو:","options":["بروبانول","إيثانول","ميثانول","بيوتانول"],"correct":0,"exp":"سلسلة من ثلاثة كربونات تحمل مجموعة هيدروكسيل، فاسمها بروبان-1-أول."},{"q":"أكسدة الكحول الأولي بثاني كرومات البوتاسيوم المحمضة تعطي:","options":["كيتونا","ألدهيدا ثم حمضا كربوكسيليا","ألكينا","إسترا"],"correct":1,"exp":"الكحول الأولي يتأكسد أولا إلى ألدهيد، ثم إلى حمض كربوكسيلي عند استمرار الأكسدة."},{"q":"أكسدة الكحول الثانوي تعطي:","options":["ألدهيدا","كيتونا","حمضا كربوكسيليا","ألكان"],"correct":1,"exp":"الكحول الثانوي يتأكسد إلى كيتون، ولا يتأكسد أكثر من ذلك بسهولة."},{"q":"الكحول الثالثي عند أكسدته بثاني كرومات البوتاسيوم المحمضة:","options":["يعطي ألدهيدا","يعطي كيتونا","لا يتأكسد بسهولة","يعطي حمضا"],"correct":2,"exp":"الكحول الثالثي لا يحتوي على ذرة كربون تحمل هيدروجينا قابلا للأكسدة، فلا يتأكسد بالعامل المذكور."},{"q":"نزع الماء من الكحول بوساطة حمض الكبريتيك المركز الساخن ينتج:","options":["ألكان","ألكين","إستر","كيتون"],"correct":1,"exp":"نزع الماء (التجفيف الداخلي) من الكحول يعطي هيدروكربونا غير مشبع، أي ألكين."},{"q":"تفاعل حمض كربوكسيلي مع كحول في وجود حمض كبريتيك مركز ينتج:","options":["إيثرا","إسترا وماء","ألدهيدا","كيتونا"],"correct":1,"exp":"هذا تفاعل الأسترة، وناتجه إستر وماء، وهو تفاعل انعكاسي."},{"q":"الصيغة العامة للأحماض الكربوكسيلية هي:","options":["R-OH","R-CHO","R-COOH","R-COO-R"],"correct":2,"exp":"الحمض الكربوكسيلي يحتوي على مجموعة الكربوكسيل COOH، وصيغته العامة R-COOH."},{"q":"المركب الذي يزيل لون ماء البروم بسرعة هو:","options":["الإيثان","الإيثين","الميثان","البروبان"],"correct":1,"exp":"الألكينات تضيف البروم على الرابطة الثنائية فتزيل لون ماء البروم، وهذا اختبار للهيدروكربونات غير المشبعة."},{"q":"بلمرة الإيثين تعطي:","options":["بولي إيثيلين","بولي بروبيلين","بولي ستايرين","بولي فينيل كلوريد"],"correct":0,"exp":"بلمرة الإيثين الإضافية تنتج بولي إيثيلين، وهو أشهر بلاستيك."},{"q":"تفاعل الزيوت مع هيدروكسيد الصوديوم لإنتاج الصابون يسمى:","options":["الأسترة","التصبن","الهدرجة","البلمرة"],"correct":1,"exp":"تحلل الإسترات الدهنية بالقلوي لإنتاج الصابون والجليسرول يسمى التصبن."},{"q":"عدد أيزومرات الصيغة C4H10 هو:","options":["اثنان","ثلاثة","أربعة","واحد"],"correct":0,"exp":"للبيوتان أيزوميران: البيوتان العادي (سلسلة مستقيمة) و2-ميثيل بروبان (سلسلة متفرعة)."},{"q":"التخمر الكحولي للسكريات ينتج:","options":["إيثانول وثاني أكسيد الكربون","حمض إيثانويك وماء","ميثانول وأكسجين","إستر وماء"],"correct":0,"exp":"تخمر الجلوكوز بفعل الخميرة ينتج إيثانول وثاني أكسيد كربون، وهو أساس صناعة المشروبات الكحولية والوقود الحيوي."}]}]}]},{"id":"phys-curriculum","subject":"physics","name":"بنك المنهج","units":[{"id":"phys-u1","name":"التيار الكهربي وقانون أوم","lessons":[{"id":"phys-u1-l1","name":"أسئلة الوحدة","questions":[{"q":"شدة التيار الكهربي هي كمية الشحنة الكهربية المارة عبر مقطع من الموصل في:","options":["وحدة الزمن","وحدة الطول","وحدة الجهد","وحدة المساحة"],"correct":0,"exp":"شدة التيار I = Q / t، أي الشحنة بالكولوم مقسومة على الزمن بالثانية، ووحدتها الأمبير."},{"q":"قانون أوم ينص على أن فرق الجهد بين طرفي موصل:","options":["يتناسب عكسيا مع المقاومة عند ثبوت التيار","يتناسب طرديا مع شدة التيار عند ثبوت المقاومة","يتناسب طرديا مع الزمن","لا يتأثر بالمقاومة"],"correct":1,"exp":"عند ثبات درجة الحرارة، V = I × R، ففرق الجهد يتناسب طرديا مع شدة التيار."},{"q":"المقاومة النوعية لمادة الموصل تعتمد على:","options":["طول الموصل ومساحة مقطعه","نوع المادة ودرجة حرارتها","شدة التيار المار فيه","فرق الجهد بين طرفيه"],"correct":1,"exp":"المقاومية خاصية للمادة نفسها تتغير بتغير نوع المادة ودرجة الحرارة، وليست تابعا لأبعاد السلك."},{"q":"مقاومة سلك تُحسب من العلاقة:","options":["R = ρ L / A","R = ρ A / L","R = L / (ρ A)","R = ρ L A"],"correct":0,"exp":"المقاومة تساوي المقاومية مضروبة في الطول ومقسومة على مساحة المقطع؛ فتزيد بالطول وتقل بزيادة المقطع."},{"q":"عند توصيل مقاومتين 2 أوم و4 أوم على التوالي، تكون المقاومة المكافئة:","options":["6 أوم","2 أوم","1.33 أوم","8 أوم"],"correct":0,"exp":"في التوصيل على التوالي تجمع المقاومات مباشرة: 2 + 4 = 6 أوم."},{"q":"عند توصيل مقاومتين 6 أوم و3 أوم على التوازي، تكون المقاومة المكافئة:","options":["9 أوم","2 أوم","4.5 أوم","18 أوم"],"correct":1,"exp":"مقلوب المقاومة المكافئة يساوي مجموع مقلوبي المقاومتين: 1/6 + 1/3 = 1/2، فتكون 2 أوم."},{"q":"في التوصيل على التوالي، الكمية التي تكون ثابتة في جميع المقاومات هي:","options":["فرق الجهد","شدة التيار","القدرة","المقاومة"],"correct":1,"exp":"التيار له مسار واحد فيمر بنفس الشدة عبر كل المقاومات، أما الجهد فيتوزع بينها."},{"q":"في التوصيل على التوازي، الكمية التي تكون ثابتة عبر جميع المقاومات هي:","options":["شدة التيار","فرق الجهد","القدرة المستهلكة","الشحنة"],"correct":1,"exp":"أطراف المقاومات متصلة بنفس النقطتين، فيكون فرق الجهد بينها متساويا، ويتوزع التيار بينها."},{"q":"القدرة الكهربية المستهلكة في مقاومة تُحسب من العلاقة:","options":["P = V / I","P = V × I","P = I / V","P = V + I"],"correct":1,"exp":"القدرة تساوي حاصل ضرب فرق الجهد في شدة التيار، وتكتب أيضا I^2 R أو V^2 / R."},{"q":"الطاقة الكهربية المستهلكة في جهاز قدرته 100 وات يعمل لمدة ساعتين تساوي:","options":["0.2 كيلووات ساعة","200 كيلووات ساعة","2 كيلووات ساعة","50 كيلووات ساعة"],"correct":0,"exp":"الطاقة = القدرة × الزمن = 0.1 كيلووات × 2 ساعة = 0.2 كيلووات ساعة."},{"q":"قانون كيرشوف الأول (قانون حفظ الشحنة) ينص على أن:","options":["مجموع التيارات الداخلة إلى نقطة يساوي مجموع التيارات الخارجة منها","مجموع الجهود في مسار مغلق يساوي صفرا","التيار يتناسب عكسيا مع المقاومة","الشحنة تختفي عند العقدة"],"correct":0,"exp":"عند أي نقطة تفرع، مجموع التيارات الداخلة يساوي مجموع التيارات الخارجة، لأن الشحنة محفوظة."},{"q":"قانون كيرشوف الثاني (قانون حفظ الطاقة) ينص على أن:","options":["مجموع القوى الدافعة الكهربية في مسار مغلق يساوي مجموع فروق الجهد","التيار في المسار المغلق ثابت دائما","المقاومة الكلية تساوي صفرا","الجهد يتوزع بالتساوي"],"correct":0,"exp":"في أي مسار مغلق، المجموع الجبري للقوى الدافعة يساوي المجموع الجبري لحواصل ضرب التيار في المقاومة."},{"q":"عند سحب سلك موصل مع زيادة طوله إلى الضعف مع ثبات مساحة مقطعه، فإن مقاومته:","options":["تقل إلى النصف","تزداد إلى الضعف","لا تتغير","تزداد أربع مرات"],"correct":1,"exp":"المقاومة تتناسب طرديا مع الطول، فمضاعفة الطول مع ثبات المقطع تضاعف المقاومة."},{"q":"فرق الجهد بين طرفي بطارية عند التفريغ يساوي:","options":["emf + I r","emf - I r","emf × I r","emf / r"],"correct":1,"exp":"عند التفريغ يقل فرق الجهد عن القوة الدافعة بمقدار الهبوط الداخلي I r، أي V = emf - I r."},{"q":"سلكان من نفس المادة ولهما نفس الطول، لكن مساحة مقطع الأول ضعف مساحة الثاني، فإن مقاومة الأول:","options":["ضعف مقاومة الثاني","نصف مقاومة الثاني","تساوي مقاومة الثاني","أربعة أمثال مقاومة الثاني"],"correct":1,"exp":"المقاومة تتناسب عكسيا مع مساحة المقطع، فمضاعفة المقطع تنصّف المقاومة."}]}]},{"id":"phys-u2","name":"التأثير المغناطيسي للتيار الكهربي","lessons":[{"id":"phys-u2-l1","name":"أسئلة الوحدة","questions":[{"q":"كثافة الفيض المغناطيسي عند نقطة تبعد مسافة d عن سلك مستقيم طويل يمر به تيار I تُحسب من:","options":["B = μ I / (2π d)","B = μ I / d","B = 2π d / (μ I)","B = μ d / (2π I)"],"correct":0,"exp":"قانون أمبير لسلك مستقيم يعطي B = μ I / (2π d)، فالكثافة تقل بزيادة البعد عن السلك."},{"q":"كثافة الفيض المغناطيسي عند مركز ملف دائري عدد لفاته N ونصف قطره r:","options":["B = μ N I / (2r)","B = μ N I / (2π r)","B = μ N I r","B = μ I / (2π N r)"],"correct":0,"exp":"عند مركز الملف الدائري تكون الكثافة B = μ N I / (2r)، وتزيد بزيادة عدد اللفات والتيار."},{"q":"كثافة الفيض المغناطيسي داخل ملف لولبي طويلة تُحسب من:","options":["B = μ n I حيث n عدد اللفات لكل متر","B = μ I / (2π d)","B = μ N I / (2r)","B = μ n / I"],"correct":0,"exp":"داخل الملف اللولبي المجال منتظم وقيمته B = μ n I، حيث n عدد اللفات في وحدة الطول."},{"q":"القوة المؤثرة على سلك يمر به تيار موضوع في مجال مغناطيسي تُحسب من:","options":["F = B I L sinθ","F = B I / L","F = B L / I","F = I L / B"],"correct":0,"exp":"القوة تساوي B I L sinθ، وتكون أكبر ما يمكن عندما يكون السلك عموديا على المجال."},{"q":"تكون القوة المؤثرة على سلك يحمل تيارا في مجال مغناطيسي أكبر ما يمكن عندما:","options":["يكون السلك موازيا للمجال","يكون السلك عموديا على المجال","يكون التيار صفرا","يكون السلك خارج المجال"],"correct":1,"exp":"عندما يكون السلك عموديا على المجال تكون sinθ = 1، فتكون القوة أكبر ما يمكن."},{"q":"اتجاه القوة المؤثرة على سلك يحمل تيارا في مجال مغناطيسي يُحدد بقاعدة:","options":["فلمنج لليد اليسرى","فلمنج لليد اليمنى","لنز","أوم"],"correct":0,"exp":"قاعدة فلمنج لليد اليسرى تحدد اتجاه القوة: الإبهام للقوة، والسبابة للمجال، والوسطى للتيار."},{"q":"عزم الازدواج المؤثر على ملف عدد لفاته N ومساحته A يمر به تيار I في مجال B:","options":["τ = B I N A sinθ","τ = B I N / A","τ = B I A / N","τ = B N A / I"],"correct":0,"exp":"عزم الازدواج يساوي B I N A sinθ، ويكون أكبر ما يمكن عند توازي مستوى الملف مع المجال."},{"q":"الغرض من الجلفانومتر في الدوائر الكهربية هو:","options":["قياس شدة التيار الصغيرة","توليد الكهرباء","رفع الجهد","تخزين الشحنة"],"correct":0,"exp":"الجلفانومتر جهاز حساس يقيس التيارات الصغيرة، ويُستخدم أساسا لبناء الأميتر والفولتميتر."},{"q":"لتحويل الجلفانومتر إلى أميتر، نوصل معه:","options":["مقاومة صغيرة على التوازي","مقاومة كبيرة على التوالي","مكثفا على التوازي","بطارية إضافية"],"correct":0,"exp":"الأميتر يوصل على التوالي في الدائرة، فيحتاج مقاومة صغيرة على التوازي مع الجلفانومتر لتمرير معظم التيار."},{"q":"لتحويل الجلفانومتر إلى فولتميتر، نوصل معه:","options":["مقاومة كبيرة على التوالي","مقاومة صغيرة على التوازي","ملفا إضافيا","مفتاحا"],"correct":0,"exp":"الفولتميتر يوصل على التوازي مع الجزء المراد قياس جهده، ويحتاج مقاومة كبيرة على التوالي لحماية الجلفانومتر."},{"q":"المقاومة المطلوبة لتحويل جلفانومتر مقاومته Rg وتياره الكامل Ig إلى أميتر يقيس تيارا I تُحسب من:","options":["Rs = Ig Rg / (I - Ig)","Rs = I Rg / Ig","Rs = (I - Ig) Rg","Rs = Ig / (I Rg)"],"correct":0,"exp":"المقاومة المشتركة على التوازي تسحب الزيادة في التيار، فتكون Rs = Ig Rg / (I - Ig)."},{"q":"سلكان متوازيان يمر بهما تيار في نفس الاتجاه:","options":["يتجاذبان","يتنافران","لا يتأثر أحدهما بالآخر","يدوران في اتجاهين متعاكسين"],"correct":0,"exp":"التياران في نفس الاتجاه يولدان مجالين يجعلان السلكين يتجاذبان، وفي الاتجاهين المتعاكسين يتنافران."},{"q":"الوحدة الدولية لقياس كثافة الفيض المغناطيسي هي:","options":["التسلا","الأمبير","الفولت","الأوم"],"correct":0,"exp":"كثافة الفيض المغناطيسي تقاس بالتسلا، وهي تساوي واحد ويبر لكل متر مربع."},{"q":"المجال المغناطيسي داخل ملف لولبي طويل يكون:","options":["منتظما وقويا","ضعيفا ومتغيرا","صفرا","عموديا على محور الملف"],"correct":0,"exp":"داخل الملف اللولبي الطويل تكون خطوط المجال متوازية ومتقاربة، فيكون المجال منتظما وقويا."},{"q":"زيادة عدد لفات ملف لولبي مع ثبات طوله والتيار المار به تؤدي إلى:","options":["زيادة كثافة الفيض المغناطيسي داخله","تقليل كثافة الفيض","عدم تغير المجال","عكس اتجاه المجال"],"correct":0,"exp":"الكثافة تتناسب طرديا مع عدد اللفات في وحدة الطول n، فتزيد بزيادة اللفات."}]}]},{"id":"phys-u3","name":"الحث الكهرومغناطيسي","lessons":[{"id":"phys-u3-l1","name":"أسئلة الوحدة","questions":[{"q":"قانون فاراداي للحث الكهرومغناطيسي ينص على أن القوة الدافعة المستحثة تتناسب طرديا مع:","options":["معدل التغير في الفيض المغناطيسي","شدة المجال المغناطيسي فقط","مقاومة الملف","عدد أقطاب المغناطيس"],"correct":0,"exp":"emf المستحثة تساوي معدل تغير الفيض المغناطيسي مع الزمن مضروبا في عدد اللفات."},{"q":"قاعدة لنز تنص على أن التيار المستحث:","options":["يقاوم السبب المولّد له","يولد مجالا مساعدا للسبب","يتجاهل التغير في الفيض","يسير دائما في نفس الاتجاه"],"correct":0,"exp":"التيار المستحث يكون في اتجاه يعارض التغير الذي أنتجه، وهذا هو معنى الإشارة السالبة في قانون فاراداي."},{"q":"سلك طوله L يتحرك بسرعة v عموديا على مجال مغناطيسي كثافته B، القوة الدافعة المستحثة تساوي:","options":["B L v","B L / v","B v / L","B / (L v)"],"correct":0,"exp":"عندما يكون السلك والسرعة والمجال متعامدين تكون emf = B L v."},{"q":"الحث الذاتي للملف هو خاصية تجعل الملف:","options":["يقاوم التغير في شدة التيار المار به","يخزن شحنة كهربية","يزيد المقاومة النوعية","يحول التيار المتردد إلى مستمر"],"correct":0,"exp":"عند تغير التيار في الملف يتغير الفيض الناتج عنه، فتُستحث قوة دافعة تعارض التغير، وهذا هو الحث الذاتي."},{"q":"وحدة قياس معامل الحث الذاتي هي:","options":["الهندري","التسلا","الفاراد","الأوم"],"correct":0,"exp":"معامل الحث يقاس بالهندري، وهو يساوي فولت ثانية لكل أمبير."},{"q":"المحول الكهربي يعمل على مبدأ:","options":["الحث المتبادل","قانون أوم","التأثير الحراري للتيار","الظاهرة الكهروضوئية"],"correct":0,"exp":"المحول ملفان على قلب حديدي، وتنتقل الطاقة بينهما بالحث المتبادل الناتج عن التيار المتردد."},{"q":"في محول مثالي، العلاقة بين عدد اللفات والجهد هي:","options":["Vs / Vp = Ns / Np","Vs / Vp = Np / Ns","Vs × Vp = Ns × Np","Vs = Vp دائما"],"correct":0,"exp":"نسبة الجهد الثانوي إلى الابتدائي تساوي نسبة عدد اللفات، وهذا ما يجعل المحول رافعا أو خافضا للجهد."},{"q":"محول عدد لفات ملفه الابتدائي 200 لفة والثانوي 1000 لفة، فإنه محول:","options":["رافع للجهد","خافض للجهد","ثابت الجهد","لا يعمل"],"correct":0,"exp":"عدد لفات الثانوي أكبر، فتكون نسبة الجهد أكبر من واحد، فيكون المحول رافعا للجهد."},{"q":"المحول الكهربي لا يعمل بالتيار المستمر لأن:","options":["التيار المستمر لا يحدث تغيرا في الفيض المغناطيسي","المحول يحتاج جهدا عاليا","الحديد لا يوصّل التيار المستمر","المقاومة تكون صفرا"],"correct":0,"exp":"بدون تغير في الفيض لا تُستحث قوة دافعة في الملف الثانوي، والتيار المستمر يعطي فيضا ثابتا."},{"q":"المولد الكهربي يحول الطاقة:","options":["الميكانيكية إلى كهربية","الكهربية إلى ميكانيكية","الكيميائية إلى كهربية","الحرارية إلى كيميائية"],"correct":0,"exp":"المولد يدير ملفا في مجال مغناطيسي فيستحث فيه تيار، أي يحول الطاقة الميكانيكية إلى كهربية."},{"q":"المحرك الكهربي يحول الطاقة:","options":["الكهربية إلى ميكانيكية","الميكانيكية إلى كهربية","الكيميائية إلى حرارية","الضوئية إلى كهربية"],"correct":0,"exp":"المحرك يمر به تيار في مجال مغناطيسي فينشأ عزم يدير الملف، أي يحول الكهربية إلى حركة."},{"q":"القوة الدافعة المستحثة في ملف عدد لفاته N عند تغير الفيض Φ خلال زمن t تُحسب من:","options":["emf = N ΔΦ / t","emf = N t / ΔΦ","emf = ΔΦ / (N t)","emf = N ΔΦ t"],"correct":0,"exp":"قانون فاراداي: القوة الدافعة تساوي عدد اللفات مضروبا في معدل تغير الفيض بالنسبة للزمن."},{"q":"الحث المتبادل بين ملفين يزداد عندما:","options":["يقترب الملفان ويُلفان على نفس القلب الحديدي","يبعد الملفان عن بعضهما","يقل عدد لفاتهما","يُفصل بينهما عازل سميك"],"correct":0,"exp":"تقارب الملفين ووجود قلب حديدي يزيدان الفيض المشترك بينهما، فيزداد الحث المتبادل."},{"q":"اتجاه التيار المستحث في ملف يقترب من مغناطيس يُحدد بقاعدة:","options":["لنز","أوم","كيرشوف","فلمنج لليد اليسرى"],"correct":0,"exp":"قاعدة لنز تحدد اتجاه التيار المستحث بحيث يعارض حركة المغناطيس المقترب أو المبتعد."},{"q":"المحول الكهربي في شبكة النقل يستخدم لرفع الجهد لأن:","options":["رفع الجهد يقلل التيار فيقل الفقد الحراري في الأسلاك","الجهد العالي أأمن للمنازل","التيار يزيد فتقل التكلفة","المقاومة تزيد"],"correct":0,"exp":"القدرة المفقودة في الأسلاك تساوي I^2 R، ورفع الجهد يقلل التيار لنفس القدرة، فيقل الفقد."}]}]},{"id":"phys-u4","name":"دوائر التيار المتردد","lessons":[{"id":"phys-u4-l1","name":"أسئلة الوحدة","questions":[{"q":"القيمة الفعالة للتيار المتردد تساوي:","options":["أكبر قيمة للتيار مضروبة في 0.707","ضعف أكبر قيمة للتيار","نصف أكبر قيمة للتيار","أكبر قيمة للتيار نفسها"],"correct":0,"exp":"Irms = Imax / جذر 2، أي حوالي 0.707 من القيمة العظمى، وهي القيمة التي تقاس بها الأجهزة."},{"q":"المفاعلة الحثية لملف تُحسب من:","options":["XL = 2 π f L","XL = 1 / (2 π f C)","XL = 2 π f C","XL = R / L"],"correct":0,"exp":"المفاعلة الحثية تزيد بزيادة التردد ومعامل الحث، وتساوي 2 π f L."},{"q":"المفاعلة السعوية للمكثف:","options":["تزيد بزيادة التردد","تقل بزيادة التردد","لا تتأثر بالتردد","تساوي المقاومة دائما"],"correct":1,"exp":"XC = 1 / (2 π f C)، فكلما زاد التردد قلت المفاعلة السعوية."},{"q":"المعاوقة الكلية لدائرة RLC على التوالي تُحسب من:","options":["Z = جذر (R^2 + (XL - XC)^2)","Z = R + XL + XC","Z = XL - XC","Z = R / (XL - XC)"],"correct":0,"exp":"المعاوقة تجمع المقاومة والمفاعلتين جمعا اتجاهيا، فتساوي جذر مربع المقاومة زائد مربع فرق المفاعلتين."},{"q":"تحدث حالة الرنين في دائرة RLC عندما:","options":["XL = XC","XL = R","XC = R","R = صفر"],"correct":0,"exp":"عند تساوي المفاعلتين تلغيان وتصبح المعاوقة مساوية للمقاومة، ويكون التيار أكبر ما يمكن."},{"q":"تردد الرنين في دائرة RLC يُحسب من:","options":["f = 1 / (2 π جذر (L C))","f = 2 π جذر (L C)","f = 1 / (2 π L C)","f = جذر (L / C)"],"correct":0,"exp":"عند الرنين f = 1 / (2 π جذر (L C))، ويتوقف على قيمة الملف والمكثف فقط."},{"q":"عند الرنين في دائرة RLC على التوالي، تكون المعاوقة:","options":["أقل ما يمكن وتساوي R","أكبر ما يمكن","صفرا دائما","لا نهائية"],"correct":0,"exp":"عند الرنين يتساوى XL و XC فيلغيان، فتصبح المعاوقة مساوية للمقاومة، وهي أقل قيمة ممكنة."},{"q":"معامل القدرة في دائرة متردد يُحسب من:","options":["cos φ = R / Z","cos φ = Z / R","cos φ = XL / Z","cos φ = Z / XL"],"correct":0,"exp":"معامل القدرة يساوي المقاومة مقسومة على المعاوقة، ويساوي واحد عند الرنين."},{"q":"القدرة المتوسطة المستهلكة في دائرة متردد تُحسب من:","options":["P = Vrms Irms cos φ","P = Vrms Irms","P = Vrms / Irms","P = Irms R sin φ"],"correct":0,"exp":"القدرة الفعلية تساوي حاصل ضرب القيمتين الفعالتين في معامل القدرة، وتكون صفرا في دائرة حثية أو سعوية خالصة."},{"q":"في دائرة تحتوي على مكثف فقط، يكون التيار:","options":["متقدما على الجهد بربع دورة","متأخرا عن الجهد بربع دورة","في نفس الطور مع الجهد","معدوما"],"correct":0,"exp":"في الدائرة السعوية الخالصة يتقدم التيار على الجهد بمقدار 90 درجة."},{"q":"في دائرة تحتوي على ملف حثي فقط، يكون التيار:","options":["متأخرا عن الجهد بربع دورة","متقدما على الجهد","في نفس الطور","معدوما"],"correct":0,"exp":"في الدائرة الحثية الخالصة يتأخر التيار عن الجهد بمقدار 90 درجة."},{"q":"القيمة العظمى للجهد المتردد إذا كانت قيمته الفعالة 220 فولت تساوي تقريبا:","options":["311 فولت","220 فولت","155 فولت","440 فولت"],"correct":0,"exp":"Vmax = Vrms × جذر 2 = 220 × 1.414 ≈ 311 فولت."},{"q":"المكثف في دائرة التيار المستمر بعد اكتمال الشحن يعمل كـ:","options":["دائرة مفتوحة","دائرة قصر","مقاومة كبيرة متغيرة","مصدر جهد"],"correct":0,"exp":"بعد الشحن الكامل يتوقف مرور التيار في فرع المكثف، فيسلك سلوك دائرة مفتوحة أمام التيار المستمر."},{"q":"الملف الحثي في دائرة التيار المستمر بعد استقرار التيار يعمل كـ:","options":["سلك عادي مقاومته صغيرة","دائرة مفتوحة","مكثف","مصدر جهد"],"correct":0,"exp":"عند استقرار التيار لا يوجد تغير في الفيض، فلا تعمل المفاعلة الحثية، ويبقى أثر مقاومة السلك فقط."},{"q":"زيادة سعة المكثف في دائرة متردد مع ثبات التردد تؤدي إلى:","options":["نقص المفاعلة السعوية","زيادة المفاعلة السعوية","عدم تغير المفاعلة","زيادة المقاومة"],"correct":0,"exp":"XC = 1 / (2 π f C)، فزيادة السعة تقلل المفاعلة السعوية، لأن المكثف الأكبر يخزن شحنة أكثر."}]}]},{"id":"phys-u5","name":"الفيزياء الحديثة","lessons":[{"id":"phys-u5-l1","name":"أسئلة الوحدة","questions":[{"q":"طاقة الفوتون تُحسب من العلاقة:","options":["E = h f","E = h / f","E = f / h","E = h f^2"],"correct":0,"exp":"طاقة الفوتون تساوي ثابت بلانك مضروبا في التردد، وتزيد بزيادة التردد أو نقصان الطول الموجي."},{"q":"في الظاهرة الكهروضوئية، لا ينطلق إلكترون من سطح المعدن إلا إذا كان تردد الضوء الساقط:","options":["أكبر من تردد العتبة للمعدن","أقل من تردد العتبة","مساويا للصفر","أي قيمة كانت"],"correct":0,"exp":"الظاهرة الكهروضوئية تعتمد على التردد لا على الشدة؛ فلابد أن يكون تردد الضوء أكبر من تردد العتبة."},{"q":"معادلة أينشتاين للظاهرة الكهروضوئية هي:","options":["h f = W + طاقة حركة الإلكترون","h f = W - طاقة الحركة","W = h f + طاقة الحركة","h f = طاقة الحركة فقط"],"correct":0,"exp":"طاقة الفوتون الساقط تُستهلك جزءا في دالة الشغل W والباقي يظهر كطاقة حركة للإلكترون المنطلق."},{"q":"زيادة شدة الضوء الساقط في الظاهرة الكهروضوئية (مع ثبات التردد) تؤدي إلى:","options":["زيادة عدد الإلكترونات المنطلقة دون تغير طاقتها","زيادة طاقة حركة الإلكترونات","نقص عدد الإلكترونات","توقف الانطلاق"],"correct":0,"exp":"الشدة تعني عددا أكبر من الفوتونات، فينطلق عدد أكبر من الإلكترونات، لكن طاقة كل إلكترون تبقى كما هي."},{"q":"دالة الشغل للمعدن هي:","options":["أقل طاقة لازمة لتحرير إلكترون من سطح المعدن","طاقة الفوتون الساقط","طاقة حركة الإلكترون","الطاقة الكلية للذرة"],"correct":0,"exp":"دالة الشغل هي الطاقة الدنيا اللازمة لانتزاع إلكترون من سطح المعدن، وتختلف من معدن لآخر."},{"q":"علاقة دي بروي تربط الطول الموجي لجسيم متحرك بـ:","options":["كتلته وسرعته","شحنته فقط","درجة حرارته","لونه"],"correct":0,"exp":"الطول الموجي = ثابت بلانك مقسوما على كمية الحركة (الكتلة × السرعة)، وهذا هو الأساس المادي للازدواجية."},{"q":"في نموذج بوهر لذرة الهيدروجين، يشع الإلكترون فوتونا عندما:","options":["ينتقل من مستوى طاقة أعلى إلى مستوى أقل","ينتقل من مستوى أقل إلى مستوى أعلى","يدور في نفس المستوى","يتوقف عن الدوران"],"correct":0,"exp":"الانتقال إلى مستوى أقل يفقد فيه الإلكترون طاقة، تُشع على هيئة فوتون تردده يتناسب مع فرق الطاقة."},{"q":"مستويات الطاقة في ذرة الهيدروجين حسب نموذج بوهر تكون:","options":["مكممة، أي قيما محددة مسموح بها","متصلة ومستمرة","ثابتة دائما","لا نهائية العدد"],"correct":0,"exp":"نموذج بوهر يقوم على تكميم الطاقة؛ الإلكترون لا يشغل إلا مستويات محددة، ولا يوجد بينها."},{"q":"الليزر يتميز بأن ضوءه:","options":["مترابط وأحادي اللون","متعدد الألوان وغير مترابط","أبيض عادي","ضعيف الشدة"],"correct":0,"exp":"ضوء الليزر ناتج عن انبعاث مستحث، فيكون مترابطا وأحادي اللون وذا شدة عالية."},{"q":"ثابت بلانك وحدة قياسه:","options":["جول ثانية","جول","ثانية","واط"],"correct":0,"exp":"ثابت بلانك h يقاس بجول ثانية، لأن الطاقة تساوي حاصل ضربه في التردد الذي وحدته 1/ثانية."},{"q":"الانبعاث المستحث في الليزر يعني أن الفوتون الساقط:","options":["يستحث ذرة مثارة على إصدار فوتون مماثل له","يمتص داخل الذرة ويختفي","يغير لونه","يفقد طاقته بالكامل"],"correct":0,"exp":"الفوتون الساقط يجعل الذرة المثارة تصدر فوتونا آخر بنفس الطور والتردد، فتتضاعف الفوتونات ويتكون شعاع ليزر."},{"q":"أي الظواهر التالية تؤكد الطبيعة الموجية للإلكترون؟","options":["حيود الإلكترونات","الظاهرة الكهروضوئية","الإشعاع الحراري","التأثير المغناطيسي للتيار"],"correct":0,"exp":"حيود الإلكترونات ظاهرة موجية لا تفسرها الجسيمات، وهي دليل تجريبي على الطول الموجي لدي بروي."},{"q":"طاقة فوتون ضوء تردده 5 × 10^14 هرتز (h = 6.6 × 10^-34 جول ثانية) تساوي تقريبا:","options":["3.3 × 10^-19 جول","6.6 × 10^-19 جول","1.3 × 10^-18 جول","5 × 10^14 جول"],"correct":0,"exp":"E = h f = 6.6 × 10^-34 × 5 × 10^14 ≈ 3.3 × 10^-19 جول."},{"q":"كلما زاد طول موجة الفوتون، فإن طاقته:","options":["تقل","تزيد","لا تتغير","تصبح لا نهائية"],"correct":0,"exp":"الطاقة تتناسب عكسيا مع الطول الموجي، فالموجات الطويلة (مثل الراديو) فوتوناتها أقل طاقة."},{"q":"الفرق بين مستويي طاقة في ذرة إذا كان 3 × 10^-19 جول، فإن تردد الفوتون المنبعث يساوي تقريبا:","options":["4.5 × 10^14 هرتز","3 × 10^-19 هرتز","6.6 × 10^-34 هرتز","2 × 10^15 هرتز"],"correct":0,"exp":"من E = h f يكون f = 3 × 10^-19 / 6.6 × 10^-34 ≈ 4.5 × 10^14 هرتز."}]}]},{"id":"phys-u6","name":"الإلكترونيات الحديثة","lessons":[{"id":"phys-u6-l1","name":"أسئلة الوحدة","questions":[{"q":"أشباه الموصلات من النوع n تكون حاملات الشحنة الأغلب فيها:","options":["إلكترونات","فجوات","أيونات موجبة","بروتونات"],"correct":0,"exp":"إضافة شوائب خماسية التكافؤ تزيد الإلكترونات الحرة، فتكون حاملات الشحنة الأغلب في النوع n إلكترونات."},{"q":"أشباه الموصلات من النوع p تكون حاملات الشحنة الأغلب فيها:","options":["فجوات","إلكترونات","نيوترونات","أيونات سالبة"],"correct":0,"exp":"الشوائب ثلاثية التكافؤ تخلق نقصا في الإلكترونات يظهر كفجوات موجبة، وهي الحاملات الأغلب في النوع p."},{"q":"الثنائي البلوري (وصلة p-n) يسمح بمرور التيار:","options":["في اتجاه واحد فقط","في الاتجاهين بالتساوي","عند توصيله بالتيار المتردد فقط","لا يسمح بمرور التيار أبدا"],"correct":0,"exp":"الثنائي يوصّل التيار عندما يكون الأنود موجبا، ويمنعه في الاتجاه المعاكس، فيُستخدم في التوحيد."},{"q":"وظيفة الثنائي في دائرة التوحيد هي:","options":["تحويل التيار المتردد إلى تيار مستمر","رفع الجهد","تكبير الإشارة","توليد المجال المغناطيسي"],"correct":0,"exp":"الثنائي يمرر نصف موجة التيار المتردد ويحجب النصف الآخر، فينتج تيارا في اتجاه واحد."},{"q":"الترانزستور يمكن أن يعمل في الدائرة كـ:","options":["مكبر أو مفتاح إلكتروني","مقاومة ثابتة","مكثف","مولد"],"correct":0,"exp":"الترانزستور يضخم الإشارات الصغيرة أو يعمل كمفتاح يفتح ويغلق التيار، وهو أساس الإلكترونيات الحديثة."},{"q":"البوابة المنطقية التي تعطي خرج 1 فقط عندما يكون الداخلان 1 و1 هي:","options":["AND","OR","NOT","NOR"],"correct":0,"exp":"بوابة AND تعطي 1 فقط عند تحقق كل المدخلات، أي في حالة 1 و1."},{"q":"البوابة المنطقية التي تعطي خرج 1 إذا كان أحد الداخلين 1 على الأقل هي:","options":["OR","AND","NAND","NOT"],"correct":0,"exp":"بوابة OR تجمع منطقيا، فخرجها 1 عند وجود 1 في أي مدخل."},{"q":"بوابة NOT هي:","options":["عاكس منطقي يقلب المدخل","بوابة جمع","بوابة ضرب","بوابة تأخير"],"correct":0,"exp":"NOT تعطي خرج 1 عند مدخل 0، وخرج 0 عند مدخل 1، فهي عاكس."},{"q":"بوابة NAND تعادل:","options":["بوابة AND يتبعها عاكس NOT","بوابة OR يتبعها عاكس","بوابة AND فقط","بوابة XOR"],"correct":0,"exp":"NAND هي نفي AND؛ خرجها 0 فقط عندما يكون المدخلان 1 و1، وما عدا ذلك 1."},{"q":"في شبه الموصل النقي (البلوري) عند درجة حرارة منخفضة، التوصيلية تكون:","options":["ضعيفة جدا","عالية جدا","مساوية للفلزات","لا نهائية"],"correct":0,"exp":"في شبه الموصل النقي قليل من الإلكترونات الحرة، فالتوصيلية ضعيفة، وتزيد بالحرارة أو بإضافة الشوائب."},{"q":"زيادة درجة حرارة شبه الموصل تؤدي إلى:","options":["زيادة التوصيلية","نقص التوصيلية","عدم تغير التوصيلية","تحوله إلى عازل تام"],"correct":0,"exp":"الحرارة تحرر إلكترونات إضافية إلى حزمة التوصيل، فتزداد التوصيلية، وهذا عكس سلوك الفلزات."},{"q":"التوصيلية الكهربية للفلزات عند زيادة درجة الحرارة:","options":["تقل","تزيد","لا تتغير","تصبح صفرا"],"correct":0,"exp":"في الفلزات تزيد اهتزازات الأيونات مع الحرارة فتعيق حركة الإلكترونات، فتقل التوصيلية وتزيد المقاومة."},{"q":"لتحويل التيار المتردد إلى مستمر باستخدام جسر التوحيد نحتاج إلى:","options":["أربعة ثنائيات","ثنائي واحد","ترانزستور واحد","مكثف واحد"],"correct":0,"exp":"جسر التوحيد يستخدم أربعة ثنائيات موصلة في شكل قنطرة لتوحيد الموجتين."},{"q":"المكثف في دائرة توحيد التيار يعمل على:","options":["تنعيم التيار المستمر الناتج","تكبير الجهد","توليد التردد","حجب التيار المستمر"],"correct":0,"exp":"المكثف يشحن ويفرغ مع كل موجة فيملأ الفجوات، فيجعل الخرج أقرب إلى تيار مستمر مستقر."},{"q":"شبه الموصل المطعم بعنصر خماسي التكافؤ مثل الفوسفور ينتج شبه موصل:","options":["من النوع n","من النوع p","نقيا","عازلا"],"correct":0,"exp":"ذرّة الفوسفور تحتوي خمسة إلكترونات تكافؤ، فيبقى إلكترون حر زائد، وهذا هو النوع n."}]}]}]},{"id":"bio-curriculum","subject":"biology","name":"بنك المنهج","units":[{"id":"bio-u1","name":"التنسيق العصبي","lessons":[{"id":"bio-u1-l1","name":"أسئلة الوحدة","questions":[{"q":"وحدة بناء الجهاز العصبي هي:","options":["الخلية العصبية (العصبون)","الليفة العضلية","الخلية البلعمية","الكبدية"],"correct":0,"exp":"العصبون هو الوحدة التركيبية والوظيفية للجهاز العصبي، ويتكون من جسم خلوي وشجيرات ومحور."},{"q":"الجزء من العصبون الذي ينقل السيال العصبي بعيدا عن جسم الخلية هو:","options":["المحور","الشجيرات","النواة","الجسم الخلوي"],"correct":0,"exp":"المحور ينقل السيال من جسم الخلية نحو النهايات العصبية، أما الشجيرات فتستقبل السيالات."},{"q":"جهد الراحة لغشاء العصبون يقارب:","options":["-70 مللي فولت","+70 مللي فولت","صفر","-140 مللي فولت"],"correct":0,"exp":"في حالة الراحة يكون سطح الغشاء موجبا من الخارج وسالبا من الداخل بفرق يقارب -70 مللي فولت."},{"q":"ينشأ جهد الفعل عند:","options":["وصول تنبيه كافٍ إلى العصبون","توقف التنبيه","نقص الأكسجين فقط","زيادة عدد الشجيرات"],"correct":0,"exp":"عندما يبلغ التنبيه حدا معينا (العتبة) تنفتح قنوات الأيونات ويزول الاستقطاب فينشأ جهد الفعل."},{"q":"انتقال السيال العصبي بين عصبونين يتم عند:","options":["المشبك بواسطة ناقلات عصبية كيميائية","المحور بواسطة الإلكترونات","النواة بواسطة الحمض النووي","الغشاء البلازمي بواسطة الماء"],"correct":0,"exp":"المشبك فراغ صغير يفرز فيه العصبون الأول ناقلات عصبية كيميائية تنقل الأثر إلى العصبون التالي."},{"q":"القوس المنعكس يتكون بالترتيب من:","options":["مستقبل ثم عصبون حسي ثم مركز عصبي ثم عصبون حركي ثم مستجيب","مستجيب ثم عصبون حركي ثم مخ ثم مستقبل","عصبون حركي ثم مستقبل ثم نخاع","مخ ثم مستقبل ثم عضلة"],"correct":0,"exp":"مسار القوس المنعكس يبدأ بالمستقبل وينتهي بالمستجيب مرورا بالعصبون الحسي والمركز العصبي والحركي."},{"q":"الجزء من الجهاز العصبي المركزي الذي ينظم التنفس ومعدل ضربات القلب هو:","options":["النخاع المستطيل","المخيخ","المخ","النخاع الشوكي"],"correct":0,"exp":"النخاع المستطيل يحتوي مراكز حيوية لا إرادية منها التنفس ودقات القلب وضغط الدم."},{"q":"المخيخ مسؤول أساسا عن:","options":["حفظ التوازن وتنسيق الحركات الإرادية","الذاكرة والتعلم","إفراز الهرمونات","الهضم"],"correct":0,"exp":"المخيخ ينسق الحركات الإرادية ويحفظ توازن الجسم ووضعيته."},{"q":"الجهاز العصبي الذاتي (اللاإرادي) يتحكم في:","options":["الأعضاء الداخلية والغدد والعضلات الملساء","العضلات الهيكلية الإرادية فقط","الإحساس بالضوء فقط","التفكير والإبداع"],"correct":0,"exp":"الجهاز الذاتي ينظم نشاط الأعضاء الداخلية كالقلب والأمعاء والغدد دون تدخل إرادي."},{"q":"الجزء السمبثاوي من الجهاز العصبي الذاتي يعمل على:","options":["تهيئة الجسم للطوارئ وزيادة دقات القلب","تهدئة الجسم وتقليل الدقات","الهضم فقط","النوم العميق"],"correct":0,"exp":"السمبثاوي يزيد معدل القلب ويوسع القصبات ويجهز الجسم لمواجهة الطوارئ."},{"q":"الجزء الباراسمبثاوي يعمل على:","options":["تهدئة الجسم وتقليل معدل القلب","تسريع القلب","رفع ضغط الدم","توسيع حدقة العين"],"correct":0,"exp":"الباراسمبثاوي يوازن عمل السمبثاوي، فيقلل معدل القلب ويحفز الهضم والراحة."},{"q":"الغلاف المياليني حول المحور العصبي يعمل على:","options":["زيادة سرعة انتقال السيال العصبي","إبطاء السيال","منع انتقال السيال","تغذية العضلات"],"correct":0,"exp":"الميالين عازل يزيد سرعة التوصيل بالقفز بين عقد رانفييه."},{"q":"نهاية العصبون الحركي ترتبط بـ:","options":["الليفة العضلية لتكوين الوصلة العصبية العضلية","الغدة الدرقية","خلية دم حمراء","نواة العصبون الحسي"],"correct":0,"exp":"العصبون الحركي ينقل الأوامر إلى العضلة عبر الوصلة العصبية العضلية، فيحدث الانقباض."},{"q":"في حالة زوال الاستقطاب أثناء جهد الفعل، يدخل إلى العصبون أيونات:","options":["الصوديوم","البوتاسيوم","الكلور","الكالسيوم"],"correct":0,"exp":"دخول أيونات الصوديوم إلى الداخل يجعل السطح الداخلي موجبا، فيحدث زوال الاستقطاب."},{"q":"المركز الرئيسي لتنظيم درجة حرارة الجسم والإحساس بالعطش هو:","options":["تحت المهاد","المخيخ","النخاع الشوكي","النخاع المستطيل"],"correct":0,"exp":"تحت المهاد ينظم حرارة الجسم والعطش والجوع، ويربط الجهاز العصبي بالجهاز الهرموني."}]}]},{"id":"bio-u2","name":"التنسيق الهرموني","lessons":[{"id":"bio-u2-l1","name":"أسئلة الوحدة","questions":[{"q":"الغدد الصماء تختلف عن الغدد القنوية في أنها:","options":["تفرز هرموناتها مباشرة في الدم","تفرز في قنوات","لا تفرز شيئا","تفرز إنزيمات هاضمة"],"correct":0,"exp":"الغدد الصماء بلا قنوات، تفرز هرموناتها في الدم مباشرة لتصل إلى كل خلايا الجسم."},{"q":"الغدة التي تسمى سيدة الغدد الصماء لأنها تنظم عمل غيرها هي:","options":["الغدة النخامية","الغدة الدرقية","الغدة الكظرية","البنكرياس"],"correct":0,"exp":"النخامية تفرز هرمونات تحفز غدد أخرى كالدرقية والكظرية والغدد التناسلية، فتنظمها."},{"q":"هرمون الثيروكسين تفرزه:","options":["الغدة الدرقية","الغدة النخامية","البنكرياس","الغدة الكظرية"],"correct":0,"exp":"الثيروكسين من الغدة الدرقية، وينظم معدل الأيض الأساسي في الجسم."},{"q":"نقص إفراز الثيروكسين في الأطفال يؤدي إلى:","options":["تأخر النمو العقلي والجسمي","زيادة الطول بشكل مفرط","زيادة معدل الأيض","فقدان الشهية فقط"],"correct":0,"exp":"الثيروكسين ضروري للنمو، ونقصه في الطفولة يسبب تأخرا في النمو العقلي والجسمي."},{"q":"هرمون الإنسولين تفرزه خلايا:","options":["بيتا في جزر لانجرهانز بالبنكرياس","ألفا في البنكرياس","الغدة الدرقية","الكبد"],"correct":0,"exp":"خلايا بيتا في جزر لانجرهانز تفرز الإنسولين الذي يخفض سكر الدم."},{"q":"الهرمون الذي يرفع مستوى سكر الدم هو:","options":["الجلوكاجون","الإنسولين","الثيروكسين","الألدوستيرون"],"correct":0,"exp":"الجلوكاجون من خلايا ألفا يحفز تحلل الجليكوجين في الكبد، فيرفع سكر الدم."},{"q":"مرض السكر ينتج عن نقص أو خلل في:","options":["الإنسولين","الثيروكسين","الأدرينالين","الهرمون المضاد للإدرار"],"correct":0,"exp":"عند نقص الإنسولين أو مقاومة خلاياه يرتفع سكر الدم ويظهر في البول، وهو مرض السكر."},{"q":"هرمون الأدرينالين تفرزه:","options":["الغدة الكظرية","الغدة الدرقية","النخامية","المبيض"],"correct":0,"exp":"الأدرينالين من نخاع الغدة الكظرية، ويزيد معدل القلب وسكر الدم في حالات الطوارئ."},{"q":"التغذية الراجعة السالبة تعني أن:","options":["ارتفاع الهرمون يثبط إفرازه أو إفراز منبهه","ارتفاع الهرمون يزيد إفرازه","الهرمون لا يتأثر بشيء","الغدة تعمل باستقلال"],"correct":0,"exp":"في التغذية الراجعة السالبة تعمل الزيادة على تثبيط السبب، فيحافظ الجسم على اتزانه الداخلي."},{"q":"الهرمون المضاد للإدرار (ADH) يفرزه:","options":["الفص الخلفي للغدة النخامية","الغدة الدرقية","البنكرياس","الغدة الكظرية"],"correct":0,"exp":"ADH يفرز من الفص الخلفي للنخامية، ويزيد إعادة امتصاص الماء في الكلى فيقلل البول."},{"q":"هرمون النمو تفرزه:","options":["الفص الأمامي للغدة النخامية","الغدة الدرقية","الغدة الكظرية","الخصية"],"correct":0,"exp":"هرمون النمو من الفص الأمامي للنخامية، وزيادته في الطفولة تسبب العملقة."},{"q":"زيادة إفراز هرمون النمو في الشخص البالغ تؤدي إلى:","options":["ضخامة الأطراف","العملقة","القزامة","زيادة الوزن فقط"],"correct":0,"exp":"بعد إغلاق مراكز نمو العظام لا يزيد الطول، فتظهر الزيادة في أطراف الأصابع والفك واليدين، وهي ضخامة الأطراف."},{"q":"الهرمونات الجنسية الأنثوية (الإستروجين والبروجسترون) تفرزها:","options":["المبايض","الغدة الدرقية","النخامية","الكظرية"],"correct":0,"exp":"المبايض تفرز الإستروجين والبروجسترون المسؤولين عن الصفات الأنثوية وتنظيم الدورة الطمثية."},{"q":"التستوستيرون هرمون تفرزه:","options":["الخصية","المبيض","الغدة الدرقية","البنكرياس"],"correct":0,"exp":"التستوستيرون من الخلايا البينية في الخصية، ومسؤول عن الصفات الجنسية الثانوية الذكرية."},{"q":"الهرمون الذي ينظم مستوى الكالسيوم في الدم بزيادته هو:","options":["الهرمون الجاردرقي","الإنسولين","الثيروكسين","الجلوكاجون"],"correct":0,"exp":"الهرمون الجاردرقي يزيد الكالسيوم في الدم بسحب الكالسيوم من العظام وزيادة امتصاصه في الأمعاء."}]}]},{"id":"bio-u3","name":"المناعة","lessons":[{"id":"bio-u3-l1","name":"أسئلة الوحدة","questions":[{"q":"المناعة الطبيعية (غير المتخصصة) تشمل:","options":["الجلد والأغشية المخاطية والخلايا البلعمية","الأجسام المضادة فقط","الخلايا البائية والتائية","اللقاحات"],"correct":0,"exp":"المناعة الطبيعية خط دفاع أول عام لا يميز مسبب المرض، ويشمل الحواجز الفيزيائية والبلعمة."},{"q":"الخلايا التي تنتج الأجسام المضادة هي:","options":["الخلايا البائية","الخلايا التائية القاتلة","الخلايا البلعمية","خلايا الدم الحمراء"],"correct":0,"exp":"الخلايا البائية بعد تنشيطها تتحول إلى خلايا بلازمية تفرز أجساما مضادة نوعية للمولد الضد."},{"q":"الخلايا التائية المساعدة تعمل على:","options":["تنشيط الخلايا البائية والتائية القاتلة","إنتاج الأجسام المضادة مباشرة","بلع الميكروبات","إفراز الإنسولين"],"correct":0,"exp":"الخلايا التائية المساعدة منسق رئيسي للمناعة، فهي تنشط البائية والتائية القاتلة والبلعمية."},{"q":"الأجسام المضادة تتفاعل مع:","options":["مولد الضد (الأنتيجين) بشكل نوعي","أي مادة في الدم","خلايا الجسم نفسه دائما","الهرمونات فقط"],"correct":0,"exp":"كل جسم مضاد يتحد نوعيا مع مولد الضد الذي حفز إنتاجه، فيعادله ويسهل التخلص منه."},{"q":"اللقاح يعطي مناعة:","options":["نشطة طويلة المدى","سلبية قصيرة المدى","غير نوعية","مؤقتة لأيام"],"correct":0,"exp":"اللقاح يحتوي مولد ضد غير ممرض فيحفز الجسم على إنتاج أجسام مضادة وخلايا ذاكرة، فتنشأ مناعة نشطة تدوم."},{"q":"المصل يعطي مناعة:","options":["سلبية سريعة وقصيرة المدى","نشطة طويلة المدى","دائمة","غير نوعية"],"correct":0,"exp":"المصل يحتوي أجساما مضادة جاهزة، فتعمل فورا لكنها لا تدوم لأن الجسم لم يصنعها بنفسه."},{"q":"مرض الإيدز يسببه فيروس يهاجم أساسا:","options":["الخلايا التائية المساعدة","خلايا الدم الحمراء","الخلايا العصبية","الخلايا العضلية"],"correct":0,"exp":"فيروس HIV يدمر الخلايا التائية المساعدة، فينهار التنسيق المناعي ويصبح الجسم عرضة للعدوى."},{"q":"المناعة المكتسبة تتميز بأنها:","options":["نوعية وتتذكر مسبب المرض","عامة لكل الميكروبات","موجودة منذ الولادة","لا تتأثر بالتعرض للمرض"],"correct":0,"exp":"المناعة المكتسبة نوعية وتكوّن خلايا ذاكرة، فتستجيب أسرع وأقوى عند التعرض الثاني."},{"q":"الخلايا التائية القاتلة تعمل على:","options":["تدمير الخلايا المصابة بالفيروسات","إفراز الأجسام المضادة","بلع البكتيريا","إنتاج الإنسولين"],"correct":0,"exp":"التائية القاتلة تتعرف على الخلايا المصابة أو السرطانية وتدمرها مباشرة."},{"q":"الالتهاب الموضعي (احمرار وسخونة وألم) من مظاهر:","options":["الاستجابة المناعية الطبيعية","المناعة السلبية","الحساسية فقط","نقص المناعة"],"correct":0,"exp":"الالتهاب استجابة غير نوعية تزيد تدفق الدم والخلايا الدفاعية إلى موضع الإصابة."},{"q":"الجسم المضاد بروتين تركيبه من:","options":["سلاسل ببتيدية ثقيلة وخفيفة","سكريات فقط","دهون","أحماض نووية"],"correct":0,"exp":"الأجسام المضادة جلوبيولينات مناعية تتكون من سلاسل بولي ببتيدية ثقيلة وخفيفة."},{"q":"الخلايا البلعمية تقوم بـ:","options":["التهام الميكروبات وتحليلها","إنتاج الأجسام المضادة","إفراز الهرمونات","نقل الأكسجين"],"correct":0,"exp":"البلعمة عملية تلتهم فيها الخلية الدفاعية الميكروب وتهضمه داخل حويصلات."},{"q":"الحساسية (الأرجية) تحدث نتيجة:","options":["استجابة مناعية مفرطة لمادة غير ضارة عادة","نقص المناعة","عدوى بكتيرية","نقص الفيتامينات"],"correct":0,"exp":"الحساسية استجابة مبالغ فيها تجاه مواد مثل حبوب اللقاح أو بعض الأطعمة، بإفراز الهيستامين."},{"q":"المناعة السلبية الطبيعية يكتسبها الطفل من:","options":["أجسام مضادة من الأم عبر المشيمة أو اللبن","التعرض للمرض","اللقاح","العدوى المتكررة"],"correct":0,"exp":"الأم تنقل أجساما مضادة جاهزة للجنين عبر المشيمة وللرضيع باللبن، فتكون مناعة سلبية طبيعية مؤقتة."},{"q":"الهيستامين في تفاعل الحساسية يسبب:","options":["توسع الأوعية الدموية وزيادة إفراز المخاط","انقباض الأوعية وتقليل المخاط","توقف القلب","زيادة كرات الدم الحمراء"],"correct":0,"exp":"الهيستامين يوسع الأوعية ويزيد نفاذيتها ويحفز إفراز المخاط، فتظهر أعراض الحساسية."}]}]},{"id":"bio-u4","name":"التكاثر","lessons":[{"id":"bio-u4-l1","name":"أسئلة الوحدة","questions":[{"q":"الأمشاج الذكرية في الإنسان تنتج في:","options":["الخصية","المبيض","البربخ","الحويصلة المنوية"],"correct":0,"exp":"الخصية هي الغدة التناسلية الذكرية، وفي أنابيبها المنوية تتكون الحيوانات المنوية."},{"q":"الأمشاج الأنثوية (البويضات) تتكون في:","options":["المبيض","الرحم","قناة فالوب","المهبل"],"correct":0,"exp":"المبيض ينتج البويضات ويفرز هرمونات الأنثوية، وتخرج البويضة عند التبويض."},{"q":"الإخصاب في الإنسان يحدث عادة في:","options":["قناة فالوب","الرحم","المهبل","المبيض"],"correct":0,"exp":"التقاء الحيوان المنوي بالبويضة يحدث في الجزء العلوي من قناة فالوب، ثم ينتقل الزيجوت إلى الرحم."},{"q":"الزيجوت هو:","options":["الخلية الناتجة من اندماج الأمشاج","البويضة قبل الإخصاب","الجنين بعد أسبوعين","الجسم الأصفر"],"correct":0,"exp":"الزيجوت خلية ثنائية الصيغة الكروموسومية تنتج من اندماج نواة المشيج الذكري مع الأنثوي."},{"q":"عدد الكروموسومات في الخلية الجسمية للإنسان:","options":["46","23","92","44"],"correct":0,"exp":"الخلايا الجسمية تحتوي 23 زوجا أي 46 كروموسوما، والأمشاج تحتوي 23 فقط."},{"q":"الهرمون الذي يسبب التبويض في منتصف الدورة الطمثية هو:","options":["الهرمون المنشط للجسم الأصفر LH","الإستروجين","البروجسترون","الثيروكسين"],"correct":0,"exp":"ارتفاع LH في منتصف الدورة يحفز تمزق الحويصلة وخروج البويضة (التبويض)."},{"q":"البروجسترون في الدورة الطمثية يعمل على:","options":["تثبيت بطانة الرحم لاستقبال الجنين","تحفيز التبويض","تقليل بطانة الرحم","إفراز اللبن"],"correct":0,"exp":"البروجسترون يفرز من الجسم الأصفر ويثبت بطانة الرحم، وإذا لم يحدث حمل يقل فيحدث الحيض."},{"q":"التكاثر الخضري في النباتات يتم:","options":["بدون اندماج أمشاج","باندماج الأمشاج","بالبذور فقط","بالأبواغ الجنسية"],"correct":0,"exp":"التكاثر الخضري لاجنسي، يتم بأجزاء نباتية كالساق والجذر والورقة دون إخصاب."},{"q":"الإخصاب في النباتات الزهرية يحدث داخل:","options":["المبيض","المتك","البتلة","السبلة"],"correct":0,"exp":"أنبوب اللقاح ينمو حتى المبيض حيث يتحد المشيج الذكري مع البويضة داخل الكيس الجنيني."},{"q":"الصيغة الكروموسومية للأمشاج تكون:","options":["أحادية (n)","ثنائية (2n)","ثلاثية (3n)","رباعية (4n)"],"correct":0,"exp":"الانقسام الاختزالي ينتج أمشاجا أحادية تحتوي نصف عدد كروموسومات الخلية الجسمية."},{"q":"الانقسام الذي ينتج الأمشاج هو:","options":["الانقسام الاختزالي","الانقسام الميتوزي","الانقسام الثنائي","التبرعم"],"correct":0,"exp":"الانقسام الاختزالي يقلل عدد الكروموسومات للنصف وينتج أمشاجا مختلفة وراثيا."},{"q":"الجسم الأصفر يفرز:","options":["البروجسترون","الإنسولين","الثيروكسين","الأدرينالين"],"correct":0,"exp":"بعد التبويض تتحول الحويصلة إلى جسم أصفر يفرز البروجسترون لتثبيت الحمل المبكر."},{"q":"الحيض يحدث عندما:","options":["لا يحدث حمل فيقل البروجسترون","يزداد البروجسترون","يحدث حمل","يرتفع LH فقط"],"correct":0,"exp":"عند عدم حدوث حمل يتحلل الجسم الأصفر ويهبط البروجسترون، فتتساقط بطانة الرحم في صورة حيض."},{"q":"المشيمة وظيفتها:","options":["تبادل المواد الغذائية والأكسجين بين الأم والجنين","إنتاج البويضات","إنتاج الحيوانات المنوية","تنظيم درجة حرارة الأم"],"correct":0,"exp":"المشيمة عضو مؤقت يصل دم الأم بدم الجنين ويسمح بتبادل الغذاء والأكسجين والفضلات."},{"q":"التكاثر الجنسي يتميز بأنه:","options":["ينتج أفرادا مختلفة وراثيا","ينتج نسخا متطابقة","لا يحتاج أمشاج","أسرع من اللاجنسي"],"correct":0,"exp":"اندماج أمشاج من أبوين مختلفين ينتج تنوعا وراثيا، وهو ميزة التكاثر الجنسي."}]}]},{"id":"bio-u5","name":"الوراثة والأحياء الجزيئية","lessons":[{"id":"bio-u5-l1","name":"أسئلة الوحدة","questions":[{"q":"القواعد النيتروجينية في جزيء DNA ترتبط بالتقابل:","options":["A مع T و G مع C","A مع G و T مع C","A مع C و T مع G","كل القواعد مع بعضها"],"correct":0,"exp":"الروابط الهيدروجينية في DNA تقابل A مع T (رابطتان) و G مع C (ثلاث روابط)."},{"q":"القاعدة النيتروجينية التي توجد في RNA ولا توجد في DNA هي:","options":["اليوراسيل U","الثايمين T","الجوانين G","الأدينين A"],"correct":0,"exp":"RNA يحتوي اليوراسيل بدلا من الثايمين، وهذا فرق أساسي بين الحمضين."},{"q":"عملية النسخ في تخليق البروتين تعني:","options":["تكوين mRNA من DNA","تكوين بروتين من mRNA","تضاعف DNA","انقسام الخلية"],"correct":0,"exp":"النسخ هو بناء نسخة mRNA من شريط DNA داخل النواة، ثم تخرج إلى السيتوبلازم للترجمة."},{"q":"الترجمة في تخليق البروتين تحدث في:","options":["الريبوسومات","النواة","الميتوكوندريا","الغشاء البلازمي"],"correct":0,"exp":"الريبوسوم يقرأ شفرة mRNA ويجمع الأحماض الأمينية في سلسلة ببتيدية."},{"q":"الشفرة الوراثية تتكون من ثلاث قواعد (كودون) تحدد:","options":["حمضا أمينيا واحدا","سكرا واحدا","قاعدة واحدة","بروتينا كاملا"],"correct":0,"exp":"كل ثلاثة قواعد متتالية في mRNA تكون كودونا يرمز لحمض أميني معين أو لإشارة توقف."},{"q":"في تجارب مندل على الهجين الأحادي، نسبة الأفراد السائدة إلى المتنحية في الجيل الثاني هي:","options":["3 : 1","1 : 1","9 : 3 : 3 : 1","2 : 1"],"correct":0,"exp":"عند تزاوج فردين هجينين لصفة واحدة تظهر نسبة 3 سائد إلى 1 متنحٍ في الجيل الثاني."},{"q":"في الهجين الثنائي، نسبة الصور الظاهرية في الجيل الثاني هي:","options":["9 : 3 : 3 : 1","3 : 1","1 : 2 : 1","1 : 1 : 1 : 1"],"correct":0,"exp":"تزاوج يخص صفتين مستقلتين يعطي أربع صور ظاهرية بنسبة 9 : 3 : 3 : 1."},{"q":"التزاوج الاختباري يستخدم لمعرفة:","options":["الطراز الجيني لفرد يظهر الصفة السائدة","عدد الكروموسومات","نوع الطفرة","عمر الفرد"],"correct":0,"exp":"يُزاوج الفرد السائد المجهول مع فرد متنحٍ نقي؛ ظهور متنحٍ يعني أنه هجين."},{"q":"الفرد الذي طرازه الجيني AA يوصف بأنه:","options":["متماثل الزيجوت سائد","متماثل الزيجوت متنحٍ","هجين","حامل للصفة"],"correct":0,"exp":"وجود أليلين متشابهين سائدين يعني تماثل الزيجوت السائد."},{"q":"في السيادة غير التامة، الفرد الهجين يظهر:","options":["صفة وسطا بين الأبوين","صفة أحد الأبوين","صفتين معا","لا صفة"],"correct":0,"exp":"في السيادة غير التامة لا يسيطر أليل تماما، فيظهر الهجين بصفة متوسطة بين الصفتين."},{"q":"الصفات المرتبطة بالجنس في الإنسان محمولة على:","options":["كروموسوم X","كروموسوم Y فقط","الكروموسومات الجسمية","الميتوكوندريا"],"correct":0,"exp":"أغلب الصفات المرتبطة بالجنس محمولة على كروموسوم X، لذلك تظهر أكثر في الذكور."},{"q":"عمى الألوان في الإنسان صفة:","options":["مرتبطة بالجنس ومتنحية","سائدة جسمية","مرتبطة بالغذاء","غير وراثية"],"correct":0,"exp":"عمى الألوان صفة متنحية محمولة على كروموسوم X، فيصاب بها الذكر بوجود أليل واحد."},{"q":"الهندسة الوراثية تعني:","options":["نقل جين من كائن إلى آخر","تغيير درجة حرارة الكائن","إضافة فيتامينات للطعام","زراعة نبات في تربة جديدة"],"correct":0,"exp":"الهندسة الوراثية تعتمد على نقل جين مرغوب من كائن إلى آخر لإكسابه صفة جديدة."},{"q":"الطفرة الوراثية هي:","options":["تغير في تسلسل القواعد النيتروجينية في DNA","زيادة عدد الخلايا","انقسام الخلية","انتقال الجين بين أبوين"],"correct":0,"exp":"الطفرة تغير في تتابع القواعد، وقد تكون ضارة أو نافعة أو محايدة."},{"q":"الكروموسومات المتماثلة في الإنسان تكون:","options":["23 زوجا","46 زوجا","22 زوجا","12 زوجا"],"correct":0,"exp":"خلايا الإنسان تحتوي 23 زوجا من الكروموسومات المتماثلة، منها 22 زوجا جسميا وزوج جنسي."}]}]}]},{"id":"ar-curriculum","subject":"arabic","name":"بنك المنهج","units":[{"id":"ar-u1","name":"النحو","lessons":[{"id":"ar-u1-l1","name":"أسئلة الوحدة","questions":[{"q":"في جملة «كان الطالبُ مجتهدا»، إعراب كلمة «مجتهدا» هو:","options":["خبر كان منصوب","خبر كان مرفوع","فاعل مرفوع","مفعول به منصوب"],"correct":0,"exp":"كان وأخواتها ترفع الاسم وتنصب الخبر، فـ«مجتهدا» خبر كان منصوب."},{"q":"في جملة «إنّ العلمَ نورٌ»، إعراب «العلمَ» هو:","options":["اسم إن منصوب","خبر إن مرفوع","مبتدأ مرفوع","فاعل"],"correct":0,"exp":"إن وأخواتها تنصب الاسم وترفع الخبر، فـ«العلم» اسم إن منصوب."},{"q":"الجملة التي وقع فيها الفعل مضارعا منصوبا هي:","options":["لن أتأخر عن الموعد","سوف أتأخر","لم أتأخر","قد أتأخر"],"correct":0,"exp":"«لن» من أدوات النصب، فتنصب الفعل المضارع بعدها."},{"q":"أداة الجزم في جملة «لم يذهبْ أخوك» هي:","options":["لم","يذهب","أخوك","لا أداة جزم"],"correct":0,"exp":"«لم» أداة جزم تجزم الفعل المضارع، ولذلك سكن آخره."},{"q":"في جملة «جاء الطالبان»، علامة رفع الفاعل هي:","options":["الألف","الواو","الضمة","الفتحة"],"correct":0,"exp":"المثنى يرفع بالألف، فـ«الطالبان» فاعل مرفوع بالألف لأنه مثنى."},{"q":"في جملة «رأيت المعلمين»، علامة نصب المفعول به هي:","options":["الياء","الفتحة","الألف","الكسرة"],"correct":0,"exp":"جمع المذكر السالم ينصب بالياء، فـ«المعلمين» مفعول به منصوب بالياء."},{"q":"الكلمة الممنوعة من الصرف في الجملة التالية:","options":["سافرت إلى دمشقَ","سافرت إلى القاهرة","سافرت إلى المنزل","سافرت إلى المدرسة"],"correct":0,"exp":"«دمشق» علم مؤنث، فتُمنع من الصرف وتُجر بالفتحة بدلا من الكسرة."},{"q":"في جملة «قرأت كتابين»، إعراب «كتابين» هو:","options":["مفعول به منصوب بالياء لأنه مثنى","مفعول به منصوب بالفتحة","فاعل مرفوع","خبر مرفوع"],"correct":0,"exp":"المثنى ينصب بالياء، فـ«كتابين» مفعول به منصوب بالياء لأنه مثنى."},{"q":"التمييز في جملة «اشتريت رطلا زيتا» هو:","options":["زيتا","رطلا","اشتريت","لا تمييز في الجملة"],"correct":0,"exp":"«زيتا» تمييز منصوب يوضح المقدار المبهم في «رطلا»."},{"q":"الحال في جملة «عاد المسافرُ مسرورا» هو:","options":["مسرورا","المسافر","عاد","لا حال"],"correct":0,"exp":"«مسرورا» حال منصوبة تبين هيئة صاحبها عند حدوث الفعل."},{"q":"في جملة «يا طالبُ اجتهد»، نوع الأسلوب هو:","options":["أسلوب نداء","أسلوب استفهام","أسلوب شرط","أسلوب نفي"],"correct":0,"exp":"«يا» حرف نداء، والمنادى «طالب» مبني على الضم لأنه مفرد علم."},{"q":"الفاعل في جملة «فاز بالجائزة طالبان» هو:","options":["طالبان","الجائزة","فاز","بالجائزة"],"correct":0,"exp":"الفاعل هو الذي قام بالفعل، و«طالبان» مرفوع بالألف لأنه مثنى، والجملة تقدم فيها المفعول."},{"q":"في جملة «ما نجح إلا المجتهدُ»، أداة الحصر هي:","options":["ما وإلا","نجح","المجتهد","لا أداة حصر"],"correct":0,"exp":"«ما ... إلا» أسلوب قصر وحصر، يقصر النجاح على المجتهد."},{"q":"اسم الفاعل من الفعل «كتب» هو:","options":["كاتب","مكتوب","كتابة","كتب"],"correct":0,"exp":"اسم الفاعل يدل على من قام بالفعل، من «كتب» يأتي «كاتب» على وزن فاعل."},{"q":"اسم المفعول من الفعل «فهم» هو:","options":["مفهوم","فاهم","فهم","مفاهيم"],"correct":0,"exp":"اسم المفعول يدل على من وقع عليه الفعل، ومن «فهم» يأتي «مفهوم»."}]}]},{"id":"ar-u2","name":"البلاغة","lessons":[{"id":"ar-u2-l1","name":"أسئلة الوحدة","questions":[{"q":"في جملة «العلمُ كالنورِ يهدي صاحبه»، الأسلوب البياني هو:","options":["تشبيه","استعارة","كناية","مجاز مرسل"],"correct":0,"exp":"ذكر المشبه والمشبه به والأداة، فهو تشبيه تام."},{"q":"في جملة «رأيت أسدا يخطب»، الأسلوب البياني هو:","options":["استعارة","تشبيه مرسل","كناية","حقيقة"],"correct":0,"exp":"حُذف المشبه به وأُبقيت قرينته، فالإنسان شُبه بالأسد على سبيل الاستعارة."},{"q":"في جملة «فلان طويل اليد»، الأسلوب البياني هو:","options":["كناية عن القوة أو النفوذ","تشبيه صريح","استعارة مكنية","مجاز مرسل"],"correct":0,"exp":"الكناية تعبير يرمز لمعنى لا يُذكر صراحة؛ «طويل اليد» كناية عن القوة أو النفوذ."},{"q":"في جملة «شربت ماء النيل»، الأسلوب البياني هو:","options":["مجاز مرسل","تشبيه","كناية","استعارة"],"correct":0,"exp":"ذُكر المحل وأُريد الحال، وهو مجاز مرسل علاقته المحلية."},{"q":"الأسلوب الخبري في الجملة التالية هو:","options":["العلم نور","اجتهد في دراستك","هل فهمت الدرس؟","ليتني أعلم"],"correct":0,"exp":"الخبر كلام يحتمل الصدق والكذب، وجملة «العلم نور» خبرية."},{"q":"«اجتهد في دراستك» أسلوب:","options":["إنشائي طلبي","خبري","إنشائي غير طلبي","لا خبري ولا إنشائي"],"correct":0,"exp":"الأمر طلب، فهو إنشائي طلبي لا يحتمل صدقا ولا كذبا."},{"q":"«ما أجملَ السماءَ!» أسلوب:","options":["تعجب","استفهام","تمني","نداء"],"correct":0,"exp":"صيغة «ما أفعل» من صيغ التعجب القياسية."},{"q":"التشبيه البليغ هو ما:","options":["حُذفت فيه الأداة ووجه الشبه","حُذفت فيه الأداة فقط","ذُكرت فيه كل أركانه","حُذف فيه المشبه به"],"correct":0,"exp":"إذا حُذفت الأداة ووجه الشبه صار التشبيه بليغا لقوة أثره."},{"q":"في جملة «الجندي كالأسد شجاعة»، وجه الشبه هو:","options":["الشجاعة","الجندي","الأسد","الكاف"],"correct":0,"exp":"وجه الشبه هو الصفة المشتركة التي بُني عليها التشبيه، وهي هنا الشجاعة."},{"q":"«قال الشاعر: وكأن الشمسَ مصباحٌ» الأسلوب البياني:","options":["تشبيه","كناية","مجاز مرسل","حقيقة"],"correct":0,"exp":"«كأن» أداة تشبيه، فالشمس شُبهت بالمصباح."},{"q":"«نزل المطرُ على الأرض» عند القول إن الأرض اهتزت فرحا، فالأسلوب:","options":["استعارة مكنية (تشخيص)","كناية","تشبيه مرسل","مجاز مرسل"],"correct":0,"exp":"إسناد الفرح للأرض تشخيص، وهو استعارة مكنية حُذف فيها المشبه به."},{"q":"من صور الاستفهام الخارجة عن حقيقتها:","options":["الإنكار","الطلب الحقيقي","الإجابة","الخبر اليقيني"],"correct":0,"exp":"الاستفهام قد يخرج عن معناه الحقيقي إلى أغراض بلاغية كالإنكار والتمني والتعجب."},{"q":"«لا تكن يابسا فتكسر ولا رطبا فتعصر» أسلوب:","options":["نهي","أمر","استفهام","تمني"],"correct":0,"exp":"«لا تفعل» نهي، وهو طلب الكف عن الفعل."},{"q":"المحسن البديعي في «العلم والعمل» هو:","options":["الجناس","الطباق","التشبيه","الاستعارة"],"correct":0,"exp":"تشابه لفظي مع اختلاف في المعنى بين «العلم» و«العمل» يجعله جناسا ناقصا."},{"q":"المحسن البديعي في «الليل والنهار» إذا جمعا في جملة واحدة هو:","options":["طباق","جناس","سجع","تشبيه"],"correct":0,"exp":"الجمع بين الشيء وضده يسمى طباقا، وهو من المحسنات المعنوية."}]}]},{"id":"ar-u3","name":"الأدب والنصوص","lessons":[{"id":"ar-u3-l1","name":"أسئلة الوحدة","questions":[{"q":"رائد مدرسة الإحياء والبعث في الشعر العربي الحديث هو:","options":["محمود سامي البارودي","أحمد شوقي","عباس محمود العقاد","إبراهيم ناجي"],"correct":0,"exp":"البارودي أول من أعاد للشعر العربي جزالته وقوته، فَيُعد رائد مدرسة الإحياء والبعث."},{"q":"من أبرز شعراء مدرسة الإحياء والبعث:","options":["أحمد شوقي وحافظ إبراهيم","العقاد والمازني","إبراهيم ناجي وأبو شادي","صلاح عبد الصبور"],"correct":0,"exp":"شوقي وحافظ إبراهيم من أعلام مدرسة الإحياء، حافظا الشكل التقليدي للقصيدة."},{"q":"مدرسة الديوان في الشعر العربي أسسها:","options":["العقاد والمازني وعبد الرحمن شكري","شوقي وحافظ","نازك الملائكة","جبران خليل جبران"],"correct":0,"exp":"سُميت بذلك نسبة إلى كتاب «الديوان في الأدب والنقد» الذي أصدره العقاد والمازني."},{"q":"من خصائص مدرسة الديوان:","options":["الاهتمام بالفكرة والتعبير عن الذات والوحدة العضوية","محاكاة القدماء في شكل القصيدة","الاهتمام بالمناسبات العامة فقط","رفض التجديد"],"correct":0,"exp":"دعت مدرسة الديوان إلى التجديد في المضمون والشكل والاهتمام بالفكرة والوحدة العضوية."},{"q":"جماعة أبولو الشعرية تأسست على يد:","options":["أحمد زكي أبو شادي","العقاد","البارودي","طه حسين"],"correct":0,"exp":"أسس أبو شادي جماعة أبولو عام 1932، وضمت شعراء كإبراهيم ناجي وعلي محمود طه."},{"q":"من أبرز سمات شعر جماعة أبولو:","options":["الرومانسية والتعبير عن العاطفة والحنين","الواقعية والالتزام السياسي","المديح والهجاء","الأسلوب العلمي"],"correct":0,"exp":"تأثرت أبولو بالرومانسية، فغلبت على شعرها العاطفة والحنين والطبيعة."},{"q":"أديب مصري حصل على جائزة نوبل في الأدب هو:","options":["نجيب محفوظ","طه حسين","توفيق الحكيم","يوسف إدريس"],"correct":0,"exp":"نجيب محفوظ أول أديب عربي يفوز بنوبل في الأدب، وذلك عام 1988."},{"q":"من أشهر مسرحيات توفيق الحكيم:","options":["أهل الكهف","الأيام","حديث عيسى بن هشام","عبث الأقدار"],"correct":0,"exp":"«أهل الكهف» من أشهر مسرحيات الحكيم، وتناقش علاقة الإنسان بالزمن."},{"q":"كتاب «الأيام» سيرة ذاتية لـ:","options":["طه حسين","توفيق الحكيم","نجيب محفوظ","العقاد"],"correct":0,"exp":"«الأيام» سيرة طه حسين الذاتية، يحكي فيها طفولته وتعليمه."},{"q":"مدرسة الواقعية في الرواية العربية ارتبطت بـ:","options":["نجيب محفوظ","جبران خليل جبران","شوقي","حافظ إبراهيم"],"correct":0,"exp":"نجيب محفوظ يمثل الواقعية في الرواية العربية، وتظهر في أعماله التي تصور الحياة المصرية."},{"q":"شعراء المهجر أسسوا مجلة:","options":["السفينة والفنون","الرسالة","الديوان","أبولو"],"correct":0,"exp":"مجلة «الفنون» و«السفينة» من إصدارات شعراء المهجر الذين جمعوا بين الشكل الجديد والعاطفة."},{"q":"من أعلام شعر المهجر في الولايات المتحدة:","options":["جبران خليل جبران وميخائيل نعيمة","شوقي وحافظ","البارودي والعقاد","نازك الملائكة وسعدي يوسف"],"correct":0,"exp":"الرابطة القلمية في نيويورك ضمت جبران وميخائيل نعيمة وإيليا أبو ماضي، وهم من أعلام شعر المهجر."},{"q":"الشعر الحر (شعر التفعيلة) يعتمد على:","options":["تكرار التفعيلة دون التزام عدد ثابت من التفاعيل","الالتزام بالقافية الموحدة دائما","الوزن الخليلي التام فقط","إلغاء الإيقاع تماما"],"correct":0,"exp":"شعر التفعيلة يحافظ على التفعيلة لكنه يتحرر من عدد التفعيلات والقافية الموحدة."},{"q":"من رواد الشعر الحر في الشعر العربي الحديث:","options":["نازك الملائكة وبدر شاكر السياب","البارودي وشوقي","العقاد والمازني","حافظ وناجي"],"correct":0,"exp":"نازك الملائكة والسياب من أوائل من كتبوا شعر التفعيلة وطوروا قصيدة الشكل الجديد."},{"q":"الاتجاه الذي يلتزم فيه الأدب بقضايا الناس والواقع الاجتماعي يسمى:","options":["الواقعية","الرومانسية","الكلاسيكية","الرمزية"],"correct":0,"exp":"الواقعية في الأدب تعبر عن حياة الناس ومشكلاتهم الاجتماعية كما هي."}]}]}]},{"id":"en-curriculum","subject":"english","name":"بنك المنهج","units":[{"id":"en-u1","name":"Grammar","lessons":[{"id":"en-u1-l1","name":"Questions","questions":[{"q":"Choose the correct answer: Educational projects often support ........ groups who lack equal opportunities.","options":["popular","central","powerful","marginalized"],"correct":3,"exp":"marginalized = مهمش، وهو المعنى المناسب للفئات التي تنقصها الفرص المتكافئة."},{"q":"Choose the correct answer: Don't ........ the difficulty of this exam; it's very challenging.","options":["understand","underline","underestimate","undertake"],"correct":2,"exp":"underestimate = يقلل من تقدير، وهو الفعل المناسب مع صعوبة الامتحان."},{"q":"Choose the correct answer: The sky was ........, so we could not see the sun.","options":["overcast","bright","sunny","vague"],"correct":0,"exp":"overcast = غائم تماما، وهو سبب عدم رؤية الشمس."},{"q":"Choose the correct answer: The baby began to ........ loudly when it was hungry.","options":["whisper","moan","laugh","clap"],"correct":1,"exp":"moan = يئن، وهو الفعل المناسب لطفل جائع."},{"q":"Choose the correct answer: The chicks are ........ from their eggs now.","options":["hatching","catching","watching","matching"],"correct":0,"exp":"hatch = يفقس، والكتاكيت تفقس من البيض."},{"q":"Choose the correct answer: Cars ........ harmful gas emissions that pollute the air.","options":["produce","introduce","deduce","misuse"],"correct":0,"exp":"produce emissions = تنتج انبعاثات، وهو التعبير الصحيح."},{"q":"Choose the correct answer: When we went out, it was ........ cats and dogs.","options":["watching","dropping","playing","raining"],"correct":3,"exp":"It is raining cats and dogs تعبير اصطلاحي معناه تمطر بغزارة."},{"q":"Choose the correct answer: We ........ dinner at 8 p.m. yesterday.","options":["have","had had","were having","has"],"correct":2,"exp":"الماضي المستمر were having يناسب حدثا كان جاريا في وقت محدد بالماضي."},{"q":"Choose the correct answer: He wants to study at ........ University of Oxford.","options":["a","an","the","no article"],"correct":2,"exp":"أسماء الجامعات التي تحتوي على of تأخذ the."},{"q":"Choose the correct reported speech: She said, \"I am tired.\"","options":["She said that she was tired.","She said that she is tired.","She said that she will be tired.","She said that she had been tired."],"correct":0,"exp":"في الكلام المنقول نرجع المضارع خطوة للماضي: am تصبح was."},{"q":"Choose the correct answer: We were robbed as I remembered not ........ the door.","options":["locking","to lock","locked","lock"],"correct":1,"exp":"remember not to do something = يتذكر أنه لم يفعل شيئا لازما، فيكون المصدر بالـ to."},{"q":"Choose the correct answer: She has been studying English ........ three years.","options":["since","for","ago","during"],"correct":1,"exp":"for تُستخدم مع مدة زمنية (three years)، وsince مع نقطة زمنية محددة."},{"q":"Choose the correct answer: If I had studied harder, I ........ the exam.","options":["would pass","would have passed","will pass","pass"],"correct":1,"exp":"الشرط الثالث (if + past perfect) يتبعه would have + التصريف الثالث."},{"q":"Choose the correct answer: The book ........ I read last week was interesting.","options":["who","which","whose","where"],"correct":1,"exp":"which ضمير وصل للأشياء غير العاقلة، وwho للأشخاص."},{"q":"Choose the correct answer: He is used to ........ early every morning.","options":["wake up","waking up","woke up","wakes up"],"correct":1,"exp":"be used to + verb-ing يعني معتاد على شيء."}]}]},{"id":"en-u2","name":"Vocabulary","lessons":[{"id":"en-u2-l1","name":"Questions","questions":[{"q":"Choose the word closest in meaning: The government plans to ........ the old railway network.","options":["renovate","remove","refuse","repeat"],"correct":0,"exp":"renovate = يجدد ويصلح، وهو المعنى المناسب لتطوير شبكة قديمة."},{"q":"Choose the word opposite in meaning: His answer was ambiguous.","options":["clear","confusing","vague","complex"],"correct":0,"exp":"ambiguous = غامض، وعكسها clear = واضح."},{"q":"Choose the correct answer: She is very ........; she always helps people in need.","options":["selfish","generous","careless","rude"],"correct":1,"exp":"generous = كريم، وهو الوصف المناسب لمن يساعد المحتاجين."},{"q":"Choose the correct answer: The company had to ........ the project because of lack of funds.","options":["abandon","continue","support","praise"],"correct":0,"exp":"abandon = يتخلى عن، وهو المناسب لنقص التمويل."},{"q":"Choose the word closest in meaning: The evidence was sufficient to prove his innocence.","options":["enough","weak","false","hidden"],"correct":0,"exp":"sufficient = كافٍ، أي enough."},{"q":"Choose the correct answer: Air pollution has a negative ........ on public health.","options":["effect","affect","effort","afford"],"correct":0,"exp":"have an effect on = يكون له تأثير على؛ effect اسم، وaffect فعل."},{"q":"Choose the correct answer: He apologized ........ being late.","options":["for","of","about","to"],"correct":0,"exp":"apologize for + verb-ing هو التركيب الصحيح."},{"q":"Choose the correct answer: The teacher asked us to ........ attention to the details.","options":["pay","make","do","take"],"correct":0,"exp":"pay attention to = ينتبه إلى، وهو التعبير الصحيح."},{"q":"Choose the word opposite in meaning: The results were disappointing.","options":["encouraging","sad","poor","weak"],"correct":0,"exp":"disappointing = مخيب، وعكسها encouraging = مشجع."},{"q":"Choose the correct answer: I would rather ........ at home tonight.","options":["stay","to stay","staying","stayed"],"correct":0,"exp":"would rather يتبعها المصدر بدون to."},{"q":"Choose the correct answer: This is the same book ........ I told you about.","options":["that","who","whose","what"],"correct":0,"exp":"that تستخدم كضمير وصل للأشياء، وتصلح بعد same."},{"q":"Choose the correct answer: The meeting has been ........ until next Monday.","options":["postponed","cancelled","attended","arranged"],"correct":0,"exp":"postponed = مؤجل، وهو المناسب مع until next Monday."},{"q":"Choose the word closest in meaning: She gave a brief summary of the report.","options":["short","long","detailed","confusing"],"correct":0,"exp":"brief = موجز وقصير، أي short."},{"q":"Choose the correct answer: Hardly ........ the house when it started to rain.","options":["had I left","I had left","I left","did I leave"],"correct":0,"exp":"بعد hardly في بداية الجملة يحدث قلب: Hardly had I left."},{"q":"Choose the correct answer: It is important that every student ........ the rules.","options":["follows","follow","following","followed"],"correct":1,"exp":"بعد It is important that نستخدم المصدر المجرد (subjunctive)، أي follow."}]}]}]}]};
+    </script>
+
+    <script>
+/* =====================================================================
+   منشئ الامتحانات من كتبك — كود مستقل (مش بيلمس أي حاجة موجودة)
+   ===================================================================== */
+(function () {
+    'use strict';
+
+    var BOOK_CATALOG = {
+        arabic: ['الامتحان', 'الأضواء', 'كيان', 'بيان'],
+        physics: ['الامتحان', 'الايزو', 'التفوق', 'الوافي'],
+        chemistry: ['مندليف', 'أفوجادرو', 'الامتحان', 'التفوق', 'الوافي'],
+        biology: ['الوافي', 'الامتحان', 'أفوجادرو', 'التفوق'],
+        english: ['جيم', 'المعاصر'],
+        geology: ['الامتحان', 'الوافي', 'التفوق'],
+        history: ['الامتحان', 'الوافي', 'الأضواء'],
+        geography: ['الامتحان', 'الوافي', 'الأضواء'],
+        philosophy: ['الامتحان', 'الوافي', 'الأضواء']
+    };
+    var DEFAULT_BOOKS = ['الامتحان', 'الوافي', 'التفوق'];
+    var COUNTS = [30, 40, 50, 100, 200];
+    var WA_LINK = 'https://wa.me/201107587117';
+
+    var sel = { subject: null, books: [], unitName: null, lessonName: null };
+    var step = 1;
+    var exam = null;
+
+    function injectStyle() {
+        if (document.getElementById('eb-style')) return;
+        var st = document.createElement('style');
+        st.id = 'eb-style';
+        st.textContent = '.eb-opt:has(input:checked){border-color:rgb(var(--brand-500));background:rgb(var(--brand-500) / 0.10);}' +
+            '.eb-opt:active{transform:scale(.995);}';
+        document.head.appendChild(st);
+    }
+
+    function esc(s) {
+        if (s === null || s === undefined) return '';
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function bankBooks() {
+        var d = window.EXAM_BANK_DATA;
+        return (d && Array.isArray(d.books)) ? d.books : [];
+    }
+
+    /* شعبة علمي علوم — مفيش رياضة */
+    function allSubjects() {
+        var out = [];
+        if (typeof AI_KB !== 'undefined' && Array.isArray(AI_KB)) {
+            AI_KB.forEach(function (s) {
+                if (s.id === 'math') return;
+                out.push({ id: s.id, name: s.name, emoji: s.emoji || '📘' });
+            });
+        }
+        if (!out.length) {
+            out = [
+                { id: 'physics', name: 'الفيزياء', emoji: '⚡' },
+                { id: 'chemistry', name: 'الكيمياء', emoji: '🧪' },
+                { id: 'biology', name: 'الأحياء', emoji: '🧬' },
+                { id: 'english', name: 'اللغة الإنجليزية', emoji: '🇬🇧' },
+                { id: 'arabic', name: 'اللغة العربية', emoji: '📖' },
+                { id: 'geology', name: 'الجيولوجيا', emoji: '🪨' }
+            ];
+        }
+        return out;
+    }
+
+    function subjObj(id) {
+        var found = null;
+        allSubjects().forEach(function (s) { if (s.id === id) found = s; });
+        return found || { id: id, name: id, emoji: '📘' };
+    }
+
+    function booksFor(subjectId) {
+        var names = (BOOK_CATALOG[subjectId] || DEFAULT_BOOKS).slice();
+        bankBooks().forEach(function (b) {
+            if (b.subject === subjectId && names.indexOf(b.name) === -1) names.push(b.name);
+        });
+        return names;
+    }
+
+    function findBook(subjectId, name) {
+        var found = null;
+        bankBooks().forEach(function (b) { if (b.subject === subjectId && b.name === name) found = b; });
+        return found;
+    }
+
+    function qCount(l) { return (l && Array.isArray(l.questions)) ? l.questions.length : 0; }
+    function unitCount(u) {
+        if (!u || !Array.isArray(u.lessons)) return 0;
+        return u.lessons.reduce(function (a, l) { return a + qCount(l); }, 0);
+    }
+    function bookCount(b) {
+        if (!b || !Array.isArray(b.units)) return 0;
+        return b.units.reduce(function (a, u) { return a + unitCount(u); }, 0);
+    }
+    function subjectCount(id) {
+        return bankBooks().reduce(function (a, b) { return b.subject === id ? a + bookCount(b) : a; }, 0);
+    }
+    function selectedCount() {
+        return sel.books.reduce(function (a, n) { return a + bookCount(findBook(sel.subject, n)); }, 0);
+    }
+
+    function selectedBooksData() {
+        var out = [];
+        sel.books.forEach(function (n) {
+            var b = findBook(sel.subject, n);
+            if (b) out.push(b);
+        });
+        return out;
+    }
+
+    /* دمج الأبواب والدروس بين كل الكتب المختارة (بالاسم) */
+    function mergedUnits() {
+        var map = {}, order = [];
+        selectedBooksData().forEach(function (b) {
+            (b.units || []).forEach(function (u) {
+                var un = u.name || '';
+                if (!map[un]) { map[un] = { name: un, lessons: {}, lessonOrder: [], books: [] }; order.push(un); }
+                var m = map[un];
+                if (m.books.indexOf(b.name) === -1) m.books.push(b.name);
+                (u.lessons || []).forEach(function (l) {
+                    var ln = l.name || '';
+                    if (!m.lessons[ln]) { m.lessons[ln] = { name: ln, questions: [] }; m.lessonOrder.push(ln); }
+                    m.lessons[ln].questions = m.lessons[ln].questions.concat(l.questions || []);
+                });
+            });
+        });
+        return order.map(function (un) {
+            var m = map[un];
+            return {
+                name: m.name,
+                books: m.books,
+                lessons: m.lessonOrder.map(function (ln) { return m.lessons[ln]; })
+            };
+        });
+    }
+
+    function currentUnit() {
+        var found = null;
+        mergedUnits().forEach(function (u) { if (u.name === sel.unitName) found = u; });
+        return found;
+    }
+
+    function currentLesson() {
+        var u = currentUnit();
+        if (!u || !sel.lessonName || sel.lessonName === '*') return null;
+        var found = null;
+        u.lessons.forEach(function (l) { if (l.name === sel.lessonName) found = l; });
+        return found;
+    }
+
+    function pool() {
+        var u = currentUnit();
+        if (!u) return [];
+        if (sel.lessonName === '*') {
+            var all = [];
+            u.lessons.forEach(function (l) { all = all.concat(l.questions || []); });
+            return all;
+        }
+        var l = currentLesson();
+        return (l && Array.isArray(l.questions)) ? l.questions.slice() : [];
+    }
+
+    /* ---------------------- واجهة المنشئ ---------------------- */
+
+    function openBuilder() {
+        injectStyle();
+        sel = { subject: null, books: [], unitName: null, lessonName: null };
+        step = 1;
+        var m = document.getElementById('exam-builder-modal');
+        if (!m) return;
+        m.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        render();
+    }
+
+    function closeBuilder(keepScrollLock) {
+        var m = document.getElementById('exam-builder-modal');
+        if (m) m.classList.add('hidden');
+        if (!keepScrollLock) document.body.style.overflow = '';
+    }
+
+    function render() {
+        var body = document.getElementById('eb-body');
+        var crumbs = document.getElementById('eb-crumbs');
+        var back = document.getElementById('eb-back-btn');
+        var foot = document.getElementById('eb-foot');
+        if (!body) return;
+
+        var parts = [];
+        if (sel.subject) parts.push(subjObj(sel.subject).name);
+        if (sel.books.length) parts.push(sel.books.join(' + '));
+        var u = currentUnit();
+        if (u) parts.push(u.name);
+        var l = currentLesson();
+        if (l) parts.push(l.name);
+        crumbs.textContent = parts.length ? parts.join(' › ') : 'اختار المادة';
+        back.classList.toggle('hidden', step === 1);
+
+        var html = '';
+        if (step === 1) html = stepSubjects();
+        else if (step === 2) html = stepBooks();
+        else if (step === 3) html = stepUnits();
+        else if (step === 4) html = stepLessons();
+        else html = stepCount();
+
+        body.innerHTML = html;
+        body.scrollTop = 0;
+
+        if (foot) {
+            if (step === 2) {
+                var n = sel.books.length;
+                foot.classList.remove('hidden');
+                foot.innerHTML = '<button data-eb="next" ' + (n ? '' : 'disabled') + ' class="w-full py-3 rounded-2xl text-sm font-black transition ' +
+                    (n ? 'bg-brand-600 hover:bg-brand-500 text-white shadow-lg cursor-pointer' : 'bg-slate-200 dark:bg-midnight-800 text-slate-400 cursor-not-allowed') + '">' +
+                    (n ? 'التالي (' + n + (n === 1 ? ' كتاب' : ' كتب') + ')' : 'اختار كتاب واحد على الأقل') + '</button>';
+            } else {
+                foot.classList.add('hidden');
+                foot.innerHTML = '';
+            }
+        }
+    }
+
+    function label(txt) {
+        return '<p class="text-[11px] font-black text-slate-400 pt-1">' + txt + '</p>';
+    }
+
+    function stepSubjects() {
+        var subs = allSubjects();
+        var h = label('١. اختار المادة');
+        h += '<div class="grid grid-cols-2 gap-2.5">';
+        subs.forEach(function (s) {
+            var n = subjectCount(s.id);
+            h += '<button data-eb="subject" data-id="' + esc(s.id) + '" class="text-right p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 hover:border-brand-500 transition cursor-pointer">' +
+                '<span class="block text-xl leading-none">' + s.emoji + '</span>' +
+                '<span class="block text-[12px] font-black mt-1.5 leading-tight">' + esc(s.name) + '</span>' +
+                '<span class="block text-[10px] font-bold mt-1 ' + (n ? 'text-emerald-500' : 'text-slate-400') + '">' + (n ? n + ' سؤال محمّل' : 'لسه مفيش أسئلة') + '</span>' +
+                '</button>';
+        });
+        h += '</div>';
+        return h;
+    }
+
+    function stepBooks() {
+        var names = booksFor(sel.subject);
+        var h = label('٢. اختار كتاب أو أكتر');
+        if (subjectCount(sel.subject) === 0) {
+            h += '<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-[11px] font-bold text-amber-600 dark:text-amber-300 leading-relaxed">' +
+                'لسه مفيش أسئلة محمّلة من كتب ' + esc(subjObj(sel.subject).name) + '. المنصة مش بتألف أسئلة من عندها — لما أسئلة الكتب تتحمل، الامتحان بيتبني من الكتب نفسها.' +
+                '</div>';
+        }
+        h += '<div class="flex items-center gap-2">' +
+            '<button data-eb="booksAll" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-[11px] font-black text-slate-500 dark:text-slate-300 hover:text-brand-500 transition cursor-pointer">كل الكتب</button>' +
+            '<button data-eb="booksNone" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-[11px] font-black text-slate-500 dark:text-slate-300 hover:text-rose-500 transition cursor-pointer">مسح</button>' +
+            '<span class="text-[10px] font-bold text-slate-400 mr-auto">اختار براحتك، وتقدر تدمج أكتر من كتاب</span>' +
+            '</div>';
+        h += '<div class="space-y-2.5">';
+        names.forEach(function (name) {
+            var n = bookCount(findBook(sel.subject, name));
+            var on = sel.books.indexOf(name) > -1;
+            h += '<button data-eb="book" data-name="' + esc(name) + '" class="w-full text-right p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ' +
+                (on ? 'bg-brand-500/10 border-brand-500' : 'bg-slate-50 dark:bg-midnight-850 border-slate-200 dark:border-slate-700 hover:border-brand-500') + '">' +
+                '<span class="flex items-center gap-2.5 min-w-0">' +
+                '<span class="w-5 h-5 rounded-md border-2 shrink-0 flex items-center justify-center text-[11px] font-black ' +
+                (on ? 'bg-brand-500 border-brand-500 text-white' : 'border-slate-300 dark:border-slate-600 text-transparent') + '">✓</span>' +
+                '<span class="text-xs sm:text-sm font-black truncate">' + esc(name) + '</span>' +
+                '</span>' +
+                '<span class="text-[10px] font-black px-2 py-0.5 rounded-lg shrink-0 ' + (n ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/10 text-slate-400') + '">' + (n ? n + ' سؤال' : 'مفيش أسئلة') + '</span>' +
+                '</button>';
+        });
+        h += '</div>';
+        return h;
+    }
+
+    function emptyCard(title, lines) {
+        var h = '<div class="p-4 rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 space-y-2.5">';
+        h += '<p class="text-sm font-black">' + esc(title) + '</p>';
+        lines.forEach(function (line) {
+            h += '<p class="text-[12px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">' + line + '</p>';
+        });
+        h += '<div class="flex flex-wrap items-center gap-2 pt-0.5">';
+        h += '<a href="' + WA_LINK + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition">' +
+            '📤 ابعت صور الأسئلة على واتساب</a>';
+        h += '<button data-eb="demo" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 text-slate-600 dark:text-slate-300 hover:text-brand-500 text-xs font-black transition cursor-pointer">شوف شكل الامتحان (تجريبي)</button>';
+        h += '</div></div>';
+        return h;
+    }
+
+    function stepUnits() {
+        var units = mergedUnits();
+        var h = label('٣. اختار الباب / الوحدة');
+        if (!units.length) {
+            h += emptyCard('مفيش أسئلة من الكتب دي لسه', [
+                'مفيش أي سؤال محمّل من: ' + esc(sel.books.join('، ')) + '.',
+                'ابعت صور صفحات الأسئلة أو ملف PDF، وأنا أحمّلها هنا — بعدها الامتحان يتولّد من الكتب نفسها مش من عندي.'
+            ]);
+            return h;
+        }
+        h += '<div class="space-y-2.5">';
+        units.forEach(function (u) {
+            var n = unitCount(u);
+            h += '<button data-eb="unit" data-name="' + esc(u.name) + '" class="w-full text-right p-3.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 hover:border-brand-500 transition flex items-center justify-between gap-3 cursor-pointer">' +
+                '<span class="min-w-0">' +
+                '<span class="block text-xs sm:text-sm font-black leading-tight">' + esc(u.name || 'وحدة') + '</span>' +
+                (sel.books.length > 1 ? '<span class="block text-[10px] font-bold text-slate-400 mt-0.5">' + esc(u.books.join(' · ')) + '</span>' : '') +
+                '</span>' +
+                '<span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-brand-500/15 text-brand-500 shrink-0">' + n + ' سؤال</span>' +
+                '</button>';
+        });
+        h += '</div>';
+        return h;
+    }
+
+    function stepLessons() {
+        var u = currentUnit();
+        var h = label('٤. اختار الدرس');
+        if (!u || unitCount(u) === 0) {
+            h += emptyCard('الوحدة دي مفيهاش أسئلة', ['اختار وحدة تانية أو ابعت أسئلة الوحدة دي.']);
+            return h;
+        }
+        var total = unitCount(u);
+        h += '<button data-eb="lesson" data-name="*" class="w-full text-right p-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white transition flex items-center justify-between gap-3 cursor-pointer">' +
+            '<span class="text-xs sm:text-sm font-black">الوحدة كلها (كل الدروس)</span>' +
+            '<span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-white/20 shrink-0">' + total + ' سؤال</span>' +
+            '</button>';
+        h += '<div class="space-y-2.5">';
+        u.lessons.forEach(function (l) {
+            var n = qCount(l);
+            h += '<button data-eb="lesson" data-name="' + esc(l.name) + '" class="w-full text-right p-3.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 hover:border-brand-500 transition flex items-center justify-between gap-3 cursor-pointer">' +
+                '<span class="text-xs sm:text-sm font-black leading-tight">' + esc(l.name || 'درس') + '</span>' +
+                '<span class="text-[10px] font-black px-2 py-0.5 rounded-lg shrink-0 ' + (n ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/10 text-slate-400') + '">' + (n ? n + ' سؤال' : 'فاضي') + '</span>' +
+                '</button>';
+        });
+        h += '</div>';
+        return h;
+    }
+
+    function stepCount() {
+        var p = pool();
+        var n = p.length;
+        var h = label('٥. اكتب عدد الأسئلة');
+        if (n === 0) {
+            h += emptyCard('الاختيار ده مفيهوش أسئلة', ['اختار درس تاني، أو ابعت أسئلة الدرس ده.']);
+            return h;
+        }
+        h += '<p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">المتاح في الاختيار ده: <strong class="text-brand-500">' + n + '</strong> سؤال</p>';
+        h += '<div class="p-4 rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 space-y-3">' +
+            '<input id="eb-count-input" type="number" inputmode="numeric" min="1" max="' + n + '" placeholder="اكتب أي رقم" ' +
+            'class="w-full text-center text-2xl font-black font-en py-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500">' +
+            '<div class="flex flex-wrap gap-1.5">';
+        [30, 40, 50, 100, 200].forEach(function (c) {
+            if (c > n) return;
+            h += '<button data-eb="preset" data-c="' + c + '" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-[11px] font-black text-slate-500 dark:text-slate-300 hover:text-brand-500 transition cursor-pointer">' + c + '</button>';
+        });
+        h += '<button data-eb="preset" data-c="' + n + '" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-[11px] font-black text-slate-500 dark:text-slate-300 hover:text-brand-500 transition cursor-pointer">كل المتاح (' + n + ')</button>';
+        h += '</div></div>';
+        h += '<button id="eb-start-btn" data-eb="start" disabled class="w-full py-3.5 rounded-2xl bg-slate-200 dark:bg-midnight-800 text-slate-400 text-sm font-black cursor-not-allowed">اكتب عدد الأسئلة الأول</button>';
+        return h;
+    }
+
+    function updateCountUI() {
+        var inp = document.getElementById('eb-count-input');
+        var btn = document.getElementById('eb-start-btn');
+        if (!inp || !btn) return;
+        var avail = pool().length;
+        var v = parseInt(inp.value, 10);
+        var ok = !isNaN(v) && v >= 1 && v <= avail;
+        if (ok) {
+            btn.disabled = false;
+            btn.className = 'w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black shadow-lg shadow-brand-600/20 transition cursor-pointer';
+            btn.textContent = 'ابدأ الامتحان (' + v + ' سؤال)';
+        } else {
+            btn.disabled = true;
+            btn.className = 'w-full py-3.5 rounded-2xl bg-slate-200 dark:bg-midnight-800 text-slate-400 text-sm font-black cursor-not-allowed';
+            if (isNaN(v) || v < 1) btn.textContent = 'اكتب عدد الأسئلة الأول';
+            else btn.textContent = 'المتاح ' + avail + ' سؤال بس';
+        }
+    }
+
+    /* ---------------------- تشغيل الامتحان ---------------------- */
+
+    function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+    }
+
+    function normalizeQ(q) {
+        var opts = Array.isArray(q.options) ? q.options.slice(0, 6) : [];
+        var c = parseInt(q.correct, 10);
+        if (isNaN(c) || c < 0 || c >= opts.length) c = 0;
+        return {
+            q: q.q || q.question || '',
+            options: opts,
+            correct: c,
+            exp: q.exp || q.explanation || '',
+            page: q.page || null,
+            book: q.book || ''
+        };
+    }
+
+    function selectionLabel() {
+        var u = currentUnit();
+        var l = currentLesson();
+        var name = l ? l.name : (u ? u.name : '');
+        return subjObj(sel.subject).name + ' — ' + name;
+    }
+
+    function beginExam(wanted) {
+        var p = pool().slice();
+        if (!p.length) return;
+        shuffle(p);
+        var qs = (wanted && wanted < p.length) ? p.slice(0, wanted) : p;
+        var booksLabel = sel.books.join(' + ');
+        exam = {
+            wanted: qs.length,
+            qs: qs.map(normalizeQ),
+            answers: qs.map(function () { return -1; }),
+            submitted: false,
+            demo: false,
+            title: selectionLabel(),
+            sub: booksLabel + ' • ' + qs.length + ' سؤال'
+        };
+        openRun();
+    }
+
+    function demoPool() {
+        var out = [];
+        try {
+            (appState.courses || []).forEach(function (c) {
+                (c.lessons || []).forEach(function (l) {
+                    var qz = (l.quiz && l.quiz.questions) ? l.quiz.questions : [];
+                    qz.forEach(function (q) { out.push(q); });
+                });
+            });
+        } catch (e) { }
+        return out;
+    }
+
+    function beginDemo() {
+        var p = demoPool();
+        if (!p.length) { showToast('مفيش أسئلة تجريبية جاهزة', 'ℹ️'); return; }
+        shuffle(p);
+        var qs = p.slice(0, Math.min(5, p.length));
+        exam = {
+            qs: qs.map(normalizeQ),
+            answers: qs.map(function () { return -1; }),
+            submitted: false,
+            demo: true,
+            title: 'امتحان تجريبي',
+            sub: 'أسئلة من كورسات المنصة • ' + qs.length + ' سؤال'
+        };
+        openRun();
+    }
+
+    function openRun() {
+        closeBuilder(true);
+        var m = document.getElementById('exam-run-modal');
+        if (!m) return;
+        m.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        footNormal();
+        renderExam();
+        var b = document.getElementById('ex-body');
+        if (b) b.scrollTop = 0;
+    }
+
+    function closeRun() {
+        var m = document.getElementById('exam-run-modal');
+        if (m) m.classList.add('hidden');
+        document.body.style.overflow = '';
+        exam = null;
+    }
+
+    function footNormal() {
+        var f = document.getElementById('ex-foot');
+        if (!f) return;
+        f.innerHTML = '<span id="ex-counter" class="text-xs font-black text-slate-500 dark:text-slate-400">تم 0 من 0</span>' +
+            '<button data-ex="submit" class="px-5 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg cursor-pointer">تسليم الامتحان</button>';
+    }
+
+    function footResults() {
+        var f = document.getElementById('ex-foot');
+        if (!f) return;
+        f.innerHTML = '<button data-ex="again" class="flex-1 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg cursor-pointer">امتحان تاني</button>' +
+            '<button data-ex="close" class="px-5 py-2.5 rounded-2xl bg-slate-200 dark:bg-midnight-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-black cursor-pointer">تم</button>';
+    }
+
+    function renderExam() {
+        if (!exam) return;
+        document.getElementById('ex-title').textContent = exam.title;
+        document.getElementById('ex-sub').textContent = exam.sub;
+        var h = '';
+        if (exam.demo) {
+            h += '<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-[11px] font-bold text-amber-600 dark:text-amber-300">ده امتحان تجريبي بأسئلة من كورسات المنصة عشان تشوف الشكل — مش من الكتاب.</div>';
+        }
+        exam.qs.forEach(function (q, i) {
+            h += '<div class="p-4 rounded-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 space-y-3">' +
+                '<p class="text-sm font-black leading-relaxed"><span class="text-brand-500 font-en" dir="ltr">' + (i + 1) + '.</span> ' + esc(q.q) + '</p>' +
+                '<div class="space-y-2">';
+            q.options.forEach(function (o, oi) {
+                h += '<label class="eb-opt flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold cursor-pointer transition">' +
+                    '<input type="radio" name="exq_' + i + '" value="' + oi + '" data-ex-q="' + i + '" class="peer sr-only">' +
+                    '<span class="mt-0.5 w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 shrink-0 peer-checked:border-[7px] peer-checked:border-brand-500 transition-all"></span>' +
+                    '<span class="leading-relaxed">' + esc(o) + '</span></label>';
+            });
+            h += '</div></div>';
+        });
+        document.getElementById('ex-body').innerHTML = h;
+        updateCounter();
+    }
+
+    function updateCounter() {
+        if (!exam) return;
+        var done = exam.answers.filter(function (a) { return a >= 0; }).length;
+        var total = exam.qs.length;
+        var c = document.getElementById('ex-counter');
+        if (c) c.textContent = 'تم ' + done + ' من ' + total;
+        var pr = document.getElementById('ex-progress');
+        if (pr) pr.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
+    }
+
+    function submitExam() {
+        if (!exam || exam.submitted) return;
+        var unanswered = exam.answers.filter(function (a) { return a < 0; }).length;
+        if (unanswered > 0 && !window.confirm('فيه ' + unanswered + ' سؤال مش متجاوب. تسلّم برضه؟')) return;
+
+        exam.submitted = true;
+        var correct = 0;
+        exam.qs.forEach(function (q, i) { if (exam.answers[i] === q.correct) correct++; });
+        var total = exam.qs.length;
+        var pct = total ? Math.round((correct / total) * 100) : 0;
+
+        renderResults(correct, total, pct);
+        footResults();
+
+        if (!exam.demo) {
+            try {
+                if (!Array.isArray(appState.exams)) appState.exams = [];
+                appState.exams.unshift({ id: Date.now(), name: exam.title, score: correct, total: total });
+                if (typeof renderExams === 'function') renderExams();
+                if (typeof addXP === 'function') addXP(15);
+                else if (typeof saveState === 'function') saveState();
+            } catch (e) { }
+            if (typeof showToast === 'function') {
+                showToast('النتيجة: ' + correct + ' من ' + total + ' (' + pct + '%) — اتسجلت في سجل الامتحانات', pct >= 50 ? '🏆' : '📝');
+            }
+        }
+    }
+
+    function verdict(pct) {
+        if (pct >= 85) return 'مستوى ممتاز — كمّل كده 🔥';
+        if (pct >= 70) return 'كويس — بس راجع الغلطات تحت';
+        if (pct >= 50) return 'نص ونص — راجع الشرح وأعد الامتحان';
+        return 'الدرس محتاج مراجعة تانية قبل امتحان جديد';
+    }
+
+    function renderResults(correct, total, pct) {
+        var wrong = total - correct;
+        var color = pct >= 85 ? '#10b981' : (pct >= 50 ? '#f59e0b' : '#f43f5e');
+        var h = '<div class="p-5 rounded-3xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">' +
+            '<div class="mx-auto rounded-full flex items-center justify-center" style="width:104px;height:104px;background:conic-gradient(' + color + ' 0 ' + pct + '%, rgba(148,163,184,.22) ' + pct + '% 100%)">' +
+            '<div class="rounded-full flex flex-col items-center justify-center bg-white dark:bg-midnight-900" style="width:82px;height:82px">' +
+            '<span class="text-2xl font-black font-en" dir="ltr" style="color:' + color + '">' + pct + '%</span>' +
+            '<span class="text-[9px] font-black text-slate-400">النتيجة</span>' +
+            '</div></div>' +
+            '<p class="text-sm font-black">صح <span class="font-en" dir="ltr">' + correct + '</span> من <span class="font-en" dir="ltr">' + total + '</span> • غلط <span class="font-en" dir="ltr">' + wrong + '</span></p>' +
+            '<p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">' + verdict(pct) + '</p>' +
+            '</div>';
+
+        h += '<p class="text-[11px] font-black text-slate-400 pt-2">مراجعة الأسئلة</p>';
+
+        exam.qs.forEach(function (q, i) {
+            var pick = exam.answers[i];
+            var isRight = pick === q.correct;
+            h += '<div class="p-4 rounded-2xl bg-white dark:bg-midnight-900 border ' + (isRight ? 'border-emerald-500/40' : 'border-rose-500/40') + ' space-y-2.5">' +
+                '<p class="text-sm font-black leading-relaxed"><span class="font-en" dir="ltr">' + (i + 1) + '.</span> ' + esc(q.q) + '</p>' +
+                '<div class="space-y-1.5">';
+            q.options.forEach(function (o, oi) {
+                var cls = 'bg-slate-50 dark:bg-midnight-850 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+                var mark = '';
+                if (oi === q.correct) { cls = 'bg-emerald-500/12 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'; mark = '✓'; }
+                else if (oi === pick) { cls = 'bg-rose-500/12 border-rose-500/40 text-rose-700 dark:text-rose-300'; mark = '✕'; }
+                h += '<div class="flex items-start gap-2 p-2.5 rounded-xl border ' + cls + ' text-xs font-bold">' +
+                    '<span class="w-4 shrink-0 text-center font-black">' + mark + '</span>' +
+                    '<span class="leading-relaxed">' + esc(o) + '</span></div>';
+            });
+            h += '</div>';
+            if (!isRight) {
+                h += '<p class="text-[11px] font-black text-rose-500">إجابتك كانت: ' + (pick >= 0 ? esc(q.options[pick]) : 'مفيش إجابة') + '</p>';
+            }
+            if (q.exp) {
+                h += '<p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">💡 ' + esc(q.exp) + '</p>';
+            }
+            h += '</div>';
+        });
+
+        document.getElementById('ex-body').innerHTML = h;
+        document.getElementById('ex-body').scrollTop = 0;
+        var pr = document.getElementById('ex-progress');
+        if (pr) pr.style.width = '100%';
+    }
+
+    /* ---------------------- الأحداث ---------------------- */
+
+    function goBack() {
+        if (step === 5) { step = 4; sel.lessonName = null; }
+        else if (step === 4) { step = 3; sel.lessonName = null; }
+        else if (step === 3) { step = 2; sel.unitName = null; }
+        else if (step === 2) { step = 1; sel.books = []; }
+        render();
+    }
+
+    function toggleBook(name) {
+        var i = sel.books.indexOf(name);
+        if (i > -1) sel.books.splice(i, 1);
+        else sel.books.push(name);
+        sel.unitName = null;
+        sel.lessonName = null;
+        render();
+    }
+
+    function handleEB(action, el) {
+        if (action === 'close') { closeBuilder(); return; }
+        if (action === 'back') { goBack(); return; }
+        if (action === 'subject') {
+            sel.subject = el.getAttribute('data-id');
+            sel.books = []; sel.unitName = null; sel.lessonName = null;
+            step = 2; render(); return;
+        }
+        if (action === 'book') { toggleBook(el.getAttribute('data-name')); return; }
+        if (action === 'booksAll') { sel.books = booksFor(sel.subject).slice(); sel.unitName = null; sel.lessonName = null; render(); return; }
+        if (action === 'booksNone') { sel.books = []; sel.unitName = null; sel.lessonName = null; render(); return; }
+        if (action === 'next') { if (sel.books.length) { step = 3; render(); } return; }
+        if (action === 'unit') {
+            sel.unitName = el.getAttribute('data-name');
+            sel.lessonName = null;
+            step = 4; render(); return;
+        }
+        if (action === 'lesson') {
+            sel.lessonName = el.getAttribute('data-name');
+            step = 5; render(); return;
+        }
+        if (action === 'preset') {
+            var inp = document.getElementById('eb-count-input');
+            if (inp) { inp.value = el.getAttribute('data-c'); updateCountUI(); }
+            return;
+        }
+        if (action === 'start') {
+            var box = document.getElementById('eb-count-input');
+            var v = box ? parseInt(box.value, 10) : 0;
+            if (v >= 1) beginExam(v);
+            return;
+        }
+        if (action === 'demo') { beginDemo(); return; }
+    }
+
+    function handleEX(action) {
+        if (action === 'close') {
+            if (exam && !exam.submitted) {
+                var answered = exam.answers.filter(function (a) { return a >= 0; }).length;
+                if (answered > 0 && !window.confirm('تقفل الامتحان؟ إجاباتك هتضيع.')) return;
+            }
+            closeRun(); return;
+        }
+        if (action === 'submit') { submitExam(); return; }
+        if (action === 'again') {
+            if (exam && exam.demo) { beginDemo(); }
+            else { beginExam(exam ? exam.wanted : 0); }
+            return;
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-eb],[data-ex]') : null;
+        if (!t) return;
+        var eb = t.getAttribute('data-eb');
+        if (eb) { handleEB(eb, t); return; }
+        var ex = t.getAttribute('data-ex');
+        if (ex) { handleEX(ex); }
+    });
+
+    document.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'eb-count-input') updateCountUI();
+    });
+
+    document.addEventListener('change', function (e) {
+        var t = e.target;
+        if (!t || !t.getAttribute || !t.getAttribute('data-ex-q')) return;
+        if (!exam) return;
+        var i = parseInt(t.getAttribute('data-ex-q'), 10);
+        exam.answers[i] = parseInt(t.value, 10);
+        updateCounter();
+    });
+
+    window.openExamBuilder = openBuilder;
+    window.closeExamBuilder = closeBuilder;
+})();
+
+    </script>
+
+
+<script>
+
+/* =====================================================================
+   أضف أسئلة من كتبك — تخزين محلي على الجهاز (localStorage)
+   لا يُكتب أي سؤال في الملف المنشور. الأسئلة المحلية تُدمج مع بنك المنهج
+   داخل منشئ الامتحانات، وامتحان واحد يسحب من الاثنين.
+   ===================================================================== */
+(function () {
+    'use strict';
+    var KEY = 'yousry_custom_bank_v1';
+    var LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+    function el(tag, cls, txt) {
+        var d = document.createElement(tag);
+        if (cls) d.className = cls;
+        if (txt !== undefined && txt !== null) d.textContent = txt;
+        return d;
+    }
+    function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function loadCustom() {
+        try {
+            var raw = localStorage.getItem(KEY);
+            if (!raw) return [];
+            var d = JSON.parse(raw);
+            return (d && Array.isArray(d.books)) ? d.books : [];
+        } catch (e) { return []; }
+    }
+    function saveCustom(books) {
+        try { localStorage.setItem(KEY, JSON.stringify({ books: books })); }
+        catch (e) { alert('مش قادر أحفظ على الجهاز. المساحة ممتلئة؟'); return; }
+        sync();
+        renderList();
+    }
+    function sync() {
+        if (!window.EXAM_BANK_DATA || !Array.isArray(window.EXAM_BANK_DATA.books)) window.EXAM_BANK_DATA = { books: [] };
+        window.EXAM_BANK_DATA.books = window.EXAM_BANK_DATA.books.filter(function (b) { return !(b && b.custom); });
+        loadCustom().forEach(function (b) { window.EXAM_BANK_DATA.books.push(b); });
+    }
+
+    function subjects() {
+        var out = [];
+        if (typeof AI_KB !== 'undefined' && Array.isArray(AI_KB)) {
+            AI_KB.forEach(function (s) { out.push({ id: s.id, name: s.name }); });
+        }
+        if (!out.length) {
+            out = [{ id: 'arabic', name: 'اللغة العربية' }, { id: 'english', name: 'اللغة الإنجليزية' },
+                   { id: 'physics', name: 'الفيزياء' }, { id: 'chemistry', name: 'الكيمياء' },
+                   { id: 'biology', name: 'الأحياء' }];
+        }
+        return out;
+    }
+
+    function findOrMake(books, subject, bookName, unitName, lessonName) {
+        var book = null;
+        books.forEach(function (b) { if (!book && b.custom && b.subject === subject && b.name === bookName) book = b; });
+        if (!book) {
+            book = { id: uid('custom'), custom: true, subject: subject, name: bookName, units: [] };
+            books.push(book);
+        }
+        var unit = null;
+        book.units.forEach(function (u) { if (!unit && u.name === unitName) unit = u; });
+        if (!unit) { unit = { id: uid('cu'), name: unitName, lessons: [] }; book.units.push(unit); }
+        var les = null;
+        unit.lessons.forEach(function (l) { if (!les && l.name === lessonName) les = l; });
+        if (!les) { les = { id: uid('cl'), name: lessonName, questions: [] }; unit.lessons.push(les); }
+        return les;
+    }
+
+    /* ---------- تحليل النص الملصوق ---------- */
+    function parseText(text) {
+        var items = [], errors = [];
+        if (!text || !text.trim()) return { items: items, errors: ['مفيش نص.'] };
+        var blocks = text.replace(/\r/g, '').split(/\n\s*\n+/);
+        blocks.forEach(function (block, bi) {
+            var lines = block.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+            if (!lines.length) return;
+            if (lines.length === 1 && lines[0].indexOf('|') > -1) {
+                var p = lines[0].split('|').map(function (s) { return s.trim(); });
+                if (p.length < 6) { errors.push('سطر ' + (bi + 1) + ': صيغة السطر الواحد ناقصة (سؤال | 4 اختيارات | إجابة).'); return; }
+                var ansIdx = answerIndex(p[5]);
+                if (ansIdx < 0) { errors.push('سطر ' + (bi + 1) + ': الإجابة غير واضحة (' + p[5] + ').'); return; }
+                items.push({ q: p[0], options: [p[1], p[2], p[3], p[4]], correct: ansIdx, exp: p[6] || '' });
+                return;
+            }
+            var q = null, opts = [], ans = -1, exp = '';
+            lines.forEach(function (ln) {
+                var low = ln.toLowerCase();
+                if (/^(الإجابة|الاجابة|answer|correct)/.test(low)) {
+                    var a = ln.split(/[:：]/).slice(1).join(':').trim();
+                    ans = answerIndex(a);
+                    return;
+                }
+                if (/^(شرح|التفسير|exp|explanation)/.test(low)) {
+                    exp = ln.split(/[:：]/).slice(1).join(':').trim();
+                    return;
+                }
+                var m = ln.match(/^(?:\(?\s*([أ-يa-dA-D1-4])\s*[\)\.\-\:]\s*)(.+)$/);
+                if (m && opts.length < 4 && q) { opts.push(m[2].trim()); return; }
+                if (!q) { q = ln; return; }
+                if (opts.length < 4) { opts.push(ln); }
+            });
+            if (!q) { errors.push('بلوك ' + (bi + 1) + ': مفيش نص سؤال.'); return; }
+            if (opts.length < 4) { errors.push('سؤال «' + q.slice(0, 40) + '…»: عدد الاختيارات ' + opts.length + ' مش 4.'); return; }
+            if (ans < 0) { errors.push('سؤال «' + q.slice(0, 40) + '…»: الإجابة الصح مش محددة.'); return; }
+            items.push({ q: q, options: opts.slice(0, 4), correct: ans, exp: exp });
+        });
+        return { items: items, errors: errors };
+    }
+    function answerIndex(s) {
+        if (s === undefined || s === null) return -1;
+        var t = String(s).trim();
+        var map = { 'أ': 0, 'ا': 0, 'a': 0, 'A': 0, '1': 0, 'أ)': 0, 'ب': 1, 'b': 1, 'B': 1, '2': 1,
+                    'ج': 2, 'c': 2, 'C': 2, '3': 2, 'د': 3, 'd': 3, 'D': 3, '4': 3 };
+        if (map[t] !== undefined) return map[t];
+        var first = t.charAt(0);
+        if (map[first] !== undefined) return map[first];
+        return -1;
+    }
+
+    /* ---------- الواجهة ---------- */
+    var modal = null, listBox = null, pending = [];
+
+    function buildModal() {
+        modal = el('div', 'hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center');
+        modal.id = 'cq-modal';
+        var card = el('div', 'w-full sm:max-w-lg max-h-[92vh] bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden');
+        var head = el('div', 'px-5 py-4 bg-gradient-to-l from-brand-700 to-midnight-950 text-white flex items-center justify-between gap-3 shrink-0');
+        var tt = el('div', 'min-w-0');
+        tt.appendChild(el('h3', 'text-base sm:text-lg font-black', '➕ أضف أسئلة من كتبك'));
+        tt.appendChild(el('p', 'text-[11px] text-brand-200', 'بتتحفظ على جهازك بس — مش جوه الملف'));
+        head.appendChild(tt);
+        var close = el('button', 'w-8 h-8 rounded-full bg-white/15 hover:bg-rose-500 text-xs font-black', '✕');
+        close.onclick = function () { modal.classList.add('hidden'); document.body.style.overflow = ''; };
+        head.appendChild(close);
+        card.appendChild(head);
+
+        var body = el('div', 'p-4 sm:p-5 overflow-y-auto flex-1 space-y-3');
+        body.id = 'cq-body';
+        card.appendChild(body);
+        modal.appendChild(card);
+        document.body.appendChild(modal);
+        listBox = el('div', 'space-y-2');
+        renderBody();
+    }
+
+    function label(t) { var d = el('div', 'text-[11px] font-black text-slate-500 dark:text-slate-400 mt-2', t); return d; }
+
+    function renderBody() {
+        var body = document.getElementById('cq-body');
+        if (!body) return;
+        body.innerHTML = '';
+
+        var subSel = el('select', 'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-midnight-800 p-2.5 text-sm font-bold');
+        subjects().forEach(function (s) {
+            var o = el('option', '', s.name); o.value = s.id; subSel.appendChild(o);
+        });
+        body.appendChild(label('المادة'));
+        body.appendChild(subSel);
+
+        var bookIn = el('input', 'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-midnight-800 p-2.5 text-sm font-bold');
+        bookIn.placeholder = 'اسم الكتاب (مثال: كتاب الامتحان)'; bookIn.value = 'أسئلتي';
+        body.appendChild(label('الكتاب'));
+        body.appendChild(bookIn);
+
+        var unitIn = el('input', 'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-midnight-800 p-2.5 text-sm font-bold');
+        unitIn.placeholder = 'الوحدة أو الباب'; unitIn.value = 'وحداتي';
+        body.appendChild(label('الوحدة'));
+        body.appendChild(unitIn);
+
+        var lesIn = el('input', 'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-midnight-800 p-2.5 text-sm font-bold');
+        lesIn.placeholder = 'الدرس'; lesIn.value = 'الدرس الأول';
+        body.appendChild(label('الدرس'));
+        body.appendChild(lesIn);
+
+        var ta = el('textarea', 'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-midnight-800 p-2.5 text-sm leading-relaxed');
+        ta.rows = 7;
+        ta.placeholder = 'الصق الأسئلة هنا. سؤال في كل بلوك، وبين كل سؤال وسؤال سطر فاضي:\n\nنص السؤال؟\nأ) اختيار\nب) اختيار\nج) اختيار\nد) اختيار\nالإجابة: ب\nشرح: سطر قصير (اختياري)';
+        body.appendChild(label('الأسئلة'));
+        body.appendChild(ta);
+
+        var status = el('div', 'text-[12px] font-bold text-slate-500 dark:text-slate-400');
+        body.appendChild(status);
+
+        var row = el('div', 'flex gap-2');
+        var bCheck = el('button', 'flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-sm font-black', 'تحليل ومعاينة');
+        var bSave = el('button', 'flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-black', 'حفظ الأسئلة');
+        bSave.disabled = true; bSave.classList.add('opacity-50');
+        row.appendChild(bCheck); row.appendChild(bSave);
+        body.appendChild(row);
+
+        var bFile = el('button', 'w-full py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-xs font-black', 'استيراد ملف JSON أو نص');
+        var fileIn = el('input', ''); fileIn.type = 'file'; fileIn.accept = '.json,.txt,text/plain,application/json'; fileIn.className = 'hidden';
+        body.appendChild(bFile); body.appendChild(fileIn);
+
+        bFile.onclick = function () { fileIn.click(); };
+        fileIn.onchange = function () {
+            var f = fileIn.files && fileIn.files[0];
+            if (!f) return;
+            var r = new FileReader();
+            r.onload = function () {
+                var txt = String(r.result || '');
+                if (/\.json$/i.test(f.name)) {
+                    try {
+                        var d = JSON.parse(txt);
+                        var arr = Array.isArray(d) ? d : (d.questions || []);
+                        pending = arr.map(function (q) {
+                            return { q: q.q || q.question || '', options: q.options || [], correct: parseInt(q.correct, 10), exp: q.exp || q.explanation || '' };
+                        }).filter(function (q) { return q.q && Array.isArray(q.options) && q.options.length >= 4 && q.correct >= 0 && q.correct < 4; });
+                        status.textContent = 'اتقرأ ' + pending.length + ' سؤال من الملف.';
+                        bSave.disabled = pending.length === 0; bSave.classList.toggle('opacity-50', pending.length === 0);
+                    } catch (e) { status.textContent = 'الملف مش JSON صحيح.'; }
+                } else {
+                    ta.value = txt;
+                    status.textContent = 'النص اتحمّل — اضغط تحليل ومعاينة.';
+                }
+            };
+            r.readAsText(f);
+        };
+
+        bCheck.onclick = function () {
+            var res = parseText(ta.value);
+            pending = res.items;
+            var msg = res.items.length ? ('جاهز ' + res.items.length + ' سؤال.') : 'مفيش أسئلة صالحة.';
+            if (res.errors.length) msg += ' — ' + res.errors.length + ' سؤال/بلوك فيه مشكلة.';
+            status.textContent = msg;
+            if (res.errors.length) {
+                var box = el('div', 'text-[11px] text-rose-500 font-bold whitespace-pre-wrap', res.errors.slice(0, 6).join('\n'));
+                body.insertBefore(box, row);
+            }
+            bSave.disabled = res.items.length === 0;
+            bSave.classList.toggle('opacity-50', res.items.length === 0);
+        };
+
+        bSave.onclick = function () {
+            if (!pending.length) return;
+            var books = loadCustom();
+            var les = findOrMake(books, subSel.value, bookIn.value.trim() || 'أسئلتي', unitIn.value.trim() || 'وحداتي', lesIn.value.trim() || 'الدرس الأول');
+            pending.forEach(function (q) {
+                les.questions.push({ q: q.q, options: q.options.slice(0, 4), correct: q.correct, exp: q.exp || '', page: null });
+            });
+            saveCustom(books);
+            ta.value = ''; pending = [];
+            status.textContent = 'اتحفظ. عندك دلوقتي ' + les.questions.length + ' سؤال في الدرس ده.';
+            bSave.disabled = true; bSave.classList.add('opacity-50');
+        };
+
+        body.appendChild(label('أسئلتك المحفوظة'));
+        var lst = el('div', 'space-y-2');
+        listBox = lst;
+        body.appendChild(lst);
+        renderList();
+    }
+
+    function renderList() {
+        if (!listBox) return;
+        listBox.innerHTML = '';
+        var books = loadCustom();
+        if (!books.length) {
+            listBox.appendChild(el('div', 'text-[12px] font-bold text-slate-400', 'لسه مفيش أسئلة محفوظة.'));
+            return;
+        }
+        books.forEach(function (b) {
+            var subj = null;
+            subjects().forEach(function (s) { if (s.id === b.subject) subj = s; });
+            (b.units || []).forEach(function (u) {
+                (u.lessons || []).forEach(function (l) {
+                    var n = (l.questions || []).length;
+                    if (!n) return;
+                    var card = el('div', 'rounded-xl border border-slate-200 dark:border-slate-700 p-2.5');
+                    var top = el('div', 'flex items-center justify-between gap-2');
+                    var info = el('div', 'min-w-0');
+                    info.appendChild(el('div', 'text-[12px] font-black truncate', (subj ? subj.name : b.subject) + ' › ' + b.name + ' › ' + u.name));
+                    info.appendChild(el('div', 'text-[11px] font-bold text-slate-500 dark:text-slate-400', l.name + ' — ' + n + ' سؤال'));
+                    top.appendChild(info);
+                    var del = el('button', 'shrink-0 text-[11px] font-black text-rose-500 px-2 py-1 rounded-lg bg-rose-500/10', 'مسح');
+                    del.onclick = function () {
+                        if (!confirm('تمسح ' + n + ' سؤال من ' + l.name + '؟')) return;
+                        l.questions = [];
+                        saveCustom(books);
+                    };
+                    top.appendChild(del);
+                    card.appendChild(top);
+
+                    var qs = el('div', 'mt-2 space-y-1');
+                    (l.questions || []).slice(0, 50).forEach(function (q, qi) {
+                        var line = el('div', 'flex items-start gap-2');
+                        var t = el('div', 'flex-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate', (qi + 1) + '. ' + q.q);
+                        var qd = el('button', 'text-[11px] text-rose-500 font-black', '✕');
+                        qd.onclick = function () {
+                            l.questions.splice(qi, 1);
+                            saveCustom(books);
+                        };
+                        line.appendChild(t); line.appendChild(qd);
+                        qs.appendChild(line);
+                    });
+                    card.appendChild(qs);
+                    listBox.appendChild(card);
+                });
+            });
+        });
+    }
+
+    function openModal() {
+        if (!modal) buildModal();
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        renderBody();
+    }
+
+    function injectButton() {
+        var host = document.querySelector('#exam-builder-modal .px-5.py-4');
+        if (host && !document.getElementById('cq-open-btn')) {
+            var b = el('button', 'h-8 px-2.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-black', '➕ أضف أسئلة');
+            b.id = 'cq-open-btn';
+            b.onclick = openModal;
+            var closeBtn = host.querySelector('button[data-eb="close"]');
+            if (closeBtn && closeBtn.parentNode) closeBtn.parentNode.insertBefore(b, closeBtn);
+            else host.appendChild(b);
+        }
+    }
+
+    function boot() {
+        sync();
+        // أي فتح لمنشئ الامتحانات يمرّ على sync الأول، فالأسئلة المحلية تبقى موجودة دايما
+        if (typeof window.openExamBuilder === 'function' && !window.openExamBuilder.__cqWrapped) {
+            var orig = window.openExamBuilder;
+            var wrapped = function () { sync(); return orig.apply(window, arguments); };
+            wrapped.__cqWrapped = true;
+            window.openExamBuilder = wrapped;
+        }
+        injectButton();
+        var mo = new MutationObserver(function () { injectButton(); });
+        mo.observe(document.body, { childList: true, subtree: true });
+        window.cqOpen = openModal;
+        window.cqParse = parseText;
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
+
+</script>
 </body>
 </html>

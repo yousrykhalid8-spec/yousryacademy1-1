@@ -558,6 +558,16 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     </button>
                 </div>
 
+                <div class="pt-3 text-center">
+                    <button type="button" onclick="ysrRecoveryOpen()" class="text-[11px] font-bold text-slate-400 hover:text-brand-500 underline underline-offset-2 cursor-pointer">🔑 استعادة المشرف</button>
+                    <div id="ysr-recovery-box" class="hidden mt-2.5 max-w-xs mx-auto bg-white/95 dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 space-y-2 text-right shadow-xl">
+                        <label class="block text-[11px] font-black text-slate-500 dark:text-slate-300">كود استعادة المشرف</label>
+                        <input id="ysr-recovery-code" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="اكتب الكود" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-left focus:outline-none focus:border-brand-500">
+                        <button type="button" onclick="ysrRecoverySubmit()" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">استعادة</button>
+                        <p id="ysr-recovery-msg" class="hidden text-[10px] font-bold text-rose-500"></p>
+                    </div>
+                </div>
+
                 <div class="pt-6 flex justify-center">
                     <div class="relative w-full max-w-2xl p-6 sm:p-8 rounded-3xl bg-white/85 dark:bg-midnight-900/85 backdrop-blur-xl border border-brand-500/35 shadow-2xl animate-float overflow-hidden">
                         <svg class="absolute -top-16 -left-16 w-48 h-48 text-brand-500/20 animate-orbit pointer-events-none" viewBox="0 0 100 100">
@@ -6128,6 +6138,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
         window.__ysrSetDeviceId = function (uid) {
             if (!uid) return false;
             try {
+                // ممنوع نكتب معرّف الحساب على معرّف جهاز المشرف — كان بيضيّع لوحة الأدمن بعد أول تحديث
+                var curDev = localStorage.getItem('yousry_academy_device_id_v1') || '';
+                var curIsMaster = false;
+                try { curIsMaster = (typeof window.ysrIsMasterDevice === 'function') ? !!window.ysrIsMasterDevice(curDev) : false; } catch (e) { curIsMaster = false; }
+                if (curIsMaster && curDev !== uid) return false;
                 if (localStorage.getItem('yousry_academy_device_id_v1') === uid && myDeviceId === uid) return false;
                 localStorage.setItem('yousry_academy_device_id_v1', uid);
                 myDeviceId = uid;
@@ -10386,6 +10401,58 @@ window.ysrTomb = (function () {
             if (st) st.textContent = '❌ الرفع فشل: ' + ((e && e.message) || 'خطأ');
             toast('الرفع فشل: ' + ((e && e.message) || 'خطأ'), '⚠️');
         }
+    };
+
+    /* ---------- استعادة المشرف بكود ثابت (من غير إيميل) ---------- */
+    var YSR_RECOVERY_HASH = 'ba168015';
+    function ysrRecoveryHash(t) {
+        var h = 0x811c9dc5;
+        for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        return ('00000000' + h.toString(16)).slice(-8);
+    }
+    window.ysrRecoveryHash = ysrRecoveryHash;
+    window.ysrRecoveryOpen = function () {
+        var b = document.getElementById('ysr-recovery-box');
+        if (!b) return;
+        b.classList.toggle('hidden');
+        var m = document.getElementById('ysr-recovery-msg');
+        if (m) m.classList.add('hidden');
+        var i = document.getElementById('ysr-recovery-code');
+        if (i && !b.classList.contains('hidden')) { i.value = ''; setTimeout(function () { try { i.focus(); } catch (e) {} }, 100); }
+    };
+    window.ysrRecoverySubmit = function () {
+        var inp = document.getElementById('ysr-recovery-code');
+        var msg = document.getElementById('ysr-recovery-msg');
+        function fail(t) { if (msg) { msg.textContent = t; msg.classList.remove('hidden'); } }
+        var raw = String((inp && inp.value) || '');
+        var norm = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!norm) { fail('اكتب الكود الأول'); return; }
+        if (ysrRecoveryHash(norm) !== YSR_RECOVERY_HASH) { fail('الكود مش مظبوط'); return; }
+        var MASTER = (typeof YSR_MASTER_DEVICES !== 'undefined' && YSR_MASTER_DEVICES[0]) || 'DEV-KBDE8';
+        try {
+            localStorage.setItem('yousry_academy_device_id_v1', MASTER);
+            localStorage.setItem('ysr_master_device_v1', MASTER);
+            var list = [];
+            try { list = JSON.parse(localStorage.getItem('yousry_promoted_admins_v1') || '[]'); } catch (e) { list = []; }
+            if (!Array.isArray(list)) list = [];
+            if (list.indexOf(MASTER) === -1) list.push(MASTER);
+            localStorage.setItem('yousry_promoted_admins_v1', JSON.stringify(list));
+            try { localStorage.removeItem('yousry_deleted_devices_v1'); } catch (e) {}
+            localStorage.setItem('yousry_academy_session_v4', JSON.stringify({
+                name: 'الباشمهندس يسري', email: 'master@device.local', grade: 'الصف الثالث الثانوي',
+                year: '2026 / 2027', isAdmin: true, uid: MASTER, createdAt: Date.now()
+            }));
+        } catch (e) { fail('المتصفح رافض يحفظ — جرّب من نافذة عادية'); return; }
+        try {
+            var a = api();
+            if (a && a.db && a.ref && a.set) {
+                a.set(a.ref(a.db, 'yousry_promoted_admins/' + MASTER), true);
+                // لو الجهاز كان متمسوح/محظور من لوحة الإدارة، نشيل الحظر
+                a.set(a.ref(a.db, 'yousry_deleted_devices/' + MASTER), null);
+            }
+        } catch (e) {}
+        if (msg) { msg.textContent = 'تم استرجاع المشرف ✅ — بجاري إعادة التحميل'; msg.classList.remove('hidden'); msg.className = 'text-[10px] font-bold text-emerald-500'; }
+        setTimeout(function () { location.reload(); }, 800);
     };
 
     /* ---------- كود اعتماد الجهاز ---------- */

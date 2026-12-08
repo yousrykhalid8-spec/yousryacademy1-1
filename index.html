@@ -576,15 +576,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     </button>
                 </div>
 
-                <div class="pt-3 text-center">
-                    <button type="button" onclick="ysrRecoveryOpen()" class="text-[11px] font-bold text-slate-400 hover:text-brand-500 underline underline-offset-2 cursor-pointer">🔑 استعادة المشرف</button>
-                    <div id="ysr-recovery-box" class="hidden mt-2.5 max-w-xs mx-auto bg-white/95 dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 space-y-2 text-right shadow-xl">
-                        <label class="block text-[11px] font-black text-slate-500 dark:text-slate-300">كود استعادة المشرف</label>
-                        <input id="ysr-recovery-code" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="اكتب الكود" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-left focus:outline-none focus:border-brand-500">
-                        <button type="button" onclick="ysrRecoverySubmit()" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">استعادة</button>
-                        <p id="ysr-recovery-msg" class="hidden text-[10px] font-bold text-rose-500"></p>
-                    </div>
-                </div>
+
 
                 <div class="pt-6 flex justify-center">
                     <div class="relative w-full max-w-2xl p-6 sm:p-8 rounded-3xl bg-white/85 dark:bg-midnight-900/85 backdrop-blur-xl border border-brand-500/35 shadow-2xl animate-float overflow-hidden">
@@ -2906,15 +2898,15 @@ a[href^="#"] { scroll-margin-top: 90px; }
         const ADM_PIN_KEY = 'ysr_adm_pin_v1';
         let admTaps = 0, admTapTimer = null;
         function admTap() {
+            // صفحة الدخول: مفيش أي أثر لأي لوحة تحكم — الدوسات هنا بتاعة بوابة المشرف المخفية بس
+            var ex = document.getElementById('external-landing-view');
+            if (ex && !ex.classList.contains('hidden')) { admTaps = 0; return; }
             admTaps++;
             if (admTapTimer) clearTimeout(admTapTimer);
             admTapTimer = setTimeout(function () { admTaps = 0; }, 2200);
             if (admTaps >= 5) {
                 admTaps = 0;
-                if (!(typeof ysrIsMasterDevice === 'function' && ysrIsMasterDevice())) {
-                    showToast('لوحة التحكم على جهاز المشرف المعتمد بس 🔒', '🔒');
-                    return;
-                }
+                if (!(typeof ysrIsMasterDevice === 'function' && ysrIsMasterDevice())) { return; }
                 admOpenModal();
             }
         }
@@ -10012,6 +10004,11 @@ window.ysrTomb = (function () {
         <div class="w-full max-w-[240px] bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5 shadow-2xl">
             <input id="ysr-pin-input" type="password" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="8" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-center text-lg font-mono tracking-[.4em] focus:outline-none focus:border-brand-500">
             <button type="button" onclick="ysrPinSubmit()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">دخول</button>
+            <div class="pt-2 mt-1 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                <input id="ysr-recovery-code" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="كود الاستعادة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono text-left focus:outline-none focus:border-brand-500">
+                <button type="button" onclick="ysrRecoverySubmit()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 text-[11px] font-black cursor-pointer">استعادة</button>
+                <p id="ysr-recovery-msg" class="hidden text-[10px] font-bold text-rose-500 text-center"></p>
+            </div>
             <button type="button" onclick="ysrPinClose()" class="w-full py-1.5 rounded-xl text-slate-400 hover:text-rose-500 text-[10px] font-bold cursor-pointer">إلغاء</button>
             <p id="ysr-pin-msg" class="hidden text-[10px] font-bold text-rose-500 text-center"></p>
         </div>
@@ -10468,6 +10465,10 @@ window.ysrTomb = (function () {
     };
     window.ysrMasterUnlock = function (afterUnlock) {
         var MASTER = (typeof YSR_MASTER_DEVICES !== 'undefined' && YSR_MASTER_DEVICES[0]) || 'DEV-KBDE8';
+        var sessObj = {
+            name: 'الباشمهندس يسري', email: 'master@device.local', grade: 'الصف الثالث الثانوي',
+            year: '2026 / 2027', isAdmin: true, uid: MASTER, createdAt: Date.now()
+        };
         try {
             localStorage.setItem('yousry_academy_device_id_v1', MASTER);
             localStorage.setItem('ysr_master_device_v1', MASTER);
@@ -10476,52 +10477,42 @@ window.ysrTomb = (function () {
             if (!Array.isArray(list)) list = [];
             if (list.indexOf(MASTER) === -1) list.push(MASTER);
             localStorage.setItem('yousry_promoted_admins_v1', JSON.stringify(list));
-            try { localStorage.removeItem('yousry_deleted_devices_v1'); } catch (e) {}
-            localStorage.setItem('yousry_academy_session_v4', JSON.stringify({
-                name: 'الباشمهندس يسري', email: 'master@device.local', grade: 'الصف الثالث الثانوي',
-                year: '2026 / 2027', isAdmin: true, uid: MASTER, createdAt: Date.now()
-            }));
-        } catch (e) { fail('المتصفح رافض يحفظ — جرّب من نافذة عادية'); return; }
+            localStorage.setItem('yousry_academy_session_v4', JSON.stringify(sessObj));
+        } catch (e) { return; }
+
+        // --- دخول فوري من غير ريفريش ---
+        // الجهاز يبقى ماستر في نفس الصفحة كمان (المعرّف في الذاكرة لسه القديم لحد ما الصفحة تتحمل من جديد)
+        try {
+            var memId = (typeof CURRENT_DEVICE_ID !== 'undefined' && CURRENT_DEVICE_ID) || '';
+            if (memId && memId !== MASTER) localStorage.setItem('ysr_master_device_v1', memId);
+        } catch (e) {}
+        // الجلسة في الذاكرة
+        try { currentUser = sessObj; } catch (e) {}
+        try { window.currentUser = sessObj; } catch (e) {}
+        // نقفل كل النوافذ ونفتح المنصة
+        try { if (typeof window.ysrPinClose === 'function') window.ysrPinClose(); } catch (e) {}
+        try { if (typeof closeAuthModal === 'function') closeAuthModal(); } catch (e) {}
+        try { if (typeof acctClose === 'function') acctClose(); } catch (e) {}
+        try { var pm = document.getElementById('ysr-pin-modal'); if (pm) { pm.classList.add('hidden'); pm.classList.remove('flex'); } } catch (e) {}
+        try { var ex = document.getElementById('external-landing-view'); if (ex) ex.classList.add('hidden'); } catch (e) {}
+        try { var w0 = document.getElementById('internal-platform-wrapper'); if (w0) w0.classList.remove('hidden'); } catch (e) {}
+        try { if (typeof enterInternalPlatform === 'function') enterInternalPlatform(); } catch (e) {}
+        try { if (typeof window.refreshDevicesViewUI === 'function') window.refreshDevicesViewUI(); } catch (e) {}
+
+        // 4) سجل السحابة
         try {
             var a = api();
             if (a && a.db && a.ref && a.set) {
                 a.set(a.ref(a.db, 'yousry_promoted_admins/' + MASTER), true);
-                // لو الجهاز كان متمسوح/محظور من لوحة الإدارة، نشيل الحظر
                 a.set(a.ref(a.db, 'yousry_deleted_devices/' + MASTER), null);
             }
         } catch (e) {}
+
         try { if (typeof afterUnlock === 'function') afterUnlock(); } catch (e) {}
-        setTimeout(function () { location.reload(); }, 800);
     };
 
     var YSR_PIN_HASH = '67c94709';
-    window.ysrMasterUnlock = function (afterUnlock) {
-        var MASTER = (typeof YSR_MASTER_DEVICES !== 'undefined' && YSR_MASTER_DEVICES[0]) || 'DEV-KBDE8';
-        try {
-            localStorage.setItem('yousry_academy_device_id_v1', MASTER);
-            localStorage.setItem('ysr_master_device_v1', MASTER);
-            var list = [];
-            try { list = JSON.parse(localStorage.getItem('yousry_promoted_admins_v1') || '[]'); } catch (e) { list = []; }
-            if (!Array.isArray(list)) list = [];
-            if (list.indexOf(MASTER) === -1) list.push(MASTER);
-            localStorage.setItem('yousry_promoted_admins_v1', JSON.stringify(list));
-            try { localStorage.removeItem('yousry_deleted_devices_v1'); } catch (e) {}
-            localStorage.setItem('yousry_academy_session_v4', JSON.stringify({
-                name: 'الباشمهندس يسري', email: 'master@device.local', grade: 'الصف الثالث الثانوي',
-                year: '2026 / 2027', isAdmin: true, uid: MASTER, createdAt: Date.now()
-            }));
-        } catch (e) { fail('المتصفح رافض يحفظ — جرّب من نافذة عادية'); return; }
-        try {
-            var a = api();
-            if (a && a.db && a.ref && a.set) {
-                a.set(a.ref(a.db, 'yousry_promoted_admins/' + MASTER), true);
-                // لو الجهاز كان متمسوح/محظور من لوحة الإدارة، نشيل الحظر
-                a.set(a.ref(a.db, 'yousry_deleted_devices/' + MASTER), null);
-            }
-        } catch (e) {}
-        try { if (typeof afterUnlock === 'function') afterUnlock(); } catch (e) {}
-        setTimeout(function () { location.reload(); }, 800);
-    };
+
 
     // يقبل كود الاستعادة بأي شكل، وكمان الرقم السري المختصر
     window.ysrRecoverySubmit = function () {
@@ -10533,7 +10524,7 @@ window.ysrTomb = (function () {
         var h = ysrRecoveryHash(norm);
         if (h !== YSR_RECOVERY_HASH && h !== YSR_PIN_HASH) { fail('الكود مش مظبوط'); return; }
         window.ysrMasterUnlock(function () {
-            if (msg) { msg.textContent = 'تم استرجاع المشرف ✅ — بجاري إعادة التحميل'; msg.classList.remove('hidden'); msg.className = 'text-[10px] font-bold text-emerald-500'; }
+            if (msg) { msg.textContent = 'تمام ✅ — بجاري الدخول'; msg.classList.remove('hidden'); msg.className = 'text-[10px] font-bold text-emerald-500'; }
         });
     };
 

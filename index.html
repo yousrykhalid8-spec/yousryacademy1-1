@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YOUSRY ACADEMY | منصة يسري التعليمية</title>
-    <script>try{if(localStorage.getItem("yousry_bw_mode")==="1")document.documentElement.classList.add("bw-mode");}catch(e){}</script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +44,8 @@
             }
         }
     </script>
-    <style>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
         :root, [data-accent="emerald"] {
             --brand-50: 236 253 245; --brand-100: 209 250 229; --brand-200: 167 243 208;
             --brand-300: 110 231 183; --brand-400: 52 211 153; --brand-500: 16 185 129;
@@ -209,7 +209,7 @@
         .floating-wa-btn {
             position: fixed;
             bottom: 20px;
-            right: 20px;
+            left: 20px;
             z-index: 120;
             width: 54px;
             height: 54px;
@@ -228,56 +228,75 @@
             box-shadow: 0 14px 30px rgba(16, 185, 129, 0.6);
         }
 
+    /* ================= اللوجو الكاليجرافي ================= */
+.ysr-logo { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; }
+.ysr-logo-mark {
+    width: 38px; height: 38px; flex: 0 0 auto; border-radius: 12px; display: grid; place-items: center;
+    font-family: 'Aref Ruqaa', 'Cairo', serif; font-weight: 700; font-size: 19px; color: #03140a;
+    background: linear-gradient(145deg, #f7fee7, #86efac);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.45), 0 10px 26px -12px rgba(0,0,0,.6);
+}
+.ysr-word {
+    font-family: 'Aref Ruqaa', 'Cairo', serif; font-size: clamp(17px, 4.4vw, 25px); line-height: 1.15;
+    letter-spacing: .2px; white-space: nowrap; display: block;
+    color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,.45);
+}
+.ysr-word-sub {
+    display: block; font-family: 'Outfit', 'Cairo', sans-serif; font-size: 8.5px; letter-spacing: .22em;
+    color: rgba(255,255,255,.82); font-weight: 800; margin-top: 2px; white-space: nowrap;
+}
+@media (max-width: 380px) {
+    .ysr-logo-mark { width: 32px; height: 32px; font-size: 16px; border-radius: 10px; }
+    .ysr-word { font-size: 18px; }
+    .ysr-word-sub { font-size: 7.5px; letter-spacing: .16em; }
+}
 
-        /* ===== أبيض وأسود للزائر ===== */
-        html.bw-mode::after {
-            content: ''; position: fixed; inset: 0; background: #ffffff;
-            mix-blend-mode: saturation; pointer-events: none; z-index: 2147483000;
-        }
-        @supports not (mix-blend-mode: saturation) { html.bw-mode { filter: grayscale(1); } }
 
-        /* ===== الخلفية المتحركة الخفيفة ورا المساعد ===== */
-        .ai-bg-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; opacity: .6; }
-        .ai-orb { position: absolute; border-radius: 9999px; filter: blur(26px); will-change: transform; }
-        .ai-orb-1 { width: 190px; height: 190px; top: -46px; right: -34px; background: rgb(var(--brand-500) / 0.55); animation: ai-drift-a 26s ease-in-out infinite; }
-        .ai-orb-2 { width: 150px; height: 150px; bottom: -34px; left: -26px; background: rgb(var(--brand2-500) / 0.45); animation: ai-drift-b 34s ease-in-out infinite; }
-        .ai-orb-3 { width: 120px; height: 120px; top: 46%; left: 38%; background: rgb(var(--brand-300) / 0.35); animation: ai-drift-c 40s ease-in-out infinite; }
-        .ai-ring { position: absolute; border-radius: 9999px; border: 1px solid rgb(var(--brand-500) / 0.22); will-change: transform; }
-        .ai-ring-1 { width: 270px; height: 270px; top: -80px; left: -70px; animation: ai-spin 70s linear infinite; }
-        .ai-ring-2 { width: 350px; height: 350px; bottom: -130px; right: -100px; border-color: rgb(var(--brand-400) / 0.16); animation: ai-spin 95s linear infinite reverse; }
-        @keyframes ai-drift-a { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-18px,24px,0) scale(1.08); } }
-        @keyframes ai-drift-b { 0%,100% { transform: translate3d(0,0,0) scale(1.05); } 50% { transform: translate3d(20px,-16px,0) scale(0.95); } }
-        @keyframes ai-drift-c { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(-24px,-20px,0); } }
-        @keyframes ai-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        #ai-chat-messages { position: relative; z-index: 1; }
-        html.adm-motion-off .ai-bg-layer { display: none !important; }
-        @media (prefers-reduced-motion: reduce) { .ai-bg-layer { display: none !important; } }
-
-        /* ===== مرفقات المساعد ===== */
-        .ai-thumb { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; border: 2px solid rgb(var(--brand-500) / 0.55); }
-        .ai-rec-bars { display: flex; align-items: center; gap: 3px; height: 18px; }
-        .ai-rec-bars span { width: 3px; height: 100%; border-radius: 9999px; background: rgb(var(--brand-400)); animation: wave-bar 0.75s ease-in-out infinite; }
-
-        /* ===== لوحة الأدمن ===== */
-        #accent-dots { display: none !important; }
-        body.adm-open #accent-dots { display: flex !important; }
-        .adm-swatch { width: 100%; height: 40px; border-radius: 12px; border: 1px solid rgba(148,163,184,.35); background: transparent; cursor: pointer; padding: 2px; }
-
-        /* ===== اللون الثانوي ===== */
-        html[data-adm-sec] .adm-sec-grad {
-            background-image: linear-gradient(to left, rgb(var(--brand2-800)), rgb(var(--brand2-600)), rgb(var(--brand2-700))) !important;
-        }
-
-        /* ===== الخلفية ولون النص المختارين ===== */
-        html[data-adm-bg] body { background-color: rgb(var(--adm-bg)) !important; }
-        html[data-adm-bg] #external-landing-view { background-image: none !important; background-color: rgb(var(--adm-bg)) !important; }
-        html.dark[data-adm-bg] .bg-midnight-950 { background-color: rgb(var(--adm-bg-950)) !important; }
-        html.dark[data-adm-bg] .bg-midnight-900 { background-color: rgb(var(--adm-bg-900)) !important; }
-        html.dark[data-adm-bg] .bg-midnight-850 { background-color: rgb(var(--adm-bg-850)) !important; }
-        html.dark[data-adm-bg] .bg-midnight-800 { background-color: rgb(var(--adm-bg-800)) !important; }
-        html[data-adm-text] body { color: rgb(var(--adm-text)) !important; }
-        html[data-adm-text] .text-slate-100, html[data-adm-text] .text-slate-200 { color: rgb(var(--adm-text)) !important; }
-    </style>
+/* ================= مفتاح النور/الليل (كبسولة) ================= */
+.theme-seg-btn { color: #fff; opacity: .6; background: transparent; border: 0; display: inline-flex; align-items: center; justify-content: center; }
+.theme-seg-btn.is-on { color: #0f172a !important; }
+.theme-seg-btn:hover { opacity: 1; }
+.theme-seg-btn.is-on {
+    opacity: 1; background: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.06);
+}
+/* انتقال ناعم بين الوضع الأسود والأبيض */
+html.theme-anim, html.theme-anim body { transition: background-color .5s ease, color .5s ease; }
+html.theme-anim body *, html.theme-anim body *::before, html.theme-anim body *::after {
+    transition: background-color .45s ease, border-color .45s ease, color .45s ease, fill .45s ease;
+}
+/* ================= دايرة المساعد العايمة ================= */
+.ai-fab {
+    position: fixed; bottom: 24px; right: 20px; z-index: 122;
+    width: 58px; height: 58px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    border: 2px solid rgba(255,255,255,.45);
+    box-shadow: 0 12px 28px rgba(16,185,129,.5);
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+.ai-fab:hover { transform: translateY(-4px) scale(1.06); box-shadow: 0 16px 34px rgba(16,185,129,.65); }
+.ai-fab::after {
+    content: ''; position: absolute; inset: -6px; border-radius: 9999px;
+    border: 2px solid rgba(34,197,94,.45); animation: aiFabPulse 2.6s ease-out infinite;
+}
+@keyframes aiFabPulse { 0% { transform: scale(.9); opacity: .8; } 70% { transform: scale(1.25); opacity: 0; } 100% { opacity: 0; } }
+.ai-fab-bubble {
+    position: fixed; bottom: 92px; right: 20px; z-index: 122; max-width: 240px;
+    background: #ffffff; color: #0f172a; border-radius: 18px 18px 4px 18px;
+    padding: 12px 14px; font-size: 12.5px; font-weight: 800; line-height: 1.6;
+    box-shadow: 0 18px 40px rgba(0,0,0,.35); border: 1px solid rgba(34,197,94,.35);
+    transform-origin: bottom right; animation: aiBubbleIn .35s ease both;
+}
+html.dark .ai-fab-bubble { background: #0b1a12; color: #e7f8ee; border-color: rgba(34,197,94,.45); }
+.ai-fab-bubble .ai-bub-close {
+    position: absolute; top: -8px; left: -8px; width: 22px; height: 22px; border-radius: 9999px;
+    background: #0f172a; color: #fff; font-size: 12px; font-weight: 900; display: grid; place-items: center;
+    cursor: pointer; border: 1px solid rgba(255,255,255,.35);
+}
+@keyframes aiBubbleIn { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }
+@media (max-width: 380px) { .ai-fab { width: 52px; height: 52px; font-size: 23px; } .ai-fab-bubble { max-width: 205px; font-size: 11.5px; } }
+</style>
 
 <style id="yousry-polish-v2">
   /* خلفية ملكية بتدرجات ضوئية ثابتة */
@@ -340,189 +359,9 @@
   }
   #room-chat-messages > div { animation: fade-up-in .35s ease both; }
 </style>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%23070b09'/><text x='32' y='46' font-size='36' font-family='serif' font-weight='700' text-anchor='middle' fill='%2322c55e'>ي</text></svg>">
-<style id="ysr-neon">
-/* ================= هوية نيون: فحمي + أخضر ================= */
-html.dark { background-color: rgb(var(--adm-bg, 7 11 9)); }
-html.dark body { background-color: transparent !important; background-image: none !important; }
-body { position: relative; z-index: 1; }
-#external-landing-view { background-image: none !important; background-color: transparent !important; }
-
-#ysr-grid, #ysr-glow { position: fixed; z-index: -1; pointer-events: none; }
-#ysr-glow {
-    inset: 0;
-    background:
-        radial-gradient(760px 420px at 85% -10%, rgb(var(--brand-500) / .17), transparent 62%),
-        radial-gradient(700px 440px at -10% 18%, rgb(var(--brand-600) / .13), transparent 60%),
-        radial-gradient(640px 420px at 50% 116%, rgb(var(--brand-500) / .10), transparent 62%);
-}
-#ysr-grid {
-    inset: -48px;
-    opacity: .55;
-    background-image:
-        linear-gradient(to right, rgb(var(--brand-500) / .085) 1px, transparent 1px),
-        linear-gradient(to bottom, rgb(var(--brand-500) / .085) 1px, transparent 1px);
-    background-size: 48px 48px;
-    animation: ysr-grid-drift 30s linear infinite;
-    -webkit-mask-image: radial-gradient(circle at 50% 26%, #000 0%, rgba(0,0,0,.42) 56%, transparent 88%);
-    mask-image: radial-gradient(circle at 50% 26%, #000 0%, rgba(0,0,0,.42) 56%, transparent 88%);
-}
-@keyframes ysr-grid-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,-48px,0); } }
-html:not(.dark) #ysr-grid {
-    background-image:
-        linear-gradient(to right, rgb(var(--brand-600) / .10) 1px, transparent 1px),
-        linear-gradient(to bottom, rgb(var(--brand-600) / .10) 1px, transparent 1px);
-}
-html:not(.dark) #ysr-glow { opacity: .55; }
-
-/* ================= اللوجو الكاليجرافي ================= */
-.ysr-logo { display: inline-flex; align-items: center; gap: .55rem; }
-.ysr-logo-mark {
-    width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
-    font-family: 'Aref Ruqaa', 'Cairo', serif; font-weight: 700; font-size: 21px; color: #03140a;
-    background: linear-gradient(145deg, rgb(var(--brand-200)), rgb(var(--brand-500)));
-    box-shadow: 0 0 0 1px rgb(var(--brand-300) / .6), 0 12px 34px -12px rgb(var(--brand-500) / .95);
-}
-.ysr-word {
-    font-family: 'Aref Ruqaa', 'Cairo', serif; font-size: 25px; line-height: 1.05; letter-spacing: .4px;
-    background: linear-gradient(180deg, rgb(var(--brand-100)), rgb(var(--brand-400)));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 14px rgb(var(--brand-500) / .5));
-}
-.ysr-word-sub {
-    display: block; font-family: 'Outfit', 'Cairo', sans-serif; font-size: 9px; letter-spacing: .26em;
-    color: rgb(var(--brand-400) / .95); font-weight: 800; margin-top: 3px;
-}
-
-/* ================= مكعب 3D ================= */
-.ysr-cube-stage { --cube: 132px; width: var(--cube); height: var(--cube); margin: 0 auto; perspective: 900px; }
-.ysr-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: ysr-spin 26s linear infinite; }
-.ysr-face {
-    position: absolute; inset: 0; border-radius: 10px;
-    background-image:
-        linear-gradient(to right, rgba(0,0,0,.30) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0,0,0,.30) 1px, transparent 1px),
-        linear-gradient(140deg, rgb(var(--brand-400) / .92), rgb(var(--brand-800) / .96));
-    background-size: 33.34% 100%, 100% 33.34%, 100% 100%;
-    border: 1px solid rgb(var(--brand-300) / .5);
-    box-shadow: inset 0 0 26px rgb(var(--brand-500) / .35);
-}
-.ysr-f1 { transform: translateZ(calc(var(--cube) / 2)); }
-.ysr-f2 { transform: rotateY(180deg) translateZ(calc(var(--cube) / 2)); }
-.ysr-f3 { transform: rotateY(90deg) translateZ(calc(var(--cube) / 2)); }
-.ysr-f4 { transform: rotateY(-90deg) translateZ(calc(var(--cube) / 2)); }
-.ysr-f5 { transform: rotateX(90deg) translateZ(calc(var(--cube) / 2)); }
-.ysr-f6 { transform: rotateX(-90deg) translateZ(calc(var(--cube) / 2)); }
-@keyframes ysr-spin {
-    from { transform: rotateX(-20deg) rotateY(0deg); }
-    to   { transform: rotateX(-20deg) rotateY(360deg); }
-}
-.ysr-cube-halo {
-    width: 210px; height: 46px; margin: -14px auto 0; border-radius: 9999px;
-    background: radial-gradient(closest-side, rgb(var(--brand-500) / .35), transparent 75%);
-    filter: blur(6px);
-}
-
-/* ================= لمسات نيون على العناصر ================= */
-.neon-btn { box-shadow: 0 14px 40px -14px rgb(var(--brand-500) / .95), inset 0 0 0 1px rgb(var(--brand-200) / .28) !important; }
-html.dark h1 span.text-transparent {
-    background-image: linear-gradient(to left, rgb(var(--brand-200)), rgb(var(--brand-400)), rgb(var(--brand-600))) !important;
-    filter: drop-shadow(0 0 20px rgb(var(--brand-500) / .35));
-}
-html.dark .rounded-3xl.shadow-xl {
-    border-color: rgb(var(--brand-500) / .18) !important;
-    box-shadow: 0 26px 64px -34px rgba(0,0,0,.95), 0 0 0 1px rgb(var(--brand-500) / .10) !important;
-}
-html.dark .bg-white.dark\:bg-midnight-900 { background-color: rgb(var(--adm-bg-900, 12 18 15)) !important; }
-
-/* ================= سوشيال دايري ملوّن ================= */
-#footer-ext-fb-link span:last-child, #footer-int-fb-link span:last-child { background: #1877F2 !important; color: #fff !important; }
-#footer-ext-ig-link span:last-child, #footer-int-ig-link span:last-child { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888) !important; color: #fff !important; }
-#footer-ext-yt-link span:last-child, #footer-int-yt-link span:last-child { background: #FF0000 !important; color: #fff !important; }
-#app-footer a[href^="https://wa.me"] span:last-child { background: #25D366 !important; color: #fff !important; }
-#app-footer a[id$="-fb-link"] span:last-child,
-#app-footer a[id$="-ig-link"] span:last-child,
-#app-footer a[id$="-yt-link"] span:last-child,
-#app-footer a[href^="https://wa.me"] span:last-child {
-    width: 34px !important; height: 34px !important; border-radius: 9999px !important;
-    display: inline-flex !important; align-items: center; justify-content: center !important;
-    font-size: 15px !important; box-shadow: 0 10px 22px -12px rgba(0,0,0,.95);
-}
-#app-footer a[id$="-fb-link"], #app-footer a[id$="-ig-link"], #app-footer a[id$="-yt-link"] { flex-direction: row-reverse; }
-
-/* ================= إيقاف الحركة ================= */
-html.adm-motion-off #ysr-grid, html.adm-motion-off .ysr-cube { display: none !important; }
-@media (prefers-reduced-motion: reduce) { #ysr-grid, .ysr-cube { animation: none !important; } }
-@media (max-width: 420px) { .ysr-cube-stage { --cube: 112px; } }
-
-/* ================= هيدر زجاجي داكن ================= */
-#external-landing-view header.adm-sec-grad {
-    background-image: linear-gradient(180deg, rgba(9,17,13,.94), rgba(5,10,7,.94)) !important;
-    border: 1px solid rgb(var(--brand-500) / .30) !important;
-    box-shadow: 0 20px 54px -28px rgb(var(--brand-500) / .95), inset 0 1px 0 rgb(var(--brand-200) / .10) !important;
-    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-}
-#top-header.adm-sec-grad {
-    background-image: linear-gradient(180deg, rgba(9,17,13,.96), rgba(5,10,7,.96)) !important;
-    border-width: 0 0 1px 0 !important;
-    border-color: rgb(var(--brand-500) / .30) !important;
-    box-shadow: 0 16px 44px -26px rgb(var(--brand-500) / .95) !important;
-    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-}
-#external-landing-view header button { background-color: rgba(255,255,255,.08) !important; }
-#external-landing-view header button:hover { background-color: rgba(255,255,255,.16) !important; }
-
-/* ================= ضبط اللوجو ================= */
-.ysr-logo { gap: .7rem; }
-.ysr-word { font-size: 27px; }
-.ysr-word-sub { font-size: 8px; letter-spacing: .17em; white-space: nowrap; }
-
-/* ================= الجريد أوضح ================= */
-#ysr-grid {
-    opacity: .9;
-    background-image:
-        linear-gradient(to right, rgb(var(--brand-500) / .13) 1px, transparent 1px),
-        linear-gradient(to bottom, rgb(var(--brand-500) / .13) 1px, transparent 1px);
-    -webkit-mask-image: radial-gradient(circle at 50% 34%, #000 0%, rgba(0,0,0,.6) 64%, transparent 94%);
-    mask-image: radial-gradient(circle at 50% 34%, #000 0%, rgba(0,0,0,.6) 64%, transparent 94%);
-}
-
-/* ================= توحيد ألوان الكروت والبطاقات ================= */
-#external-landing-view .grid.grid-cols-2 > div {
-    background-image: none !important;
-    background-color: rgb(var(--brand-500) / .07) !important;
-    border-color: rgb(var(--brand-500) / .22) !important;
-}
-#external-landing-view .rounded-3xl { border-color: rgb(var(--brand-500) / .18) !important; }
-#external-landing-view .text-slate-600 { color: #a8bdb2 !important; }
-html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500) / .18); }
-
-/* زر ثانوي زجاجي */
-#external-landing-view button.border-2 {
-    background-color: rgba(10,18,14,.85) !important;
-    border-color: rgb(var(--brand-500) / .32) !important;
-    color: #d9f3e5 !important;
-}
-
-/* ================= لوجو الفوتر كاليجرافي أخضر ================= */
-.yousry-3d-logo {
-    font-family: 'Aref Ruqaa', 'Cairo', serif !important;
-    color: transparent !important;
-    -webkit-text-stroke: 0 !important;
-    background: linear-gradient(180deg, rgb(var(--brand-200)), rgb(var(--brand-500))) !important;
-    -webkit-background-clip: text !important; background-clip: text !important;
-    text-shadow: none !important;
-    filter: drop-shadow(0 0 22px rgb(var(--brand-500) / .5));
-    transform: none !important;
-}
-.yousry-3d-logo-sub { color: rgb(var(--brand-300)) !important; text-shadow: none !important; }
-</style>
 </head>
 <body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
-    <div id="ysr-glow" aria-hidden="true"></div>
-    <div id="ysr-grid" aria-hidden="true"></div>
 
     <!-- إشعار عائم (Toast Notification) -->
     <div id="toast-box" class="fixed bottom-5 left-5 z-[130] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
@@ -539,87 +378,6 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             <img id="lightbox-img" src="" alt="صورة مكبرة" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl border border-white/20 object-contain">
             <div class="mt-3 flex items-center gap-3">
                 <a id="lightbox-download" href="#" download="image.png" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black shadow transition">⬇️ تحميل الصورة</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============ شاشة تسجيل حساب (معطّلة لحد ما ACCOUNTS_ENABLED يبقى true) ============ -->
-    <div id="acct-modal" class="hidden fixed inset-0 z-[145] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="px-5 py-3.5 bg-gradient-to-l from-brand-700 to-brand-600 text-white flex items-center justify-between">
-                <span class="text-sm font-black">إنشاء حساب جديد</span>
-                <button onclick="acctClose()" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-rose-500 text-xs font-black transition cursor-pointer">✕</button>
-            </div>
-            <div id="acct-form-view" class="p-5 space-y-2.5 overflow-y-auto">
-                <input id="acct-name" type="text" placeholder="الاسم بالكامل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
-                <input id="acct-email" type="email" dir="ltr" placeholder="الإيميل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
-                <input id="acct-phone" type="tel" dir="ltr" placeholder="رقم الموبايل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
-                <input id="acct-pass" type="password" autocomplete="new-password" placeholder="كلمة السر" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
-                <button onclick="acctSubmit()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">إرسال طلب التسجيل</button>
-                <p id="acct-err" class="hidden text-[11px] font-bold text-rose-500 text-center"></p>
-                <p class="text-[10px] text-slate-400 leading-relaxed text-center">الحساب بيتفعّل بعد مراجعة المستر.</p>
-            </div>
-            <div id="acct-pending-view" class="hidden p-7 text-center space-y-3">
-                <div class="text-4xl">⏳</div>
-                <p class="text-sm font-black text-brand-500">طلبك وصل</p>
-                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 leading-relaxed">هيتم الموافقة على حسابك قريب، وتقدر تدخل بعدها من صفحة تسجيل الدخول.</p>
-                <button onclick="acctClose()" class="px-6 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">تمام</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============ نافذة الأدمن المخفية (5 ضغطات على اللوجو) ============ -->
-    <div id="adm-modal" class="hidden fixed inset-0 z-[140] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="px-5 py-3.5 bg-gradient-to-l from-brand-700 to-brand-600 text-white flex items-center justify-between">
-                <span class="text-sm font-black">🔐 لوحة الأدمن</span>
-                <button onclick="admCloseModal()" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-rose-500 text-xs font-black transition cursor-pointer">✕</button>
-            </div>
-
-            <div id="adm-pin-view" class="p-5 space-y-3">
-                <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">اكتب الرقم السري عشان تفتح لوحة التحكم.</p>
-                <input id="adm-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-center text-lg font-black tracking-[0.4em] focus:outline-none focus:border-brand-500">
-                <button onclick="admTryPin()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">دخول</button>
-                <p id="adm-pin-err" class="text-[11px] font-bold text-rose-500 text-center hidden">الرقم غلط</p>
-            </div>
-
-            <div id="adm-panel-view" class="hidden p-5 space-y-3.5 overflow-y-auto">
-                <div>
-                    <label class="block text-[11px] font-black text-slate-500 mb-1">الخلفية</label>
-                    <input id="adm-c-bg" type="color" class="adm-swatch" oninput="admPick('b', this.value)">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-black text-slate-500 mb-1">اللون الأساسي</label>
-                    <input id="adm-c-primary" type="color" class="adm-swatch" oninput="admPick('p', this.value)">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-black text-slate-500 mb-1">اللون الثانوي / التمييز</label>
-                    <input id="adm-c-secondary" type="color" class="adm-swatch" oninput="admPick('s', this.value)">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-black text-slate-500 mb-1">لون النص</label>
-                    <input id="adm-c-text" type="color" class="adm-swatch" oninput="admPick('t', this.value)">
-                </div>
-                <label class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
-                    <span class="text-[11px] font-black text-slate-600 dark:text-slate-300">خلفية متحركة خفيفة ورا المساعد</span>
-                    <input id="adm-motion-toggle" type="checkbox" class="accent-brand-600 w-4 h-4" onchange="admPick('m', this.checked)">
-                </label>
-                <button onclick="admSave()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">حفظ الألوان</button>
-                <button onclick="admReset()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">رجّع الألوان الأصلية</button>
-
-                <div id="adm-code-box" class="hidden space-y-2 pt-1">
-                    <label class="block text-[11px] font-black text-slate-500">كود الألوان — ابعتهولي عشان أخلّيه افتراضي للكل</label>
-                    <textarea id="adm-code" rows="3" readonly dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[10px] font-mono break-all focus:outline-none"></textarea>
-                    <button onclick="admCopyCode()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">انسخ الكود 📋</button>
-                </div>
-
-                <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                    <label class="block text-[11px] font-black text-slate-500">تغيير الرقم السري</label>
-                    <div class="flex gap-2">
-                        <input id="adm-pin-new" type="password" inputmode="numeric" autocomplete="off" placeholder="رقم جديد" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
-                        <button onclick="admChangePin()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-black cursor-pointer shrink-0">حفظ</button>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -644,13 +402,13 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         </div>
 
         <div class="pt-4 px-4 sm:px-6 sticky top-0 z-40">
-            <header class="adm-sec-grad max-w-5xl mx-auto rounded-full bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 text-white px-4 sm:px-6 py-3 shadow-2xl shadow-brand-600/35 border border-white/20 backdrop-blur-md flex items-center justify-between gap-3">
-                <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-black transition flex items-center gap-1.5 shadow-inner cursor-pointer">
+            <header class="max-w-5xl mx-auto rounded-full bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 text-white px-3 sm:px-6 py-2.5 sm:py-3 shadow-2xl shadow-brand-600/35 border border-white/20 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-3">
+                <button onclick="openAuthModal('login')" class="px-2.5 sm:px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-black transition flex items-center gap-1.5 shadow-inner cursor-pointer shrink-0">
                     <span>🔐</span>
-                    <span>تسجيل الدخول</span>
+                    <span class="hidden sm:inline">تسجيل الدخول</span>
                 </button>
 
-                <div class="ysr-logo select-none">
+                <div class="ysr-logo select-none cursor-pointer" onclick="admTap()">
                     <div class="ysr-logo-mark">ي</div>
                     <div class="text-right">
                         <span class="ysr-word">يسري خالد</span>
@@ -658,13 +416,13 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1.5">
-                    <button onclick="cycleAccentColor()" title="تغيير لون المنصة" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm transition cursor-pointer">
-                        🎨
+                <div class="flex items-center gap-0.5 sm:gap-1 rounded-full bg-white/10 border border-white/20 p-0.5 sm:p-1 shadow-inner shrink-0">
+                    <button onclick="cycleAccentColor()" title="تغيير لون المنصة" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1 0 1.6-.7 1.6-1.5 0-.5-.2-.8-.5-1.1-.3-.3-.5-.6-.5-1.1 0-.9.7-1.5 1.6-1.5h1.5a4.1 4.1 0 0 0 4.1-4.1c0-4.6-3.5-8.3-7.8-8.3z"/><circle cx="8.2" cy="10.4" r=".9"/><circle cx="12" cy="7.9" r=".9"/><circle cx="15.7" cy="10.4" r=".9"/></svg>
                     </button>
-                    <button onclick="toggleTheme()" title="الوضع الليلي / النهاري" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm transition cursor-pointer">
-                        <span class="theme-icon-sync">☀️</span>
-                    </button>
+                    <span class="w-px h-5 bg-white/25"></span>
+                    <button onclick="setThemeMode('light')" data-mode="light" title="الوضع الأبيض" class="theme-seg-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+                    <button onclick="setThemeMode('dark')" data-mode="dark" title="الوضع الأسود" class="theme-seg-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.9 6.9 0 0 0 10.7 10.7z"/></svg></button>
                 </div>
             </header>
         </div>
@@ -675,18 +433,6 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                     <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping"></span>
                     <span class="font-en tracking-wider">YOUSRY ACADEMY • THE ROYAL STANDARD OF SUCCESS</span>
                 </div>
-
-                <div class="ysr-cube-stage">
-                    <div class="ysr-cube">
-                        <div class="ysr-face ysr-f1"></div>
-                        <div class="ysr-face ysr-f2"></div>
-                        <div class="ysr-face ysr-f3"></div>
-                        <div class="ysr-face ysr-f4"></div>
-                        <div class="ysr-face ysr-f5"></div>
-                        <div class="ysr-face ysr-f6"></div>
-                    </div>
-                </div>
-                <div class="ysr-cube-halo"></div>
 
                 <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight text-slate-900 dark:text-white">
                     هنا تُصنع الأوائل.. وتُكتب
@@ -700,7 +446,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                 </p>
 
                 <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-                    <button onclick="openAuthModal('signup')" class="neon-btn group px-8 py-4 rounded-2xl bg-gradient-to-l from-brand-600 via-brand-500 to-brand-700 hover:from-brand-500 hover:to-brand-400 text-white font-black text-base shadow-2xl shadow-brand-600/40 transform hover:-translate-y-1 transition-all cursor-pointer flex items-center gap-2">
+                    <button onclick="openAuthModal('signup')" class="group px-8 py-4 rounded-2xl bg-gradient-to-l from-brand-600 via-brand-500 to-brand-700 hover:from-brand-500 hover:to-brand-400 text-white font-black text-base shadow-2xl shadow-brand-600/40 transform hover:-translate-y-1 transition-all cursor-pointer flex items-center gap-2">
                         <span>🚀 ابدأ رحلة القمة الآن (حساب جديد)</span>
                         <span class="group-hover:-translate-x-1 transition-transform">←</span>
                     </button>
@@ -841,7 +587,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                         <h4 class="text-sm font-black text-rose-500">الصفحات</h4>
                         <ul class="space-y-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300">
                             <li><button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="hover:text-brand-500 transition cursor-pointer">الرئيسية</button></li>
-                            <li><a href="https://wa.me/201107587117?s=t" target="_blank" class="hover:text-brand-500 transition">المساعدة</a></li>
+                            
                             <li><button onclick="openAuthModal('signup')" class="text-rose-500 hover:underline transition cursor-pointer">انشاء حساب جديد</button></li>
                             <li><button onclick="openAuthModal('login')" class="hover:text-brand-500 transition cursor-pointer">تسجيل الدخول</button></li>
                         </ul>
@@ -850,12 +596,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                     <div class="space-y-2.5">
                         <h4 class="text-sm font-black text-rose-500">السوشيال ميديا</h4>
                         <ul class="space-y-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300">
-                            <li>
-                                <a href="https://wa.me/201107587117?s=t" target="_blank" class="inline-flex items-center gap-1.5 hover:text-emerald-500 transition">
-                                    <span>واتساب مباشر</span>
-                                    <span class="w-5 h-5 rounded bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-xs">💬</span>
-                                </a>
-                            </li>
+                            
                             <li>
                                 <a id="footer-ext-fb-link" href="#facebook" onclick="openSocialOrHint(event, 'facebook')" class="inline-flex items-center gap-1.5 hover:text-blue-500 transition">
                                     <span>فيسبوك</span>
@@ -881,9 +622,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                 <!-- قسم التواصل المباشر في الأسفل بنفس ستايل الصورة -->
                 <div class="pt-4 space-y-3 max-w-md mx-auto">
                     <p class="text-sm font-black text-rose-500">تواصل مع دعم باشمهندس يسري خالد من هنا 👇🏻</p>
-                    <a href="https://wa.me/201107587117?s=t" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-6 rounded-2xl border-2 border-slate-300 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-500/10 text-sm font-black text-slate-700 dark:text-slate-200 transition shadow-sm">
-                        المساعدة والتواصل عبر واتساب (01107587117) 💬
-                    </a>
+                    
                 </div>
             </div>
         </footer>
@@ -897,10 +636,13 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             <div class="bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 p-6 text-white text-center relative overflow-hidden">
                 <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
                 <button onclick="closeAuthModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-black transition cursor-pointer">✕</button>
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-white text-brand-700 flex items-center justify-center font-en font-black text-2xl shadow-xl mb-2">
-                    Y
+                <div class="ysr-logo justify-center mb-2">
+                    <div class="ysr-logo-mark">ي</div>
+                    <div class="text-right">
+                        <span class="ysr-word">يسري خالد</span>
+                        <span class="ysr-word-sub">YOUSRY ACADEMY</span>
+                    </div>
                 </div>
-                <h2 class="font-en font-black text-xl tracking-wider">YOUSRY ACADEMY</h2>
                 <p class="text-xs text-amber-200 font-extrabold mt-1">سجّل بياناتك الدراسية وابدأ رحلة التفوق فوراً</p>
             </div>
 
@@ -980,6 +722,35 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         </div>
     </div>
 
+    <div id="acct-modal" class="hidden fixed inset-0 z-[145] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-gradient-to-l from-brand-700 to-brand-600 text-white flex items-center justify-between">
+                <span class="text-sm font-black">إنشاء حساب جديد</span>
+                <button onclick="acctClose()" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-rose-500 text-xs font-black transition cursor-pointer">✕</button>
+            </div>
+            <div id="acct-form-view" class="p-5 space-y-2.5 overflow-y-auto">
+                <input id="acct-name" type="text" placeholder="الاسم بالكامل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                <input id="acct-email" type="email" dir="ltr" placeholder="الإيميل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                <input id="acct-phone" type="tel" dir="ltr" placeholder="رقم الموبايل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                <input id="acct-pass" type="password" autocomplete="new-password" placeholder="كلمة السر" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                <select id="acct-grade" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                    <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                    <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                    <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                </select>
+                <button id="acct-submit-btn" onclick="acctSubmit()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">إرسال طلب التسجيل</button>
+                <p id="acct-err" class="hidden text-[11px] font-bold text-rose-500 text-center"></p>
+                <p class="text-[10px] text-slate-400 leading-relaxed text-center">الحساب بيتفعّل بعد مراجعة المستر.</p>
+            </div>
+            <div id="acct-pending-view" class="hidden p-7 text-center space-y-3">
+                <div class="text-4xl">⏳</div>
+                <p class="text-sm font-black text-brand-500">طلبك وصل</p>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 leading-relaxed">سيتم الموافقة على حسابك خلال 24 ساعة، وبعدها تقدر تدخل من صفحة تسجيل الدخول.</p>
+                <button onclick="acctClose()" class="px-6 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">تمام</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- بطاقة الترحيب المنبثقة بعد التسجيل مباشرة (Welcome Academic Card)     -->
     <!-- ===================================================================== -->
@@ -1023,9 +794,9 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
     <div id="internal-platform-wrapper" class="hidden pb-12">
 
         <!-- الهيدر الرئيسي لمنصة يسري -->
-        <header id="top-header" class="adm-sec-grad bg-gradient-to-l from-brand-900 via-brand-950 to-midnight-950 text-white border-b border-brand-500/25 shadow-lg sticky top-0 z-40">
+        <header id="top-header" class="bg-gradient-to-l from-brand-900 via-brand-950 to-midnight-950 text-white border-b border-brand-500/25 shadow-lg sticky top-0 z-40">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div id="adm-tap-zone" class="flex items-center gap-3 cursor-pointer select-none" title="منصة يسري">
+                <div class="flex items-center gap-3 cursor-pointer select-none" onclick="admTap()">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-midnight-950 font-black text-xl shadow-lg shadow-brand-500/25 shrink-0">
                         ي
                     </div>
@@ -1057,7 +828,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                         </div>
                     </div>
 
-                    <div id="accent-dots" class="flex items-center gap-1 bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-2xl" title="تغيير لون المنصة">
+                    <div class="flex items-center gap-1 bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-2xl" title="تغيير لون المنصة">
                         <button onclick="setAccentColor('emerald')" class="w-4 h-4 rounded-full bg-emerald-500 border border-white/60 hover:scale-125 transition cursor-pointer" title="أخضر زمردي"></button>
                         <button onclick="setAccentColor('crimson')" class="w-4 h-4 rounded-full bg-rose-500 border border-white/60 hover:scale-125 transition cursor-pointer" title="أحمر ياقوتي"></button>
                         <button onclick="setAccentColor('amber')" class="w-4 h-4 rounded-full bg-amber-400 border border-white/60 hover:scale-125 transition cursor-pointer" title="أصفر ذهبي"></button>
@@ -1070,13 +841,10 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                         <span class="hidden sm:inline">تركيز</span>
                     </button>
 
-                    <button onclick="toggleTheme()" title="تبديل المظهر" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm transition cursor-pointer">
-                        <span class="theme-icon-sync">☀️</span>
-                    </button>
-
-                    <button onclick="admToggleBW()" id="bw-toggle" title="ألوان / أبيض وأسود" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-black transition cursor-pointer">
-                        <span id="bw-toggle-icon">⚫</span>
-                    </button>
+                    <div class="flex items-center gap-0.5 rounded-full bg-white/10 border border-white/20 p-0.5" title="النور / الليل">
+                        <button onclick="setThemeMode('light')" data-mode="light" class="theme-seg-btn w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" title="الوضع الأبيض"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+                        <button onclick="setThemeMode('dark')" data-mode="dark" class="theme-seg-btn w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" title="الوضع الأسود"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.9 6.9 0 0 0 10.7 10.7z"/></svg></button>
+                    </div>
 
                     <button onclick="exportBackup()" title="حفظ نسخة احتياطية" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition hidden lg:flex items-center gap-1 cursor-pointer">
                         <span>💾</span>
@@ -1881,15 +1649,8 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                     </div>
                 </div>
 
-                <div class="relative lg:col-span-8 bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden flex flex-col h-[560px]">
-                    <div class="ai-bg-layer" aria-hidden="true">
-                        <span class="ai-orb ai-orb-1"></span>
-                        <span class="ai-orb ai-orb-2"></span>
-                        <span class="ai-orb ai-orb-3"></span>
-                        <span class="ai-ring ai-ring-1"></span>
-                        <span class="ai-ring ai-ring-2"></span>
-                    </div>
-                    <div class="relative z-10 px-5 py-3.5 bg-slate-50 dark:bg-midnight-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="lg:col-span-8 bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden flex flex-col h-[560px]">
+                    <div class="px-5 py-3.5 bg-slate-50 dark:bg-midnight-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <span class="text-xs font-black flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></span>
                             <span>مستشار المذاكرة الذكي جاهز لمساعدتك</span>
@@ -1915,29 +1676,10 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                         </label>
                         <button type="button" onclick="aiQuestionsButton()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">🧪 ولّد أسئلة للبنك</button>
                     </div>
-                    <div id="ai-attach-preview" class="hidden px-3.5 py-2 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 items-center gap-2">
-                        <img id="ai-attach-thumb" class="ai-thumb" alt="الصورة المرفقة">
-                        <span class="text-[11px] font-bold text-slate-400 flex-1 leading-snug">الصورة جاهزة — اكتب سؤالك أو ابعت زي ما هي</span>
-                        <button type="button" onclick="aiClearImage()" class="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-black cursor-pointer shrink-0">✕</button>
-                    </div>
-                    <div id="ai-rec-bar" class="hidden px-3.5 py-2 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 recording-dot shrink-0"></span>
-                        <span class="text-[11px] font-black text-rose-500 shrink-0">بيسجل</span>
-                        <div class="ai-rec-bars shrink-0">
-                            <span style="animation-delay:.05s"></span><span style="animation-delay:.15s"></span><span style="animation-delay:.25s"></span><span style="animation-delay:.10s"></span><span style="animation-delay:.30s"></span><span style="animation-delay:.20s"></span>
-                        </div>
-                        <span id="ai-rec-timer" class="text-[11px] font-black text-slate-400 shrink-0" dir="ltr">0:00</span>
-                        <span class="flex-1"></span>
-                        <button type="button" onclick="aiCancelRec()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer shrink-0">إلغاء</button>
-                        <button type="button" onclick="aiStopRec(true)" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-black cursor-pointer shrink-0">إرسال</button>
-                    </div>
-                    <form onsubmit="sendAIMessage(event)" class="p-3 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-1.5">
-                        <input type="file" id="ai-image-input" accept="image/*" class="hidden" onchange="aiImagePicked(event)">
-                        <button type="button" onclick="aiPickImage()" title="ابعت صورة" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-base shrink-0 cursor-pointer">📷</button>
-                        <button type="button" id="ai-mic-btn" onclick="aiToggleMic()" title="اتكلم" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-base shrink-0 cursor-pointer">🎤</button>
-                        <input type="text" id="ai-user-input" placeholder="اسأل أي حاجة… أو ابعت صورة/صوت" class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
-                        <button type="submit" class="px-4 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer shrink-0">
-                            اسأل ✨
+                    <form onsubmit="sendAIMessage(event)" class="p-3.5 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                        <input type="text" id="ai-user-input" required placeholder="اسألني أي حاجة: اشرح لي كيرشوف / لخص الوراثة / حل المسألة دي..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
+                        <button type="submit" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
+                            اسأل AI ✨
                         </button>
                     </form>
                 </div>
@@ -2307,7 +2049,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                         <ul class="space-y-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300">
                             <li><button onclick="switchAppPage('study');window.scrollTo({top:0,behavior:'smooth'})" class="hover:text-brand-500 transition cursor-pointer">الرئيسية</button></li>
                             <li><button onclick="switchAppPage('courses');window.scrollTo({top:0,behavior:'smooth'})" class="hover:text-brand-500 transition cursor-pointer">الكورسات والامتحانات</button></li>
-                            <li><a href="https://wa.me/201107587117?s=t" target="_blank" class="text-rose-500 hover:underline transition">المساعدة</a></li>
+                            <li><a href="https://wa.me/201152633486?s=t" target="_blank" class="text-rose-500 hover:underline transition">المساعدة</a></li>
                             <li><button onclick="switchAppPage('room');window.scrollTo({top:0,behavior:'smooth'})" class="hover:text-brand-500 transition cursor-pointer">غرفة الدردشة</button></li>
                         </ul>
                     </div>
@@ -2316,8 +2058,8 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                         <h4 class="text-sm font-black text-rose-500">السوشيال ميديا</h4>
                         <ul class="space-y-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300">
                             <li>
-                                <a href="https://wa.me/201107587117?s=t" target="_blank" class="inline-flex items-center gap-1.5 hover:text-emerald-500 transition">
-                                    <span>واتساب (01107587117)</span>
+                                <a href="https://wa.me/201152633486?s=t" target="_blank" class="inline-flex items-center gap-1.5 hover:text-emerald-500 transition">
+                                    <span>واتساب</span>
                                     <span class="w-5 h-5 rounded bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-xs">💬</span>
                                 </a>
                             </li>
@@ -2345,7 +2087,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
 
                 <div class="pt-3 space-y-3 max-w-md mx-auto">
                     <p class="text-sm font-black text-rose-500">تواصل مع دعم باشمهندس يسري خالد من هنا 👇🏻</p>
-                    <a href="https://wa.me/201107587117?s=t" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-6 rounded-2xl border-2 border-slate-300 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-500/10 text-sm font-black text-slate-700 dark:text-slate-200 transition shadow-sm">
+                    <a href="https://wa.me/201152633486?s=t" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-6 rounded-2xl border-2 border-slate-300 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-500/10 text-sm font-black text-slate-700 dark:text-slate-200 transition shadow-sm">
                         المساعدة والتواصل عبر واتساب 💬
                     </a>
                     <button id="admin-edit-social-btn" onclick="openSocialLinksModal()" class="hidden mx-auto px-4 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 text-xs font-black hover:bg-amber-500 hover:text-midnight-950 transition cursor-pointer">
@@ -2429,7 +2171,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             <form onsubmit="saveSocialLinks(event)" class="space-y-3 text-xs">
                 <div>
                     <label class="block font-black mb-1">💬 رابط الواتساب (مُفعل تلقائياً):</label>
-                    <input type="url" dir="ltr" value="https://wa.me/201107587117?s=t" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-bold text-emerald-500 text-left">
+                    <input type="url" dir="ltr" value="https://wa.me/201152633486?s=t" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-bold text-emerald-500 text-left">
                 </div>
                 <div>
                     <label class="block font-black mb-1">📘 رابط فيسبوك:</label>
@@ -2466,7 +2208,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         // المشرفان المعتمدان فقط (جهازان للمشرفين بالاسم والجيميل المحددين بدقة)
         // =====================================================================
         const ADMIN_FULL_NAMES = ['يسري خالد عيد 1', 'يسري خالد عيد'];
-        const ADMIN_EMAILS = ['yousry@gamil.com', 'yousry@gmail.com', 'yousrykhalid11@gmail.com', 'yousrykhalid12@gmail.com'];
+        const ADMIN_EMAILS = ['yousrykhalid13@gmail.com', 'yousry@gmail.com', 'yousrykhalid11@gmail.com', 'yousrykhalid12@gmail.com'];
         const ASSISTANT_ADMIN_NAME = 'يوسري خالد سلام يوسري خالد واحد';
         const ASSISTANT_ADMIN_EMAIL = 'يوسري خالد واحد@gmail.com';
         let promotedAdminDevices = JSON.parse(localStorage.getItem('yousry_promoted_admins_v1') || '[]');
@@ -2537,10 +2279,6 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         }
 
         function setAccentColor(accent) {
-            if (!document.body.classList.contains('adm-open')) {
-                showToast('الألوان بتتظبط من لوحة الأدمن 🔐', '🎨');
-                return;
-            }
             if (!ACCENT_LIST.includes(accent)) accent = 'emerald';
             document.documentElement.setAttribute('data-accent', accent);
             localStorage.setItem('yousry_accent_color', accent);
@@ -2553,14 +2291,72 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             setAccentColor(next);
         }
 
-        function toggleTheme() {
-            const html = document.documentElement;
-            const isDark = html.classList.toggle('dark');
-            localStorage.setItem('yousry_theme_mode', isDark ? 'dark' : 'light');
-            document.querySelectorAll('.theme-icon-sync').forEach(el => {
-                el.textContent = isDark ? '☀️' : '🌙';
+        function syncThemeSeg() {
+            const dark = document.documentElement.classList.contains('dark');
+            document.querySelectorAll('.theme-seg-btn').forEach(function (b) {
+                b.classList.toggle('is-on', b.getAttribute('data-mode') === (dark ? 'dark' : 'light'));
             });
         }
+        function setThemeMode(mode) {
+            const html = document.documentElement;
+            const wantDark = mode !== 'light';
+            html.classList.add('theme-anim');
+            html.classList.toggle('dark', wantDark);
+            try { localStorage.setItem('yousry_theme_mode', wantDark ? 'dark' : 'light'); } catch (e) {}
+            document.querySelectorAll('.theme-icon-sync').forEach(el => {
+                el.textContent = wantDark ? '☀️' : '🌙';
+            });
+            syncThemeSeg();
+            setTimeout(function () { try { html.classList.remove('theme-anim'); } catch (e) {} }, 700);
+        }
+        function hideAiBubble() {
+            const b = document.getElementById('ai-fab-bubble');
+            if (b) b.style.display = 'none';
+            try { sessionStorage.setItem('ysr_ai_bubble_off', '1'); } catch (e) {}
+        }
+        function openAssistantFab() {
+            hideAiBubble();
+            try {
+                const wrap = document.getElementById('internal-platform-wrapper');
+                const inPlatform = wrap && !wrap.classList.contains('hidden');
+                if (!inPlatform) {
+                    openAuthModal('login');
+                    showToast('سجّل دخولك الأول عشان المساعد يشتغل معاك', '🤖');
+                    return;
+                }
+                switchAppPage('ai');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                const inp = document.getElementById('ai-user-input');
+                if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 400);
+            } catch (e) {}
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(function () {
+                try {
+                    if (!sessionStorage.getItem('ysr_ai_bubble_off')) {
+                        const b = document.getElementById('ai-fab-bubble');
+                        if (b) b.style.display = 'block';
+                    }
+                } catch (e) {}
+                // تعريف المساعد أول ما الصفحة تفتح
+                try {
+                    const box = document.getElementById('ai-chat-messages');
+                    if (box && !box.querySelector('.ai-intro-card')) {
+                        const d = document.createElement('div');
+                        d.className = 'ai-intro-card rounded-2xl border border-brand-500/30 bg-brand-500/10 p-4 space-y-1.5';
+                        d.innerHTML = '<p class="text-sm font-black text-brand-600 dark:text-brand-300">أهلاً بيك 👋 أنا مساعد مستر يسري</p>' +
+                            '<p class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">أقدر أشرح لك أي درس خطوة بخطوة، أحل معاك المسائل وأوضح الوحدات، ألخص الوحدات، وأجهزلك أسئلة تدريب من المنهج — ولو حاجة مش متأكد منها هقولك بصراحة.</p>';
+                        box.insertBefore(d, box.firstChild);
+                    }
+                } catch (e) {}
+            }, 1200);
+        });
+        function toggleTheme() {
+            setThemeMode(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        }
+        document.addEventListener('DOMContentLoaded', syncThemeSeg);
+        setTimeout(syncThemeSeg, 150);
+        setTimeout(syncThemeSeg, 900);
 
         function initSavedAppearance() {
             const savedAccent = localStorage.getItem('yousry_accent_color');
@@ -2595,7 +2391,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         function checkIsAdminAccount(name, email, deviceId = CURRENT_DEVICE_ID) {
             const cleanName = (name || '').trim().replace(/\s+/g, ' ');
             const cleanEmail = (email || '').trim().toLowerCase();
-            const matchesCredentials = ADMIN_FULL_NAMES.includes(cleanName) && ADMIN_EMAILS.includes(cleanEmail);
+            const matchesCredentials = ADMIN_EMAILS.includes(cleanEmail);
             const isPromoted = promotedAdminDevices.includes(deviceId) || (window.cloudPromotedAdmins && window.cloudPromotedAdmins[deviceId]);
             return matchesCredentials || isPromoted;
         }
@@ -2605,7 +2401,260 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             return checkIsAdminAccount(currentUser.name, currentUser.email) || isUserAssistantAdmin();
         }
 
+        // الحسابات: تسجيل → قيد الموافقة → موافقة المستر → دخول
+        // Firebase Auth + Realtime Database (مشروع yousrychat)
+        // =====================================================================
+        const ACCOUNTS_ENABLED = true;
+
+        function acctReady() { return !!(window.__ysrApi && window.__ysrApi.auth); }
+
+        function acctErrMsg(e) {
+            const c = (e && e.code) || '';
+            if (c === 'auth/email-already-in-use') return 'الإيميل ده متسجل قبل كده — جرّب تدخل';
+            if (c === 'auth/invalid-email') return 'الإيميل مش مظبوط';
+            if (c === 'auth/weak-password') return 'كلمة السر ضعيفة — 6 حروف على الأقل';
+            if (c === 'auth/wrong-password' || c === 'auth/invalid-credential') return 'الإيميل أو كلمة السر غلط';
+            if (c === 'auth/user-not-found') return 'مفيش حساب بالإيميل ده';
+            if (c === 'auth/too-many-requests') return 'محاولات كتير — استنى شوية وجرب';
+            if (c === 'auth/network-request-failed') return 'النت وقع — جرّب تاني';
+            if (c === 'auth/operation-not-allowed') return 'تسجيل الإيميل مش مفعّل في المشروع';
+            if (c === 'PERMISSION_DENIED') return 'مفيش صلاحية للقراءة أو الكتابة في قاعدة البيانات';
+            return (e && e.message) ? e.message : 'حصل خطأ';
+        }
+
+        function acctShowErr(msg) {
+            const el = document.getElementById('acct-err');
+            if (!el) return;
+            if (msg) { el.textContent = msg; el.classList.remove('hidden'); }
+            else { el.textContent = ''; el.classList.add('hidden'); }
+        }
+
+        function acctOpen() {
+            if (!ACCOUNTS_ENABLED) { showToast('التسجيل مقفول دلوقتي', '🔒'); return; }
+            const m = document.getElementById('acct-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            const f = document.getElementById('acct-form-view');
+            const p = document.getElementById('acct-pending-view');
+            if (f) f.classList.remove('hidden');
+            if (p) p.classList.add('hidden');
+            acctShowErr('');
+        }
+        function acctClose() {
+            const m = document.getElementById('acct-modal');
+            if (m) m.classList.add('hidden');
+        }
+        function acctShowPending() {
+            const m = document.getElementById('acct-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            const f = document.getElementById('acct-form-view');
+            const p = document.getElementById('acct-pending-view');
+            if (f) f.classList.add('hidden');
+            if (p) p.classList.remove('hidden');
+        }
+
+        async function acctSubmit() {
+            if (!ACCOUNTS_ENABLED) return;
+            if (!acctReady()) { acctShowErr('الاتصال بالسيرفر لسه بيجهز — استنى ثانية وجرب'); return; }
+            const g = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+            const name = g('acct-name'), email = g('acct-email').toLowerCase(), phone = g('acct-phone'), grade = g('acct-grade');
+            const passEl = document.getElementById('acct-pass');
+            const pass = passEl ? passEl.value : '';
+            if (name.length < 3) { acctShowErr('اكتب اسمك بالكامل'); return; }
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { acctShowErr('الإيميل مش مظبوط'); return; }
+            if (!/^[0-9+\s-]{8,}$/.test(phone)) { acctShowErr('رقم الموبايل مش مظبوط'); return; }
+            if (pass.length < 6) { acctShowErr('كلمة السر 6 حروف على الأقل'); return; }
+            acctShowErr('');
+            const btn = document.getElementById('acct-submit-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'بنعمل الحساب…'; }
+            try {
+                const api = window.__ysrApi;
+                const cred = await api.createUserWithEmailAndPassword(api.auth, email, pass);
+                const uid = cred.user.uid;
+                await api.set(api.ref(api.db, 'users/' + uid), {
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    grade: grade || 'الصف الثالث الثانوي',
+                    status: 'pending',
+                    createdAt: Date.now()
+                });
+                try { localStorage.setItem('yousry_pending_uid_v1', uid); } catch (e) {}
+                acctShowPending();
+            } catch (e) {
+                acctShowErr(acctErrMsg(e));
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'إرسال طلب التسجيل'; }
+            }
+        }
+
+        async function acctLoginFirebase(email, password) {
+            const api = window.__ysrApi;
+            if (!api) { showAuthError('الاتصال بالسيرفر لسه بيجهز — استنى ثانية وجرب'); return; }
+            try {
+                const cred = await api.signInWithEmailAndPassword(api.auth, String(email || '').toLowerCase(), password);
+                const uid = cred.user.uid;
+                const snap = await api.get(api.ref(api.db, 'users/' + uid));
+                const d = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                if (!d) { showAuthError('مفيش بيانات للحساب ده — كلّم المستر'); return; }
+                if (d.status === 'approved') {
+                    try { if (typeof window.__ysrSetDeviceId === 'function') window.__ysrSetDeviceId(uid); } catch (e) {}
+                    const userObj = {
+                        name: d.name || email,
+                        email: d.email || email,
+                        grade: d.grade || 'الصف الثالث الثانوي',
+                        year: '2026 / 2027',
+                        isAdmin: !!d.isAdmin,
+                        uid: uid,
+                        createdAt: d.createdAt || Date.now()
+                    };
+                    completeUserLogin(userObj, true);
+                } else if (d.status === 'rejected') {
+                    showAuthError('تم رفض طلب حسابك — كلّم المستر على واتساب');
+                } else {
+                    closeAuthModal();
+                    acctShowPending();
+                }
+            } catch (e) {
+                showAuthError(acctErrMsg(e));
+            }
+        }
+
+        // ---------- تبويب الحسابات في لوحة الأدمن ----------
+        function admToggleUsers() {
+            const v = document.getElementById('adm-users-view');
+            if (!v) return;
+            const willShow = v.classList.contains('hidden');
+            v.classList.toggle('hidden');
+            if (willShow) admLoadUsers();
+        }
+
+        async function admLoadUsers() {
+            const box = document.getElementById('adm-users-list');
+            if (!box) return;
+            const api = window.__ysrApi;
+            if (!api) { box.innerHTML = '<p class="text-[11px] text-slate-400">الاتصال لسه بيجهز…</p>'; return; }
+            box.innerHTML = '<p class="text-[11px] text-slate-400">بنجيب الحسابات…</p>';
+            try {
+                const snap = await api.get(api.ref(api.db, 'users'));
+                const val = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                const list = val ? Object.keys(val).map(function (k) { const o = val[k] || {}; o.uid = k; return o; }) : [];
+                list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                if (!list.length) { box.innerHTML = '<p class="text-[11px] text-slate-400">مفيش حسابات لسه.</p>'; return; }
+                box.innerHTML = '';
+                list.forEach(function (u) { box.appendChild(admUserRow(u)); });
+            } catch (e) {
+                box.innerHTML = '<p class="text-[11px] text-rose-500">مش قادر أقرا الحسابات: ' + escapeHTML(acctErrMsg(e)) + '</p>';
+            }
+        }
+
+        function admUserRow(u) {
+            const st = u.status || 'pending';
+            const row = document.createElement('div');
+            row.className = 'rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 space-y-1.5';
+            const head = document.createElement('div');
+            head.className = 'flex items-center justify-between gap-2';
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
+            const nm = document.createElement('div');
+            nm.className = 'text-[12px] font-black truncate';
+            nm.textContent = u.name || 'بدون اسم';
+            const em = document.createElement('div');
+            em.className = 'text-[10px] text-slate-400 truncate';
+            em.dir = 'ltr';
+            em.textContent = u.email || '';
+            info.appendChild(nm); info.appendChild(em);
+            const badge = document.createElement('span');
+            badge.className = 'text-[10px] font-black shrink-0 ' + (st === 'approved' ? 'text-emerald-500' : st === 'rejected' ? 'text-rose-500' : 'text-amber-500');
+            badge.textContent = st === 'approved' ? 'مقبول' : st === 'rejected' ? 'مرفوض' : 'قيد الموافقة';
+            head.appendChild(info); head.appendChild(badge);
+            row.appendChild(head);
+            if (u.createdAt) {
+                const dt = document.createElement('div');
+                dt.className = 'text-[10px] text-slate-400';
+                try { dt.textContent = new Date(u.createdAt).toLocaleDateString('ar-EG'); } catch (e) { dt.textContent = ''; }
+                row.appendChild(dt);
+            }
+            const btns = document.createElement('div');
+            btns.className = 'flex gap-2 pt-1';
+            const ok = document.createElement('button');
+            ok.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-500 text-[11px] font-black cursor-pointer';
+            ok.textContent = '✅ موافقة';
+            ok.onclick = function () { admSetStatus(u.uid, 'approved'); };
+            const no = document.createElement('button');
+            no.className = 'px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-500 text-[11px] font-black cursor-pointer';
+            no.textContent = '❌ رفض';
+            no.onclick = function () { admSetStatus(u.uid, 'rejected'); };
+            btns.appendChild(ok); btns.appendChild(no);
+            row.appendChild(btns);
+            return row;
+        }
+
+        async function admSetStatus(uid, status) {
+            const api = window.__ysrApi;
+            if (!api || !uid) return;
+            try {
+                await api.update(api.ref(api.db, 'users/' + uid), { status: status, reviewedAt: Date.now() });
+                showToast(status === 'approved' ? 'تمت الموافقة ✅' : 'تم رفض الطلب ❌', status === 'approved' ? '✅' : '❌');
+                admLoadUsers();
+            } catch (e) {
+                showToast('مش قادر أحدّث الحالة: ' + acctErrMsg(e), '⚠️');
+            }
+        }
+
+        // =====================================================================
+        // لوحة الأدمن المخفية: 5 دوسات على اللوجو → رقم سري → موافقة الحسابات
+        // =====================================================================
+        const ADM_PIN_KEY = 'ysr_adm_pin_v1';
+        const ADM_PIN_DEFAULT = '1212';
+        let admTaps = 0, admTapTimer = null;
+        function admTap() {
+            admTaps++;
+            if (admTapTimer) clearTimeout(admTapTimer);
+            admTapTimer = setTimeout(function () { admTaps = 0; }, 2200);
+            if (admTaps >= 5) { admTaps = 0; admOpenModal(); }
+        }
+        function admPinStored() { try { return localStorage.getItem(ADM_PIN_KEY) || ADM_PIN_DEFAULT; } catch (e) { return ADM_PIN_DEFAULT; } }
+        function admOpenModal() {
+            const m = document.getElementById('adm-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
+            if (pv) pv.classList.remove('hidden');
+            if (qv) qv.classList.add('hidden');
+            const er = document.getElementById('adm-pin-err');
+            if (er) er.classList.add('hidden');
+            const inp = document.getElementById('adm-pin-input');
+            if (inp) { inp.value = ''; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 130); }
+        }
+        function admCloseModal() { const m = document.getElementById('adm-modal'); if (m) m.classList.add('hidden'); }
+        function admTryPin() {
+            const inp = document.getElementById('adm-pin-input');
+            const v = ((inp && inp.value) || '').trim();
+            if (v && v === admPinStored()) {
+                const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
+                if (pv) pv.classList.add('hidden');
+                if (qv) qv.classList.remove('hidden');
+                admLoadUsers();
+                showToast('أهلاً يا هندسة — لوحة الأدمن اتفتحت', '👑');
+            } else {
+                const er = document.getElementById('adm-pin-err');
+                if (er) er.classList.remove('hidden');
+                if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
+            }
+        }
+        function admChangePin() {
+            const inp = document.getElementById('adm-pin-new');
+            const v = ((inp && inp.value) || '').trim();
+            if (!/^[0-9]{4,8}$/.test(v)) { showToast('الرقم لازم من 4 لـ 8 أرقام', '⚠️'); return; }
+            try { localStorage.setItem(ADM_PIN_KEY, v); } catch (e) {}
+            if (inp) inp.value = '';
+            showToast('تم تغيير الرقم السري', '🔐');
+        }
+
         function openAuthModal(tab = 'signup') {
+            if (typeof ACCOUNTS_ENABLED !== 'undefined' && ACCOUNTS_ENABLED && String(tab) === 'signup') { acctOpen(); return; }
             document.getElementById('auth-modal').classList.remove('hidden');
             switchAuthTab(tab);
         }
@@ -2705,6 +2754,11 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                 return;
             }
 
+            if (typeof ACCOUNTS_ENABLED !== 'undefined' && ACCOUNTS_ENABLED) {
+                acctLoginFirebase(email, password);
+                return;
+            }
+
             const users = JSON.parse(localStorage.getItem(USERS_DB_KEY) || '[]');
             const found = users.find(u => u.email === email);
 
@@ -2771,6 +2825,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         }
 
         function enterInternalPlatform() {
+            try { const w = document.getElementById('floating-wa'); if (w) w.style.display = 'flex'; } catch (e) {}
             document.getElementById('external-landing-view').classList.add('hidden');
             document.getElementById('internal-platform-wrapper').classList.remove('hidden');
             document.title = 'منصة يسري التعليمية - YOUSRY ACADEMY';
@@ -2844,6 +2899,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         }
 
         function logoutUser() {
+            try { const w = document.getElementById('floating-wa'); if (w) w.style.display = 'none'; } catch (e) {}
             localStorage.removeItem(SESSION_KEY);
             currentUser = null;
             document.body.classList.remove('focus-mode-active');
@@ -4667,9 +4723,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             '7) لو نتايج بحث جوجل رجعت لك: اعتمد عليها في الوقائع الحديثة، واذكر إنها من الويب. لو البحث مارجّعش حاجة مفيدة، قول كده بصراحة.',
             '8) مفيش إجابات جاهزة ولا ردود محفوظة: كل رد يكون مخصوص لسؤاله.',
             '9) متكتبش كود ولا HTML. نص عادي، وتقدر تستخدم **غامق** للنقاط المهمة و«-» للقوايم.',
-            '10) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.',
-            '11) لو جالك صورة: اقرا السؤال اللي فيها واكتبه زي ما هو الأول، وبعدين حله خطوة بخطوة. لو الصورة مش واضحة قول إيه اللي مش واضح بالظبط.',
-            '12) لو جالك تسجيل صوتي: ابدأ بسطر «🎙️ سمعت:» وفيه نص السؤال اللي فهمته من الصوت، وبعدين حله. لو الصوت مش واضح قول كده.'
+            '10) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.'
         ].join('\n');
 
         function aiPickExcerpt(notes, question, limit) {
@@ -4871,21 +4925,11 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             const contents = aiHistory.slice(-AI_MAX_TURNS).map(function (m) {
                 return { role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] };
             });
-            const media = Array.isArray(options.media) ? options.media : [];
-            const hasAudio = media.some(function (m) { return m.kind === 'audio'; });
-            let qText = question;
-            if (!qText) {
-                qText = hasAudio
-                    ? 'اسمع الرسالة الصوتية دي، اكتب نص السؤال اللي فيها، وبعدين حله خطوة بخطوة.'
-                    : 'اقرا السؤال اللي في الصورة، اكتبه زي ما هو، وبعدين حله خطوة بخطوة.';
-            }
-            const ctx = aiBuildContext(qText);
-            const parts = [];
-            media.forEach(function (m) {
-                if (m && m.data && m.mimeType) parts.push({ inlineData: { mimeType: m.mimeType, data: m.data } });
+            const ctx = aiBuildContext(question);
+            contents.push({
+                role: 'user',
+                parts: [{ text: ctx ? question + '\n\n--- سياق من المنصة (لو مفيد) ---\n' + ctx : question }]
             });
-            parts.push({ text: ctx ? qText + '\n\n--- سياق من المنصة (لو مفيد) ---\n' + ctx : qText });
-            contents.push({ role: 'user', parts: parts });
             const body = {
                 systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
                 contents: contents,
@@ -5159,16 +5203,13 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         // ---------- خط الإرسال ----------
         async function aiSubmit(text, forceOpts) {
             const clean = String(text || '').trim();
+            if (!clean || aiBusy) return;
             const opts = forceOpts || {};
-            const media = Array.isArray(opts.media) ? opts.media.filter(Boolean) : [];
-            const hasAudio = media.some(function (m) { return m.kind === 'audio'; });
-            const hasImage = media.some(function (m) { return m.kind === 'image'; });
-            if ((!clean && !media.length) || aiBusy) return;
             const wantSearch = opts.search !== undefined ? !!opts.search : (aiSearchToggleOn() || aiWantsSearch(clean));
-            const wantQuestions = media.length ? false : (opts.questions !== undefined ? !!opts.questions : aiWantsQuestions(clean));
+            const wantQuestions = opts.questions !== undefined ? !!opts.questions : aiWantsQuestions(clean);
             aiBusy = true;
-            aiPushBubble(true, clean || (hasAudio ? '🎙️ رسالة صوتية' : '🖼️ صورة'));
-            const thinking = hasAudio ? '🎧 بسمع الرسالة…' : (hasImage ? '👀 بيقرا الصورة…' : (wantQuestions ? '🧪 بيجهز الأسئلة…' : (wantSearch ? '🔎 بيدور ويجاوب…' : '✍️ بيفكر…')));
+            aiPushBubble(true, clean);
+            const thinking = wantQuestions ? '🧪 بيجهز الأسئلة…' : (wantSearch ? '🔎 بيدور ويجاوب…' : '✍️ بيفكر…');
             const body = aiPushBubble(false, '<p class="text-slate-400 font-bold animate-pulse">' + thinking + '</p>');
             const finish = function (html) {
                 if (body) body.innerHTML = html;
@@ -5182,10 +5223,6 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                 aiBusy = false;
             };
             if (!aiHasModel()) {
-                if (media.length) {
-                    finish(aiNote('الصور والصوت محتاجين مفتاح المساعد — حطّه من ⚙️ إعدادات المساعد الأول.'));
-                    return;
-                }
                 finish(aiCannedAnswer(clean) + aiNote('المساعد محتاج مفتاح عشان يجاوب على أي سؤال ويحل مسائل. دلوقتي هو شغال على مكتبة المنصة الثابتة بس — حط المفتاح من ⚙️ إعدادات المساعد.'));
                 return;
             }
@@ -5196,8 +5233,8 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                     finish(aiQuestionsHTML(pack));
                     return;
                 }
-                const res = await aiAskModel(clean, { search: wantSearch, media: media });
-                aiHistory.push({ role: 'user', text: clean || (hasAudio ? '[رسالة صوتية]' : '[صورة]') });
+                const res = await aiAskModel(clean, { search: wantSearch });
+                aiHistory.push({ role: 'user', text: clean });
                 aiHistory.push({ role: 'model', text: res.text });
                 if (aiHistory.length > AI_MAX_TURNS * 2) aiHistory = aiHistory.slice(-AI_MAX_TURNS * 2);
                 let html = aiRender(res.text);
@@ -5210,502 +5247,8 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                 finish(html);
             } catch (err) {
                 const why = escapeHTML((err && err.message) ? err.message : 'خطأ');
-                if (media.length) finish(aiNote('المساعد مردّش (' + why + '). جرّب تبعتها تاني.'));
-                else finish(aiCannedAnswer(clean) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
+                finish(aiCannedAnswer(clean) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
             }
-        }
-
-        // =====================================================================
-        // 📷 الصور و🎤 الصوت في المساعد
-        // =====================================================================
-        let aiPendingImage = null;
-        let aiRec = null, aiRecChunks = [], aiRecStream = null, aiRecTimer = null, aiRecSecs = 0, aiRecCancel = false;
-
-        function aiPickImage() {
-            const el = document.getElementById('ai-image-input');
-            if (el) { el.value = ''; el.click(); }
-        }
-
-        function aiB64FromBytes(u8) {
-            let out = '';
-            const CH = 0x8000;
-            for (let i = 0; i < u8.length; i += CH) out += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
-            return btoa(out);
-        }
-
-        function aiShowAttach(url) {
-            const box = document.getElementById('ai-attach-preview');
-            const img = document.getElementById('ai-attach-thumb');
-            if (img) img.src = url || '';
-            if (box) { box.classList.remove('hidden'); box.classList.add('flex'); }
-        }
-
-        function aiClearImage() {
-            aiPendingImage = null;
-            const box = document.getElementById('ai-attach-preview');
-            if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
-            const img = document.getElementById('ai-attach-thumb');
-            if (img) img.src = '';
-            const el = document.getElementById('ai-image-input');
-            if (el) el.value = '';
-        }
-
-        function aiImageFromFile(file) {
-            return new Promise(function (resolve, reject) {
-                if (!file) { reject(new Error('مفيش صورة')); return; }
-                const isImg = /^image\//.test(file.type || '') || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '');
-                if (!isImg) { reject(new Error('ده مش ملف صورة')); return; }
-                if (file.size > 18 * 1024 * 1024) { reject(new Error('الصورة كبيرة أوي — صورها تاني بجودة أقل')); return; }
-                const raw = new FileReader();
-                raw.onerror = function () { reject(new Error('مش عارف أقرا الصورة')); };
-                raw.onload = function () {
-                    const img = new Image();
-                    img.onerror = function () {
-                        const fr2 = new FileReader();
-                        fr2.onload = function () {
-                            const b64 = String(fr2.result || '').split(',')[1] || '';
-                            if (!b64) { reject(new Error('مش عارف أقرا الصورة')); return; }
-                            resolve({ kind: 'image', mimeType: file.type || 'image/jpeg', data: b64, preview: URL.createObjectURL(file) });
-                        };
-                        fr2.onerror = function () { reject(new Error('مش عارف أقرا الصورة')); };
-                        fr2.readAsDataURL(file);
-                    };
-                    img.onload = function () {
-                        try {
-                            let w = img.width || 0, h = img.height || 0;
-                            const MAX = 1400;
-                            if (Math.max(w, h) > MAX) { const k = MAX / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
-                            const cv = document.createElement('canvas');
-                            cv.width = w || 800; cv.height = h || 800;
-                            const cx = cv.getContext('2d');
-                            cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
-                            cx.drawImage(img, 0, 0, cv.width, cv.height);
-                            let url = cv.toDataURL('image/jpeg', 0.85);
-                            if (url.length > 1600000) url = cv.toDataURL('image/jpeg', 0.7);
-                            resolve({ kind: 'image', mimeType: 'image/jpeg', data: url.split(',')[1] || '', preview: url });
-                        } catch (e) { reject(new Error('مش عارف أجهز الصورة')); }
-                    };
-                    img.src = String(raw.result || '');
-                };
-                raw.readAsDataURL(file);
-            });
-        }
-
-        async function aiImagePicked(e) {
-            const input = e && e.target;
-            const file = input && input.files && input.files[0];
-            if (!file) return;
-            try {
-                const img = await aiImageFromFile(file);
-                aiPendingImage = img;
-                aiShowAttach(img.preview);
-                showToast('الصورة جاهزة — اكتب سؤالك وابعتها', '📷');
-            } catch (err) {
-                showToast((err && err.message) || 'مش عارف أقرا الصورة', '⚠️');
-            } finally { if (input) input.value = ''; }
-        }
-
-        function aiFmtTime(sec) {
-            const m = Math.floor(sec / 60), r = sec % 60;
-            return m + ':' + (r < 10 ? '0' : '') + r;
-        }
-
-        async function aiToggleMic() {
-            if (aiRec && aiRec.state === 'recording') { aiStopRec(true); return; }
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-                showToast('المتصفح ده مش بيسجل صوت. جرّب Chrome على أندرويد', '⚠️');
-                return;
-            }
-            try {
-                aiRecStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
-            } catch (err) {
-                showToast('محتاج إذن الميكروفون عشان يسمعك', '🎤');
-                return;
-            }
-            let mime = '';
-            ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].forEach(function (m) {
-                if (!mime && window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime = m;
-            });
-            try { aiRec = mime ? new MediaRecorder(aiRecStream, { mimeType: mime }) : new MediaRecorder(aiRecStream); }
-            catch (e2) { showToast('مش عارف أبدأ التسجيل', '⚠️'); aiReleaseStream(); return; }
-            aiRecChunks = []; aiRecSecs = 0; aiRecCancel = false;
-            aiRec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) aiRecChunks.push(ev.data); };
-            aiRec.onstop = function () { aiFinishRec(); };
-            try { aiRec.start(); } catch (e3) { showToast('مش عارف أبدأ التسجيل', '⚠️'); aiReleaseStream(); return; }
-            const bar = document.getElementById('ai-rec-bar');
-            if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
-            const mb = document.getElementById('ai-mic-btn');
-            if (mb) { mb.style.background = '#f43f5e'; mb.style.color = '#fff'; }
-            aiRecTimer = setInterval(function () {
-                aiRecSecs++;
-                const t = document.getElementById('ai-rec-timer');
-                if (t) t.textContent = aiFmtTime(aiRecSecs);
-                if (aiRecSecs >= 90) aiStopRec(true);
-            }, 1000);
-        }
-
-        function aiReleaseStream() {
-            try { if (aiRecStream) aiRecStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-            aiRecStream = null;
-        }
-
-        function aiHideRecBar() {
-            const bar = document.getElementById('ai-rec-bar');
-            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
-            const t = document.getElementById('ai-rec-timer');
-            if (t) t.textContent = '0:00';
-            const mb = document.getElementById('ai-mic-btn');
-            if (mb) { mb.style.background = ''; mb.style.color = ''; }
-            if (aiRecTimer) { clearInterval(aiRecTimer); aiRecTimer = null; }
-        }
-
-        function aiStopRec(send) {
-            aiRecCancel = !send;
-            if (aiRec && aiRec.state === 'recording') { try { aiRec.stop(); } catch (e) { aiHideRecBar(); aiReleaseStream(); } }
-            else { aiHideRecBar(); aiReleaseStream(); }
-        }
-
-        function aiCancelRec() { aiStopRec(false); showToast('اتلغى التسجيل', '🗑️'); }
-
-        async function aiAudioToWav(blob) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return null;
-            const ab = await blob.arrayBuffer();
-            const ctx = new Ctx();
-            let buf;
-            try { buf = await new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); }
-            catch (e) { try { ctx.close(); } catch (e2) {} return null; }
-            const rate = 16000;
-            const chs = buf.numberOfChannels;
-            const ratio = buf.sampleRate / rate;
-            const outLen = Math.max(1, Math.floor(buf.length / ratio));
-            const data = [];
-            for (let c = 0; c < chs; c++) data.push(buf.getChannelData(c));
-            const pcm = new Int16Array(outLen);
-            for (let i = 0; i < outLen; i++) {
-                const pos = i * ratio, i0 = Math.floor(pos), i1 = Math.min(i0 + 1, buf.length - 1), f = pos - i0;
-                let v = 0;
-                for (let c = 0; c < chs; c++) v += data[c][i0] * (1 - f) + data[c][i1] * f;
-                v = v / chs;
-                v = v < -1 ? -1 : (v > 1 ? 1 : v);
-                pcm[i] = v < 0 ? v * 0x8000 : v * 0x7FFF;
-            }
-            const bytes = new Uint8Array(44 + pcm.length * 2);
-            const dv = new DataView(bytes.buffer);
-            function ws(off, str) { for (let i = 0; i < str.length; i++) bytes[off + i] = str.charCodeAt(i); }
-            ws(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
-            dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-            dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-            ws(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
-            bytes.set(new Uint8Array(pcm.buffer), 44);
-            try { ctx.close(); } catch (e) {}
-            return { kind: 'audio', mimeType: 'audio/wav', data: aiB64FromBytes(bytes) };
-        }
-
-        async function aiFinishRec() {
-            aiHideRecBar();
-            const chunks = aiRecChunks.slice();
-            aiRecChunks = [];
-            const rec = aiRec;
-            aiRec = null;
-            const type = (rec && rec.mimeType) || 'audio/webm';
-            aiReleaseStream();
-            if (aiRecCancel || !chunks.length) return;
-            const blob = new Blob(chunks, { type: type });
-            if (blob.size < 1200) { showToast('التسجيل قصير أوي — جرّب تاني', '🎤'); return; }
-            const clean = type.split(';')[0].trim();
-            const ok = ['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mp3', 'audio/mpeg'].indexOf(clean) !== -1;
-            try {
-                let media;
-                if (ok) {
-                    const buf = await blob.arrayBuffer();
-                    media = { kind: 'audio', mimeType: clean, data: aiB64FromBytes(new Uint8Array(buf)) };
-                } else {
-                    media = await aiAudioToWav(blob);
-                    if (!media) throw new Error('صيغة الصوت مش مدعومة على المتصفح ده');
-                }
-                aiSubmit('', { media: [media] });
-            } catch (err) {
-                showToast((err && err.message) || 'مش عارف أجهز الصوت', '⚠️');
-            }
-        }
-
-        // =====================================================================
-        // 🔐 لوحة الأدمن (5 ضغطات على اللوجو) + الألوان + أبيض وأسود
-        // =====================================================================
-        const ADM_STORE = 'yousry_admin_cfg_v1';
-        const ADM_PIN_KEY = 'yousry_admin_pin_v1';
-        const ADM_BW_KEY = 'yousry_bw_mode';
-        const ADM_PIN_DEFAULT = '1212';
-        const ADM_THEME_DEFAULT = '{"b":"#070b09","p":"#22c55e","s":"#14b8a6","t":"#e8f3ec","m":1}';
-        let admCfg = { b: '', p: '', s: '', t: '', m: 1 };
-
-        function admHex2Rgb(hex) {
-            const h = String(hex || '').replace('#', '');
-            if (h.length !== 6) return { r: 16, g: 185, b: 129 };
-            return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
-        }
-        function admRgb2Hsl(r, g, b) {
-            r /= 255; g /= 255; b /= 255;
-            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-            let h = 0, sa = 0, l = (mx + mn) / 2;
-            if (d) {
-                sa = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-                if (mx === r) h = ((g - b) / d) % 6;
-                else if (mx === g) h = (b - r) / d + 2;
-                else h = (r - g) / d + 4;
-                h *= 60; if (h < 0) h += 360;
-            }
-            return { h: h, s: sa, l: l };
-        }
-        function admHsl2Rgb(h, sa, l) {
-            h = ((h % 360) + 360) % 360;
-            const c = (1 - Math.abs(2 * l - 1)) * sa;
-            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-            const m = l - c / 2;
-            let r = 0, g = 0, b = 0;
-            if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
-            else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
-            return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
-        }
-        const ADM_L = { 50: 0.965, 100: 0.93, 200: 0.86, 300: 0.76, 400: 0.64, 500: 0.52, 600: 0.44, 700: 0.37, 800: 0.30, 900: 0.24, 950: 0.14 };
-        const ADM_KEYS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
-        function admRamp(hex) {
-            const rgb = admHex2Rgb(hex);
-            const hsl = admRgb2Hsl(rgb.r, rgb.g, rgb.b);
-            const out = {};
-            ADM_KEYS.forEach(function (k) {
-                const c = admHsl2Rgb(hsl.h, Math.min(1, hsl.s * 1.05), ADM_L[k]);
-                out[k] = c.r + ' ' + c.g + ' ' + c.b;
-            });
-            return out;
-        }
-
-        function admLoad() {
-            let raw = null;
-            try { raw = JSON.parse(localStorage.getItem(ADM_STORE) || 'null'); } catch (e) {}
-            if (!raw && ADM_THEME_DEFAULT) { try { raw = JSON.parse(ADM_THEME_DEFAULT); } catch (e) {} }
-            if (raw && typeof raw === 'object') {
-                if (typeof raw.b === 'string') admCfg.b = raw.b;
-                if (typeof raw.p === 'string') admCfg.p = raw.p;
-                if (typeof raw.s === 'string') admCfg.s = raw.s;
-                if (typeof raw.t === 'string') admCfg.t = raw.t;
-                if (raw.m === 0 || raw.m === 1) admCfg.m = raw.m;
-            }
-            if (!admCfg.s) admCfg.s = '#f59e0b';
-        }
-
-        function admApply() {
-            const root = document.documentElement;
-            if (admCfg.p) {
-                const r = admRamp(admCfg.p);
-                ADM_KEYS.forEach(function (k) { root.style.setProperty('--brand-' + k, r[k]); });
-            } else {
-                ADM_KEYS.forEach(function (k) { root.style.removeProperty('--brand-' + k); });
-            }
-            const r2 = admRamp(admCfg.s || '#f59e0b');
-            ADM_KEYS.forEach(function (k) { root.style.setProperty('--brand2-' + k, r2[k]); });
-            root.setAttribute('data-adm-sec', '1');
-            if (admCfg.b) {
-                const base = admHex2Rgb(admCfg.b);
-                root.style.setProperty('--adm-bg', base.r + ' ' + base.g + ' ' + base.b);
-                const mix = function (t) {
-                    const f = function (v) { return Math.round(v + (255 - v) * t); };
-                    return f(base.r) + ' ' + f(base.g) + ' ' + f(base.b);
-                };
-                root.style.setProperty('--adm-bg-950', mix(0.015));
-                root.style.setProperty('--adm-bg-900', mix(0.035));
-                root.style.setProperty('--adm-bg-850', mix(0.055));
-                root.style.setProperty('--adm-bg-800', mix(0.08));
-                root.setAttribute('data-adm-bg', '1');
-            } else root.removeAttribute('data-adm-bg');
-            if (admCfg.t) {
-                const tb = admHex2Rgb(admCfg.t);
-                root.style.setProperty('--adm-text', tb.r + ' ' + tb.g + ' ' + tb.b);
-                root.setAttribute('data-adm-text', '1');
-            } else root.removeAttribute('data-adm-text');
-            root.classList.toggle('adm-motion-off', admCfg.m === 0);
-        }
-
-        function admBWOn() { try { return localStorage.getItem(ADM_BW_KEY) === '1'; } catch (e) { return false; } }
-        function admApplyBW() {
-            const on = admBWOn();
-            document.documentElement.classList.toggle('bw-mode', on);
-            const ic = document.getElementById('bw-toggle-icon');
-            if (ic) ic.textContent = on ? '🎨' : '⚫';
-        }
-        function admToggleBW() {
-            try { localStorage.setItem(ADM_BW_KEY, admBWOn() ? '0' : '1'); } catch (e) {}
-            admApplyBW();
-            showToast(admBWOn() ? 'المنصة بقت أبيض وأسود' : 'رجعت الألوان', admBWOn() ? '⚫' : '🎨');
-        }
-
-        let admTaps = 0, admTapTimer = null;
-        function admTap() {
-            admTaps++;
-            if (admTapTimer) clearTimeout(admTapTimer);
-            admTapTimer = setTimeout(function () { admTaps = 0; }, 2200);
-            if (admTaps >= 5) { admTaps = 0; admOpenModal(); }
-        }
-        function admPinStored() { try { return localStorage.getItem(ADM_PIN_KEY) || ADM_PIN_DEFAULT; } catch (e) { return ADM_PIN_DEFAULT; } }
-        function admOpenModal() {
-            const m = document.getElementById('adm-modal');
-            if (!m) return;
-            m.classList.remove('hidden');
-            const isOpen = document.body.classList.contains('adm-open');
-            const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
-            if (pv) pv.classList.toggle('hidden', isOpen);
-            if (qv) qv.classList.toggle('hidden', !isOpen);
-            const err = document.getElementById('adm-pin-err');
-            if (err) err.classList.add('hidden');
-            const inp = document.getElementById('adm-pin-input');
-            if (inp && !isOpen) { inp.value = ''; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120); }
-            if (isOpen) admFillPanel();
-        }
-        function admCloseModal() { const m = document.getElementById('adm-modal'); if (m) m.classList.add('hidden'); }
-        function admTryPin() {
-            const inp = document.getElementById('adm-pin-input');
-            const v = ((inp && inp.value) || '').trim();
-            if (v && v === admPinStored()) {
-                document.body.classList.add('adm-open');
-                const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
-                if (pv) pv.classList.add('hidden');
-                if (qv) qv.classList.remove('hidden');
-                admFillPanel();
-                showToast('أهلاً يا هندسة — لوحة الأدمن اتفتحت', '👑');
-            } else {
-                const err = document.getElementById('adm-pin-err');
-                if (err) err.classList.remove('hidden');
-                if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
-            }
-        }
-        function admFillPanel() {
-            const set = function (id, val) { const el = document.getElementById(id); if (el && val) el.value = val; };
-            set('adm-c-bg', admCfg.b || '#060a12');
-            set('adm-c-primary', admCfg.p || '#10b981');
-            set('adm-c-secondary', admCfg.s || '#f59e0b');
-            set('adm-c-text', admCfg.t || '#f1f5f9');
-            const mo = document.getElementById('adm-motion-toggle');
-            if (mo) mo.checked = admCfg.m !== 0;
-        }
-        function admPick(key, value) {
-            if (key === 'm') admCfg.m = value ? 1 : 0;
-            else admCfg[key] = value;
-            admApply();
-        }
-        function admSave() {
-            try { localStorage.setItem(ADM_STORE, JSON.stringify(admCfg)); } catch (e) {}
-            admApply();
-            const code = JSON.stringify({ b: admCfg.b || '', p: admCfg.p || '', s: admCfg.s || '', t: admCfg.t || '', m: admCfg.m ? 1 : 0 });
-            const box = document.getElementById('adm-code-box');
-            const ta = document.getElementById('adm-code');
-            if (ta) ta.value = code;
-            if (box) box.classList.remove('hidden');
-            showToast('الألوان اتحفظت على الجهاز ده', '🎨');
-        }
-        function admReset() {
-            admCfg = { b: '', p: '', s: '#f59e0b', t: '', m: 1 };
-            try { localStorage.removeItem(ADM_STORE); } catch (e) {}
-            admApply(); admFillPanel();
-            const box = document.getElementById('adm-code-box');
-            if (box) box.classList.add('hidden');
-            showToast('رجعت الألوان الأصلية', '↩️');
-        }
-        function admCopyCode() {
-            const ta = document.getElementById('adm-code');
-            if (!ta || !ta.value) return;
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value);
-                else { ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', 'readonly'); }
-                showToast('الكود اتنسخ', '📋');
-            } catch (e) { try { ta.select(); } catch (e2) {} }
-        }
-        function admChangePin() {
-            const inp = document.getElementById('adm-pin-new');
-            const v = ((inp && inp.value) || '').trim();
-            if (v.length < 3) { showToast('خليه 3 أرقام على الأقل', '⚠️'); return; }
-            try { localStorage.setItem(ADM_PIN_KEY, v); } catch (e) {}
-            if (inp) inp.value = '';
-            showToast('الرقم السري اتغير', '🔑');
-        }
-
-        // =====================================================================
-        // حسابات المستخدمين (معطّلة دلوقتي — ACCOUNTS_ENABLED = false)
-        // =====================================================================
-        const ACCOUNTS_ENABLED = false;
-        const ACCT_KEY = 'yousry_accounts_v1';
-
-        function acctAll() {
-            try {
-                const d = JSON.parse(localStorage.getItem(ACCT_KEY) || '{}');
-                return (d && Array.isArray(d.list)) ? d.list : [];
-            } catch (e) { return []; }
-        }
-        function acctSave(list) {
-            try { localStorage.setItem(ACCT_KEY, JSON.stringify({ list: list })); return true; }
-            catch (e) { return false; }
-        }
-        function acctHash(p) {
-            let h = 5381;
-            const t = 'ysr::' + String(p || '');
-            for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
-            return 'h' + (h >>> 0).toString(36);
-        }
-        function acctOpen() {
-            if (!ACCOUNTS_ENABLED) { showToast('التسجيل مقفول دلوقتي', '🔒'); return; }
-            const m = document.getElementById('acct-modal');
-            if (!m) return;
-            m.classList.remove('hidden');
-            const f = document.getElementById('acct-form-view');
-            const p = document.getElementById('acct-pending-view');
-            if (f) f.classList.remove('hidden');
-            if (p) p.classList.add('hidden');
-            const e = document.getElementById('acct-err');
-            if (e) e.classList.add('hidden');
-        }
-        function acctClose() {
-            const m = document.getElementById('acct-modal');
-            if (m) m.classList.add('hidden');
-        }
-        function acctSubmit() {
-            if (!ACCOUNTS_ENABLED) return;
-            const g = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
-            const name = g('acct-name'), email = g('acct-email'), phone = g('acct-phone');
-            const passEl = document.getElementById('acct-pass');
-            const pass = passEl ? passEl.value : '';
-            const err = document.getElementById('acct-err');
-            const fail = function (msg) { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
-            if (name.length < 3) { fail('اكتب اسمك بالكامل'); return; }
-            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { fail('الإيميل مش مظبوط'); return; }
-            if (!/^[0-9+\s-]{8,}$/.test(phone)) { fail('رقم الموبايل مش مظبوط'); return; }
-            if (pass.length < 6) { fail('كلمة السر 6 حروف على الأقل'); return; }
-            const list = acctAll();
-            if (list.some(function (a) { return a.email && a.email.toLowerCase() === email.toLowerCase(); })) { fail('الإيميل ده مسجل قبل كده'); return; }
-            list.push({ id: 'acc' + Date.now().toString(36), name: name, email: email, phone: phone, pass: acctHash(pass), status: 'pending', at: Date.now() });
-            if (!acctSave(list)) { fail('مش قادر أحفظ على الجهاز'); return; }
-            const f = document.getElementById('acct-form-view');
-            const p = document.getElementById('acct-pending-view');
-            if (f) f.classList.add('hidden');
-            if (p) p.classList.remove('hidden');
-        }
-        function acctLogin(email, pass) {
-            if (!ACCOUNTS_ENABLED) return false;
-            const a = acctAll().filter(function (x) { return x.email && x.email.toLowerCase() === String(email || '').toLowerCase(); })[0];
-            if (!a || a.pass !== acctHash(pass)) { showToast('الإيميل أو كلمة السر غلط', '⚠️'); return false; }
-            if (a.status !== 'approved') { showToast('حسابك لسه قيد الموافقة', '⏳'); return false; }
-            try { localStorage.setItem('yousry_acct_session_v1', JSON.stringify({ id: a.id, name: a.name, email: a.email, at: Date.now() })); } catch (e) {}
-            return true;
-        }
-        function acctApprove(email) {
-            const list = acctAll();
-            list.forEach(function (a) { if (a.email && a.email.toLowerCase() === String(email || '').toLowerCase()) a.status = 'approved'; });
-            acctSave(list);
-        }
-
-        function admInit() {
-            admLoad(); admApply(); admApplyBW();
-            const z = document.getElementById('adm-tap-zone');
-            if (z) z.addEventListener('click', admTap);
         }
 
         function sendAIMessage(e) {
@@ -5713,11 +5256,9 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             const inp = document.getElementById('ai-user-input');
             if (!inp) return;
             const text = inp.value.trim();
-            const media = [];
-            if (aiPendingImage) { media.push(aiPendingImage); aiClearImage(); }
-            if (!text && !media.length) return;
+            if (!text) return;
             inp.value = '';
-            aiSubmit(text, { media: media });
+            aiSubmit(text);
         }
 
         function triggerAIPreset(type) {
@@ -5830,7 +5371,6 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         aiRefreshStatus();
         aiResetCfgStatus();
         setTimeout(aiRefreshStatus, 1200);
-        admInit();
 
         function applyAIPlanToToday() {
             const todayName = DAYS_LIST[new Date().getDay()] || 'الأحد';
@@ -6012,7 +5552,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             if (isUserAdmin()) {
                 openSocialLinksModal();
             } else {
-                window.open('https://wa.me/201107587117?s=t', '_blank');
+                window.open('https://wa.me/201152633486?s=t', '_blank');
             }
         }
         function openSocialLinksModal() {
@@ -6058,7 +5598,8 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
     <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getDatabase, ref, set, push, remove, update, onValue, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getDatabase, ref, set, push, remove, update, onValue, off, get } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD375zj4KGittFjn7YEWgnWNScHCJ05zog",
@@ -6071,7 +5612,20 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             measurementId: "G-EDETBCNDLG"
         };
 
-        const myDeviceId = localStorage.getItem('yousry_academy_device_id_v1') || 'DEV-LOCAL';
+        let myDeviceId = localStorage.getItem('yousry_academy_device_id_v1') || 'DEV-LOCAL';
+        window.__ysrSetDeviceId = function (uid) {
+            if (!uid) return false;
+            try {
+                if (localStorage.getItem('yousry_academy_device_id_v1') === uid && myDeviceId === uid) return false;
+                localStorage.setItem('yousry_academy_device_id_v1', uid);
+                myDeviceId = uid;
+                ['current-device-id-badge', 'welcome-modal-device'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = uid;
+                });
+                return true;
+            } catch (e) { return false; }
+        };
         let activeAppPage = 'study';
         let fixedAccountName = 'يسري خالد عيد';
         let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || 'يسري خالد عيد';
@@ -7600,6 +7154,28 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             try {
                 const app = initializeApp(firebaseConfig);
                 rtdb = getDatabase(app);
+                // -------- الحسابات: Firebase Auth + RTDB --------
+                try {
+                    const fbAuth = getAuth(app);
+                    setPersistence(fbAuth, browserLocalPersistence).catch(function () {});
+                    window.__ysrApi = {
+                        auth: fbAuth, db: rtdb,
+                        createUserWithEmailAndPassword: createUserWithEmailAndPassword,
+                        signInWithEmailAndPassword: signInWithEmailAndPassword,
+                        signOut: signOut, onAuthStateChanged: onAuthStateChanged,
+                        ref: ref, set: set, update: update, get: get, onValue: onValue
+                    };
+                    onAuthStateChanged(fbAuth, function (u) {
+                        try { window.dispatchEvent(new CustomEvent('ysr-auth', { detail: { uid: u ? u.uid : null } })); } catch (e) {}
+                        try {
+                            if (u && u.uid && typeof currentUser !== 'undefined' && currentUser && currentUser.name
+                                && typeof window.__ysrSetDeviceId === 'function') {
+                                window.__ysrSetDeviceId(u.uid);
+                            }
+                        } catch (e) {}
+                    });
+                } catch (e) { console.warn('auth init', e); }
+
 
                 const connectedRef = ref(rtdb, '.info/connected');
                 onValue(connectedRef, (snap) => {
@@ -7640,7 +7216,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         window.allCodes = {};
         window.__deletedCourseIds = window.__deletedCourseIds || new Set();
         window.__devFilter = 'all';
-        const ADMIN_WA = '201107587117';
+        const ADMIN_WA = '201152633486';
 
         function v2Toast(msg, icon) { try { showToast(msg, icon || '✨'); } catch (e) { alert(msg); } }
         function v2Cloud() {
@@ -8141,7 +7717,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         // v3: تعديل الكورسات + مسح الدروس + إضافة درس لكورس + أرقام فودافون كاش وواتساب
         // =====================================================================
         const PAYMENT_WALLET_NUMBERS = ['01107587117'];
-        const SUPPORT_WA_NUMBER = '201107587117';
+        const SUPPORT_WA_NUMBER = '201152633486';
         let editingCourseId = null;
 
         // تحديث نافذة الاشتراك بكود لتشمل أرقام فودافون كاش + زر تواصل واتساب مباشر
@@ -8157,7 +7733,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                     ? `أهلاً أ/ يسري، عايز أشترك في كورس "${c.title}" (${c.priceAmount || 0} جنيه) وحوّلت على فودافون كاش. اسمي: ${currentUser ? currentUser.name : ''}`
                     : 'أهلاً أ/ يسري، عايز كود تفعيل اشتراك الكورس';
                 waLink.href = `https://wa.me/${SUPPORT_WA_NUMBER}?text=${encodeURIComponent(msg)}`;
-                waLink.innerHTML = '💬 تواصل واتساب مباشر (01107587117)';
+                waLink.innerHTML = '💬 تواصل واتساب مباشر';
             }
             if (!document.getElementById('redeem-vodafone-box')) {
                 const infoCard = modal.querySelector('.bg-amber-500\\/10');
@@ -8546,7 +8122,14 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
 
 
     <!-- زر الواتساب العائم للتواصل المباشر مع باشمهندس يسري خالد -->
-    <a href="https://wa.me/201107587117?s=t" target="_blank" rel="noopener noreferrer" title="تواصل مع دعم باشمهندس يسري خالد عبر واتساب" class="floating-wa-btn">
+    <!-- دايرة المساعد الذكي العايمة -->
+    <div id="ai-fab-bubble" class="ai-fab-bubble" style="display:none">
+        <span class="ai-bub-close" onclick="hideAiBubble()">✕</span>
+        مرحبا يا حماده، نقدر نساعدك ازاي؟
+    </div>
+    <button id="ai-fab" onclick="openAssistantFab()" class="ai-fab" title="مساعد يسري" aria-label="مساعد يسري"><svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.6-3.8 6.5-8.5 6.5-1 0-2-.1-2.9-.4L4 20l1.2-3.3A6.3 6.3 0 0 1 3.5 12.2C3.5 8.6 7.3 5.7 12 5.7s8.5 2.9 8.5 6.5z"/><path d="M12 8.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></button>
+
+    <a id="floating-wa" href="https://wa.me/201152633486?s=t" target="_blank" rel="noopener noreferrer" title="تواصل مع دعم باشمهندس يسري خالد عبر واتساب" class="floating-wa-btn" style="display:none">
         <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/><path d="M12 2C6.486 2 2 6.486 2 12c0 1.825.494 3.535 1.352 5.008L2 22l5.125-1.344A9.946 9.946 0 0 0 12 22c5.514 0 10-4.486 10-10S17.514 2 12 2zm0 18c-1.576 0-3.05-.456-4.296-1.242l-.308-.194-3.194.838.853-3.112-.201-.32A7.956 7.956 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
     </a>
 
@@ -8627,7 +8210,7 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
     };
     var DEFAULT_BOOKS = ['الامتحان', 'الوافي', 'التفوق'];
     var COUNTS = [30, 40, 50, 100, 200];
-    var WA_LINK = 'https://wa.me/201107587117';
+    var WA_LINK = 'https://wa.me/201152633486';
 
     var sel = { subject: null, books: [], unitName: null, lessonName: null };
     var step = 1;
@@ -9313,10 +8896,34 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
 
 
 <script>
+
 /* =====================================================================
-   سجل المحذوفات (tombstones): أي حاجة المستخدم يمسحها تفضل ممسوحة بعد
-   إعادة تحميل الصفحة، ومترجعش من البنك الافتراضي اللي جوه الملف.
+   أضف أسئلة من كتبك — تخزين محلي على الجهاز (localStorage)
+   لا يُكتب أي سؤال في الملف المنشور. الأسئلة المحلية تُدمج مع بنك المنهج
+   داخل منشئ الامتحانات، وامتحان واحد يسحب من الاثنين.
    ===================================================================== */
+(function () {
+    'use strict';
+    var KEY = 'yousry_custom_bank_v1';
+    var LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+    function el(tag, cls, txt) {
+        var d = document.createElement(tag);
+        if (cls) d.className = cls;
+        if (txt !== undefined && txt !== null) d.textContent = txt;
+        return d;
+    }
+    function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function loadCustom() {
+        try {
+            var raw = localStorage.getItem(KEY);
+            if (!raw) return [];
+            var d = JSON.parse(raw);
+            return (d && Array.isArray(d.books)) ? d.books : [];
+        } catch (e) { return []; }
+    }
 window.ysrTomb = (function () {
     var KEY = 'yousry_tombstones_v1';
     var mem = null;
@@ -9356,36 +8963,7 @@ window.ysrTomb = (function () {
     }
     return { mark: mark, unmark: unmark, has: has, list: list, qid: qid };
 })();
-</script>
-<script>
 
-/* =====================================================================
-   أضف أسئلة من كتبك — تخزين محلي على الجهاز (localStorage)
-   لا يُكتب أي سؤال في الملف المنشور. الأسئلة المحلية تُدمج مع بنك المنهج
-   داخل منشئ الامتحانات، وامتحان واحد يسحب من الاثنين.
-   ===================================================================== */
-(function () {
-    'use strict';
-    var KEY = 'yousry_custom_bank_v1';
-    var LETTERS = ['أ', 'ب', 'ج', 'د'];
-
-    function el(tag, cls, txt) {
-        var d = document.createElement(tag);
-        if (cls) d.className = cls;
-        if (txt !== undefined && txt !== null) d.textContent = txt;
-        return d;
-    }
-    function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-    function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-
-    function loadCustom() {
-        try {
-            var raw = localStorage.getItem(KEY);
-            if (!raw) return [];
-            var d = JSON.parse(raw);
-            return (d && Array.isArray(d.books)) ? d.books : [];
-        } catch (e) { return []; }
-    }
     function saveCustom(books) {
         try {
             // أي سؤال موجود دلوقتي في البنك المحلي بيطلع من سجل المحذوفات
@@ -9399,9 +8977,7 @@ window.ysrTomb = (function () {
                         });
                     });
                 });
-            }
-            localStorage.setItem(KEY, JSON.stringify({ books: books }));
-        }
+            } localStorage.setItem(KEY, JSON.stringify({ books: books })); }
         catch (e) { alert('مش قادر أحفظ على الجهاز. المساحة ممتلئة؟'); return; }
         sync();
         renderList();
@@ -9412,7 +8988,9 @@ window.ysrTomb = (function () {
         (list || []).forEach(function (b) {
             if (!b) return;
             (b.units || []).forEach(function (u) {
+                if (!u) return;
                 (u.lessons || []).forEach(function (l) {
+                    if (!l) return;
                     l.questions = (l.questions || []).filter(function (q) {
                         if (!q) return false;
                         return !T.has('q', q.id || T.qid(q));
@@ -9425,12 +9003,10 @@ window.ysrTomb = (function () {
 
     function sync() {
         if (!window.EXAM_BANK_DATA || !Array.isArray(window.EXAM_BANK_DATA.books)) window.EXAM_BANK_DATA = { books: [] };
-        var def = window.EXAM_BANK_DATA.books.filter(function (b) { return !(b && b.custom); });
-        prune(def);
-        var custom = prune(loadCustom());
-        window.EXAM_BANK_DATA.books = def.concat(custom);
+        window.EXAM_BANK_DATA.books = window.EXAM_BANK_DATA.books.filter(function (b) { return !(b && b.custom); });
+        loadCustom().forEach(function (b) { window.EXAM_BANK_DATA.books.push(b); });
+        prune(window.EXAM_BANK_DATA.books);
     }
-    window.ysrSyncBank = sync;
 
     function subjects() {
         var out = [];
@@ -9761,10 +9337,35 @@ window.ysrTomb = (function () {
 })();
 
 </script>
-<script>
-window.addEventListener('DOMContentLoaded', function () {
-    setTimeout(function () { try { if (window.ysrSyncBank) window.ysrSyncBank(); } catch (e) {} }, 60);
-});
-</script>
+
+    <!-- لوحة الأدمن المخفية (5 دوسات على اللوجو) -->
+    <div id="adm-modal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-midnight-900 border border-brand-500/35 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl my-auto">
+            <div class="bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 p-4 text-white flex items-center justify-between">
+                <h3 class="text-sm font-black">👑 لوحة الأدمن</h3>
+                <button onclick="admCloseModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-black cursor-pointer">✕</button>
+            </div>
+            <div id="adm-pin-view" class="p-5 space-y-3">
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 text-center leading-relaxed">اكتب الرقم السري عشان تفتح لوحة التحكم.</p>
+                <input id="adm-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-center text-lg font-black tracking-[0.4em] focus:outline-none focus:border-brand-500">
+                <p id="adm-pin-err" class="text-[11px] font-bold text-rose-500 text-center hidden">الرقم غلط</p>
+                <button onclick="admTryPin()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">دخول</button>
+            </div>
+            <div id="adm-panel-view" class="hidden p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[12px] font-black text-slate-600 dark:text-slate-300">👥 الحسابات والموافقة</span>
+                    <button onclick="admLoadUsers()" class="text-[11px] font-black text-brand-500 cursor-pointer">تحديث ↻</button>
+                </div>
+                <div id="adm-users-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                    <label class="block text-[11px] font-black text-slate-500 dark:text-slate-400">تغيير الرقم السري</label>
+                    <div class="flex gap-2">
+                        <input id="adm-pin-new" type="password" inputmode="numeric" autocomplete="off" placeholder="رقم جديد (4-8 أرقام)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                        <button onclick="admChangePin()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">حفظ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

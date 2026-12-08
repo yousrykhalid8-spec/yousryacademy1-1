@@ -811,8 +811,24 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-black text-sm shadow-lg shadow-brand-600/30 transition cursor-pointer">
                         تسجيل الدخول الآن 🔓
                     </button>
+                    <button type="button" onclick="ysrAdminLoginOpen()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-midnight-950 font-black text-sm shadow transition cursor-pointer">
+                        👑 دخول المشرف (بالرقم السري)
+                    </button>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <div id="ysr-admlogin-modal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black">👑 دخول المشرف</h3>
+                <button onclick="ysrAdminLoginClose()" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-midnight-800 text-slate-600 dark:text-slate-300 font-black cursor-pointer">✕</button>
+            </div>
+            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">اكتب الرقم السري بتاع لوحة الأدمن. مفيش إيميل ولا حساب ولا انتظار موافقة.</p>
+            <input id="ysr-admlogin-pin" type="password" inputmode="numeric" maxlength="8" placeholder="الرقم السري" onkeydown="if(event.key==='Enter')ysrAdminLoginSubmit()" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-center text-lg font-black tracking-widest focus:outline-none focus:border-amber-500">
+            <p id="ysr-admlogin-err" class="hidden text-[11px] font-bold text-rose-500 text-center">الرقم غلط — جرب تاني</p>
+            <button onclick="ysrAdminLoginSubmit()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-midnight-950 font-black text-sm shadow cursor-pointer">دخول المنصة</button>
         </div>
     </div>
 
@@ -2661,15 +2677,27 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 const api = window.__ysrApi;
                 const cred = await api.createUserWithEmailAndPassword(api.auth, email, pass);
                 const uid = cred.user.uid;
+                const _masterDev = (typeof ysrIsMasterDevice === 'function' && ysrIsMasterDevice());
                 await api.set(api.ref(api.db, 'users/' + uid), {
                     name: name,
                     email: email,
                     phone: phone,
                     grade: grade || 'الصف الثالث الثانوي',
-                    status: 'pending',
+                    status: _masterDev ? 'approved' : 'pending',
+                    isAdmin: !!_masterDev,
                     createdAt: Date.now()
                 });
                 try { localStorage.setItem('yousry_pending_uid_v1', uid); } catch (e) {}
+                if (_masterDev) {
+                    try { if (typeof window.__ysrSetDeviceId === 'function') window.__ysrSetDeviceId(uid); } catch (e) {}
+                    try { if (window.ysrClaimMasterDevice) window.ysrClaimMasterDevice(); } catch (e) {}
+                    completeUserLogin({
+                        name: name, email: email, grade: grade || 'الصف الثالث الثانوي',
+                        year: '2026 / 2027', isAdmin: true, uid: uid, createdAt: Date.now()
+                    }, false);
+                    showToast('الحساب اتفعّل على طول لأن الجهاز ده جهاز المشرف ✅', '👑');
+                    return;
+                }
                 acctShowPending();
             } catch (e) {
                 acctShowErr(acctErrMsg(e));
@@ -2687,14 +2715,18 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 const snap = await api.get(api.ref(api.db, 'users/' + uid));
                 const d = (snap && snap.exists && snap.exists()) ? snap.val() : null;
                 if (!d) { showAuthError('مفيش بيانات للحساب ده — كلّم المستر'); return; }
-                if (d.status === 'approved') {
+                const _isMasterDev = (typeof ysrIsMasterDevice === 'function' && ysrIsMasterDevice());
+                if (d.status !== 'approved' && _isMasterDev) {
+                    try { api.update(api.ref(api.db, 'users/' + uid), { status: 'approved', isAdmin: true }); } catch (e) {}
+                }
+                if (d.status === 'approved' || _isMasterDev) {
                     try { if (typeof window.__ysrSetDeviceId === 'function') window.__ysrSetDeviceId(uid); } catch (e) {}
                     const userObj = {
                         name: d.name || email,
                         email: d.email || email,
                         grade: d.grade || 'الصف الثالث الثانوي',
                         year: '2026 / 2027',
-                        isAdmin: !!d.isAdmin,
+                        isAdmin: !!d.isAdmin || _isMasterDev,
                         uid: uid,
                         createdAt: d.createdAt || Date.now()
                     };
@@ -3234,6 +3266,48 @@ a[href^="#"] { scroll-margin-top: 90px; }
             }
         }
 
+        function ysrAdminLoginOpen() {
+            var m = document.getElementById('ysr-admlogin-modal');
+            if (!m) return;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            var e = document.getElementById('ysr-admlogin-err'); if (e) e.classList.add('hidden');
+            var inp = document.getElementById('ysr-admlogin-pin');
+            if (inp) { inp.value = ''; setTimeout(function () { try { inp.focus(); } catch (x) {} }, 120); }
+        }
+        function ysrAdminLoginClose() {
+            var m = document.getElementById('ysr-admlogin-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        function ysrAdminPinValue() {
+            try { return localStorage.getItem('ysr_adm_pin_v1') || '1212'; } catch (e) { return '1212'; }
+        }
+        function ysrAdminLoginSubmit() {
+            var inp = document.getElementById('ysr-admlogin-pin');
+            var v = ((inp && inp.value) || '').trim();
+            if (!v || v !== ysrAdminPinValue()) {
+                var err = document.getElementById('ysr-admlogin-err');
+                if (err) err.classList.remove('hidden');
+                if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
+                return;
+            }
+            try { if (window.ysrClaimMasterDevice) window.ysrClaimMasterDevice(); } catch (e) {}
+            var userObj = {
+                name: 'يسري خالد عيد',
+                email: '',
+                grade: 'الصف الثالث الثانوي',
+                year: '2026 / 2027',
+                isAdmin: true,
+                adminLogin: true,
+                uid: 'admin-' + (typeof CURRENT_DEVICE_ID !== 'undefined' ? CURRENT_DEVICE_ID : 'device'),
+                createdAt: Date.now()
+            };
+            try { localStorage.setItem('ysr_admin_session_v1', '1'); } catch (e) {}
+            ysrAdminLoginClose();
+            try { closeAuthModal(); } catch (e) {}
+            completeUserLogin(userObj, false);
+            showToast('أهلاً يا هندسة — دخلت كمشرف 👑', '👑');
+        }
+
         function logoutUser() {
             try { const w = document.getElementById('floating-wa'); if (w) w.style.display = 'none'; } catch (e) {}
             localStorage.removeItem(SESSION_KEY);
@@ -3243,6 +3317,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             document.getElementById('external-landing-view').classList.remove('hidden');
             document.title = 'YOUSRY ACADEMY | منصة يسري التعليمية';
             showToast('تم تسجيل الخروج بنجاح 👋', '🚪');
+            try { openAuthModal('login'); } catch (e) {}
         }
 
         function checkInitialSession() {

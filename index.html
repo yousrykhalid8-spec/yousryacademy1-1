@@ -10085,6 +10085,9 @@ window.ysrTomb = (function () {
                 <div id="adm-users-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
                 <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
                     <button onclick="admCloseModal(); switchAppPage('devices');" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">📱 إدارة الأجهزة وأكواد الاعتماد</button>
+                    <label class="block text-[11px] font-black text-slate-500 dark:text-slate-300">🔑 مفتاح المساعد (بيتحفظ في السحابة ويشتغل عند الكل)</label>
+                    <input id="ysr-cloud-key-input" type="password" dir="ltr" autocomplete="off" placeholder="الصق المفتاح هنا AIza..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono focus:outline-none focus:border-brand-500">
+                    <button onclick="ysrSaveCloudKey()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">💾 حفظ المفتاح ورفعه للسحابة</button>
                     <button onclick="ysrSyncAssistantKey()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">☁️ مزامنة مفتاح المساعد للسحابة</button>
                     <p id="ysr-key-sync-status" class="text-[10px] font-bold text-slate-400 text-center">المفتاح اللي هيرفع هو المفتاح المحفوظ على جهازك في ⚙️ إعدادات المساعد.</p>
                 </div>
@@ -10534,6 +10537,41 @@ window.ysrTomb = (function () {
             try { if (typeof window.ysrOnCloudKey === 'function') window.ysrOnCloudKey(local); } catch (e) {}
             if (st) st.textContent = '✅ المفتاح مرفوع على السحابة — المساعد شغال عند كل الطلبة.';
             toast('مفتاح المساعد اترفع للسحابة ✅ شغال عند كل الطلبة', '☁️');
+        } catch (e) {
+            if (st) st.textContent = '❌ الرفع فشل: ' + ((e && e.message) || 'خطأ');
+            toast('الرفع فشل: ' + ((e && e.message) || 'خطأ'), '⚠️');
+        }
+    };
+
+    /* ---------- حفظ مفتاح المساعد من لوحة الأدمن ورفعه للسحابة فورًا ---------- */
+    window.ysrSaveCloudKey = async function () {
+        var inp = document.getElementById('ysr-cloud-key-input');
+        var st = document.getElementById('ysr-key-sync-status');
+        var key = String((inp && inp.value) || '').trim();
+        if (!(typeof isUserAdmin === 'function' && isUserAdmin())) { toast('ده للمشرف بس 🔒', '🔒'); return; }
+        if (!key) {
+            if (st) st.textContent = 'اكتب المفتاح في الخانة الأول.';
+            toast('اكتب المفتاح في الخانة الأول', '⚠️');
+            return;
+        }
+        var a = api();
+        if (!a || !a.db || !a.ref || !a.set) {
+            if (st) st.textContent = 'الاتصال بالسحابة لسه بيجهز — استنى ثانية وجرب تاني.';
+            return;
+        }
+        try {
+            if (st) st.textContent = 'بجاري الرفع…';
+            await a.set(a.ref(a.db, 'settings/assistantKey'), key);
+            window.__ysrAssistantKey = key;
+            try {
+                var cfg = JSON.parse(localStorage.getItem('yousry_ai_cfg_v1') || '{}') || {};
+                cfg.key = key;
+                localStorage.setItem('yousry_ai_cfg_v1', JSON.stringify(cfg));
+            } catch (e) {}
+            try { if (typeof window.ysrOnCloudKey === 'function') window.ysrOnCloudKey(key); } catch (e) {}
+            if (inp) inp.value = '';
+            if (st) st.textContent = '✅ المفتاح اترفع للسحابة — المساعد شغال عند كل الطلبة والزوار.';
+            toast('المفتاح اترفع للسحابة ✅ شغال عند الكل', '☁️');
         } catch (e) {
             if (st) st.textContent = '❌ الرفع فشل: ' + ((e && e.message) || 'خطأ');
             toast('الرفع فشل: ' + ((e && e.message) || 'خطأ'), '⚠️');

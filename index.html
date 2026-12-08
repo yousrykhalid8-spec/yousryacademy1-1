@@ -4247,7 +4247,8 @@
         // المساعد الذكي v3: موديل حقيقي (Gemini) + رجوع أمين لمكتبة المنصة
         // =====================================================================
         const AI_CFG_STORE = 'yousry_ai_cfg_v1';
-        const AI_DEFAULT_MODEL = 'gemini-3.8-flash';
+        const AI_DEFAULT_MODEL = 'gemini-3-flash-preview';
+        const AI_FALLBACK_MODELS = ['gemini-3.5-flash-lite'];
         // ===== مفتاح Gemini الافتراضي =====
         // سيبه فاضي وخلي المفتاح يتكتب من ⚙️ إعدادات المساعد (بيتحفظ على الجهاز)،
         // أو حط المفتاح هنا بين العلامتين لو عايزه شغال من غير إدخال.
@@ -4371,18 +4372,27 @@
             return msg.slice(0, 140);
         }
 
-        function aiEndpoint() {
+        function aiEndpoint(model) {
             if (aiCfg.proxy) return aiCfg.proxy;
             return 'https://generativelanguage.googleapis.com/v1beta/models/' +
-                encodeURIComponent(aiModelName()) + ':generateContent?key=' + encodeURIComponent(aiActiveKey());
+                encodeURIComponent(model || aiModelName()) + ':generateContent?key=' + encodeURIComponent(aiActiveKey());
         }
 
-        async function aiPostJSON(body, timeoutMs) {
+        function aiModelChain() {
+            const first = aiModelName();
+            const list = [first];
+            AI_FALLBACK_MODELS.forEach(function (m) {
+                if (m && m !== first && list.indexOf(m) === -1) list.push(m);
+            });
+            return list;
+        }
+
+        async function aiPostOnce(body, timeoutMs, model) {
             const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
             const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || AI_TIMEOUT_MS) : null;
             let res;
             try {
-                res = await fetch(aiEndpoint(), {
+                res = await fetch(aiEndpoint(model), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body),
@@ -4390,13 +4400,36 @@
                 });
             } catch (err) {
                 if (timer) clearTimeout(timer);
-                if (err && err.name === 'AbortError') throw new Error('الرد اتأخر أكتر من دقيقة');
+                if (err && err.name === 'AbortError') {
+                    const e1 = new Error('الرد اتأخر أكتر من دقيقة');
+                    e1.aiRetry = true;
+                    throw e1;
+                }
                 throw new Error('النت مش واصل');
             }
             if (timer) clearTimeout(timer);
             const data = await res.json().catch(function () { return null; });
-            if (!res.ok) throw new Error(aiErrorFor(res, data));
+            if (!res.ok) {
+                const e2 = new Error(aiErrorFor(res, data));
+                e2.aiRetry = (res.status === 404 || res.status === 429 || res.status >= 500);
+                throw e2;
+            }
             return data;
+        }
+
+        async function aiPostJSON(body, timeoutMs) {
+            if (aiCfg.proxy) return aiPostOnce(body, timeoutMs, aiModelName());
+            const chain = aiModelChain();
+            let lastErr = null;
+            for (let i = 0; i < chain.length; i++) {
+                try {
+                    return await aiPostOnce(body, timeoutMs, chain[i]);
+                } catch (err) {
+                    lastErr = err;
+                    if (!err || !err.aiRetry) break;
+                }
+            }
+            throw lastErr || new Error('مش عارف أوصل للموديل');
         }
 
         function aiTextFrom(data) {

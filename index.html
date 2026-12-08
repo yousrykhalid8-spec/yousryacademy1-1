@@ -505,6 +505,19 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
     border-color: rgb(var(--brand-500) / .32) !important;
     color: #d9f3e5 !important;
 }
+
+/* ================= لوجو الفوتر كاليجرافي أخضر ================= */
+.yousry-3d-logo {
+    font-family: 'Aref Ruqaa', 'Cairo', serif !important;
+    color: transparent !important;
+    -webkit-text-stroke: 0 !important;
+    background: linear-gradient(180deg, rgb(var(--brand-200)), rgb(var(--brand-500))) !important;
+    -webkit-background-clip: text !important; background-clip: text !important;
+    text-shadow: none !important;
+    filter: drop-shadow(0 0 22px rgb(var(--brand-500) / .5));
+    transform: none !important;
+}
+.yousry-3d-logo-sub { color: rgb(var(--brand-300)) !important; text-shadow: none !important; }
 </style>
 </head>
 <body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
@@ -526,6 +539,31 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             <img id="lightbox-img" src="" alt="صورة مكبرة" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl border border-white/20 object-contain">
             <div class="mt-3 flex items-center gap-3">
                 <a id="lightbox-download" href="#" download="image.png" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black shadow transition">⬇️ تحميل الصورة</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ شاشة تسجيل حساب (معطّلة لحد ما ACCOUNTS_ENABLED يبقى true) ============ -->
+    <div id="acct-modal" class="hidden fixed inset-0 z-[145] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-gradient-to-l from-brand-700 to-brand-600 text-white flex items-center justify-between">
+                <span class="text-sm font-black">إنشاء حساب جديد</span>
+                <button onclick="acctClose()" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-rose-500 text-xs font-black transition cursor-pointer">✕</button>
+            </div>
+            <div id="acct-form-view" class="p-5 space-y-2.5 overflow-y-auto">
+                <input id="acct-name" type="text" placeholder="الاسم بالكامل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                <input id="acct-email" type="email" dir="ltr" placeholder="الإيميل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                <input id="acct-phone" type="tel" dir="ltr" placeholder="رقم الموبايل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                <input id="acct-pass" type="password" autocomplete="new-password" placeholder="كلمة السر" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                <button onclick="acctSubmit()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">إرسال طلب التسجيل</button>
+                <p id="acct-err" class="hidden text-[11px] font-bold text-rose-500 text-center"></p>
+                <p class="text-[10px] text-slate-400 leading-relaxed text-center">الحساب بيتفعّل بعد مراجعة المستر.</p>
+            </div>
+            <div id="acct-pending-view" class="hidden p-7 text-center space-y-3">
+                <div class="text-4xl">⏳</div>
+                <p class="text-sm font-black text-brand-500">طلبك وصل</p>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 leading-relaxed">هيتم الموافقة على حسابك قريب، وتقدر تدخل بعدها من صفحة تسجيل الدخول.</p>
+                <button onclick="acctClose()" class="px-6 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">تمام</button>
             </div>
         </div>
     </div>
@@ -2981,6 +3019,18 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     appState = { ...appState, ...parsed };
+                    try {
+                        if (window.ysrTomb) {
+                            ['notes', 'tasks', 'lessons'].forEach(function (k) {
+                                if (Array.isArray(appState[k])) {
+                                    var kind = (k === 'notes') ? 'n' : k;
+                                    appState[k] = appState[k].filter(function (it) {
+                                        return !(it && it.id !== undefined && window.ysrTomb.has(kind, it.id));
+                                    });
+                                }
+                            });
+                        }
+                    } catch (e) {}
                 }
             } catch (e) {}
         }
@@ -5578,6 +5628,80 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
             if (inp) inp.value = '';
             showToast('الرقم السري اتغير', '🔑');
         }
+
+        // =====================================================================
+        // حسابات المستخدمين (معطّلة دلوقتي — ACCOUNTS_ENABLED = false)
+        // =====================================================================
+        const ACCOUNTS_ENABLED = false;
+        const ACCT_KEY = 'yousry_accounts_v1';
+
+        function acctAll() {
+            try {
+                const d = JSON.parse(localStorage.getItem(ACCT_KEY) || '{}');
+                return (d && Array.isArray(d.list)) ? d.list : [];
+            } catch (e) { return []; }
+        }
+        function acctSave(list) {
+            try { localStorage.setItem(ACCT_KEY, JSON.stringify({ list: list })); return true; }
+            catch (e) { return false; }
+        }
+        function acctHash(p) {
+            let h = 5381;
+            const t = 'ysr::' + String(p || '');
+            for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+            return 'h' + (h >>> 0).toString(36);
+        }
+        function acctOpen() {
+            if (!ACCOUNTS_ENABLED) { showToast('التسجيل مقفول دلوقتي', '🔒'); return; }
+            const m = document.getElementById('acct-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            const f = document.getElementById('acct-form-view');
+            const p = document.getElementById('acct-pending-view');
+            if (f) f.classList.remove('hidden');
+            if (p) p.classList.add('hidden');
+            const e = document.getElementById('acct-err');
+            if (e) e.classList.add('hidden');
+        }
+        function acctClose() {
+            const m = document.getElementById('acct-modal');
+            if (m) m.classList.add('hidden');
+        }
+        function acctSubmit() {
+            if (!ACCOUNTS_ENABLED) return;
+            const g = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+            const name = g('acct-name'), email = g('acct-email'), phone = g('acct-phone');
+            const passEl = document.getElementById('acct-pass');
+            const pass = passEl ? passEl.value : '';
+            const err = document.getElementById('acct-err');
+            const fail = function (msg) { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
+            if (name.length < 3) { fail('اكتب اسمك بالكامل'); return; }
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { fail('الإيميل مش مظبوط'); return; }
+            if (!/^[0-9+\s-]{8,}$/.test(phone)) { fail('رقم الموبايل مش مظبوط'); return; }
+            if (pass.length < 6) { fail('كلمة السر 6 حروف على الأقل'); return; }
+            const list = acctAll();
+            if (list.some(function (a) { return a.email && a.email.toLowerCase() === email.toLowerCase(); })) { fail('الإيميل ده مسجل قبل كده'); return; }
+            list.push({ id: 'acc' + Date.now().toString(36), name: name, email: email, phone: phone, pass: acctHash(pass), status: 'pending', at: Date.now() });
+            if (!acctSave(list)) { fail('مش قادر أحفظ على الجهاز'); return; }
+            const f = document.getElementById('acct-form-view');
+            const p = document.getElementById('acct-pending-view');
+            if (f) f.classList.add('hidden');
+            if (p) p.classList.remove('hidden');
+        }
+        function acctLogin(email, pass) {
+            if (!ACCOUNTS_ENABLED) return false;
+            const a = acctAll().filter(function (x) { return x.email && x.email.toLowerCase() === String(email || '').toLowerCase(); })[0];
+            if (!a || a.pass !== acctHash(pass)) { showToast('الإيميل أو كلمة السر غلط', '⚠️'); return false; }
+            if (a.status !== 'approved') { showToast('حسابك لسه قيد الموافقة', '⏳'); return false; }
+            try { localStorage.setItem('yousry_acct_session_v1', JSON.stringify({ id: a.id, name: a.name, email: a.email, at: Date.now() })); } catch (e) {}
+            return true;
+        }
+        function acctApprove(email) {
+            const list = acctAll();
+            list.forEach(function (a) { if (a.email && a.email.toLowerCase() === String(email || '').toLowerCase()) a.status = 'approved'; });
+            acctSave(list);
+        }
+
         function admInit() {
             admLoad(); admApply(); admApplyBW();
             const z = document.getElementById('adm-tap-zone');
@@ -5748,6 +5872,18 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                 try {
                     const parsed = JSON.parse(e.target.result);
                     appState = { ...appState, ...parsed };
+                    try {
+                        if (window.ysrTomb) {
+                            ['notes', 'tasks', 'lessons'].forEach(function (k) {
+                                if (Array.isArray(appState[k])) {
+                                    var kind = (k === 'notes') ? 'n' : k;
+                                    appState[k] = appState[k].filter(function (it) {
+                                        return !(it && it.id !== undefined && window.ysrTomb.has(kind, it.id));
+                                    });
+                                }
+                            });
+                        }
+                    } catch (e) {}
                     saveState();
                     renderAll();
                     showToast('تم استرجاع بياناتك بنجاح 📂', '✅');
@@ -9177,6 +9313,51 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
 
 
 <script>
+/* =====================================================================
+   سجل المحذوفات (tombstones): أي حاجة المستخدم يمسحها تفضل ممسوحة بعد
+   إعادة تحميل الصفحة، ومترجعش من البنك الافتراضي اللي جوه الملف.
+   ===================================================================== */
+window.ysrTomb = (function () {
+    var KEY = 'yousry_tombstones_v1';
+    var mem = null;
+    function load() {
+        if (mem) return mem;
+        var d = null;
+        try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+        mem = { q: [], n: [], b: [] };
+        if (d && typeof d === 'object') {
+            ['q', 'n', 'b'].forEach(function (k) { if (Array.isArray(d[k])) mem[k] = d[k]; });
+        }
+        return mem;
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(load())); } catch (e) {} }
+    function mark(kind, id) {
+        if (!id) return;
+        var d = load(), k = kind || 'q';
+        if (!d[k]) d[k] = [];
+        id = String(id);
+        if (d[k].indexOf(id) === -1) { d[k].push(id); save(); }
+    }
+    function unmark(kind, id) {
+        var d = load(), k = kind || 'q';
+        d[k] = (d[k] || []).filter(function (x) { return x !== String(id); });
+        save();
+    }
+    function has(kind, id) {
+        var d = load();
+        return (d[kind || 'q'] || []).indexOf(String(id)) !== -1;
+    }
+    function list(kind) { return (load()[kind || 'q'] || []).slice(); }
+    function qid(q) {
+        var t = String((q && (q.q || q.question || q.text)) || '') + '|' + ((q && q.options) ? q.options.join('|') : '');
+        var h = 5381;
+        for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+        return 'q' + (h >>> 0).toString(36);
+    }
+    return { mark: mark, unmark: unmark, has: has, list: list, qid: qid };
+})();
+</script>
+<script>
 
 /* =====================================================================
    أضف أسئلة من كتبك — تخزين محلي على الجهاز (localStorage)
@@ -9206,16 +9387,50 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
         } catch (e) { return []; }
     }
     function saveCustom(books) {
-        try { localStorage.setItem(KEY, JSON.stringify({ books: books })); }
+        try {
+            // أي سؤال موجود دلوقتي في البنك المحلي بيطلع من سجل المحذوفات
+            if (window.ysrTomb) {
+                (books || []).forEach(function (b) {
+                    (b.units || []).forEach(function (u) {
+                        (u.lessons || []).forEach(function (l) {
+                            (l.questions || []).forEach(function (q) {
+                                if (q) window.ysrTomb.unmark('q', q.id || window.ysrTomb.qid(q));
+                            });
+                        });
+                    });
+                });
+            }
+            localStorage.setItem(KEY, JSON.stringify({ books: books }));
+        }
         catch (e) { alert('مش قادر أحفظ على الجهاز. المساحة ممتلئة؟'); return; }
         sync();
         renderList();
     }
+    function prune(list) {
+        var T = window.ysrTomb;
+        if (!T) return list;
+        (list || []).forEach(function (b) {
+            if (!b) return;
+            (b.units || []).forEach(function (u) {
+                (u.lessons || []).forEach(function (l) {
+                    l.questions = (l.questions || []).filter(function (q) {
+                        if (!q) return false;
+                        return !T.has('q', q.id || T.qid(q));
+                    });
+                });
+            });
+        });
+        return list;
+    }
+
     function sync() {
         if (!window.EXAM_BANK_DATA || !Array.isArray(window.EXAM_BANK_DATA.books)) window.EXAM_BANK_DATA = { books: [] };
-        window.EXAM_BANK_DATA.books = window.EXAM_BANK_DATA.books.filter(function (b) { return !(b && b.custom); });
-        loadCustom().forEach(function (b) { window.EXAM_BANK_DATA.books.push(b); });
+        var def = window.EXAM_BANK_DATA.books.filter(function (b) { return !(b && b.custom); });
+        prune(def);
+        var custom = prune(loadCustom());
+        window.EXAM_BANK_DATA.books = def.concat(custom);
     }
+    window.ysrSyncBank = sync;
 
     function subjects() {
         var out = [];
@@ -9455,6 +9670,9 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                     var del = el('button', 'shrink-0 text-[11px] font-black text-rose-500 px-2 py-1 rounded-lg bg-rose-500/10', 'مسح');
                     del.onclick = function () {
                         if (!confirm('تمسح ' + n + ' سؤال من ' + l.name + '؟')) return;
+                        (l.questions || []).forEach(function (q) {
+                            if (q && window.ysrTomb) window.ysrTomb.mark('q', q.id || window.ysrTomb.qid(q));
+                        });
                         l.questions = [];
                         saveCustom(books);
                     };
@@ -9467,6 +9685,8 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
                         var t = el('div', 'flex-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate', (qi + 1) + '. ' + q.q);
                         var qd = el('button', 'text-[11px] text-rose-500 font-black', '✕');
                         qd.onclick = function () {
+                            var qq = l.questions[qi];
+                            if (qq && window.ysrTomb) window.ysrTomb.mark('q', qq.id || window.ysrTomb.qid(qq));
                             l.questions.splice(qi, 1);
                             saveCustom(books);
                         };
@@ -9540,6 +9760,11 @@ html.dark #external-landing-view h1 { text-shadow: 0 0 40px rgb(var(--brand-500)
     else boot();
 })();
 
+</script>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () { try { if (window.ysrSyncBank) window.ysrSyncBank(); } catch (e) {} }, 60);
+});
 </script>
 </body>
 </html>

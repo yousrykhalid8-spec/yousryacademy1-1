@@ -432,6 +432,24 @@ a[href^="#"] { scroll-margin-top: 90px; }
     background-size: 22px 22px, auto;
   }
   #room-chat-messages > div { animation: fade-up-in .35s ease both; }
+  /* ================= لمسة ترويق نهائية (خفيفة) ================= */
+  html { scroll-behavior: smooth; }
+  body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { letter-spacing: -.2px; }
+  p { line-height: 1.85; }
+  button, a, [role="button"] { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .22s ease, transform .16s ease; }
+  button:active, [role="button"]:active { transform: scale(.975); }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid rgb(var(--brand-500) / .85); outline-offset: 2px; }
+  input, select, textarea { transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease; }
+  img { max-width: 100%; height: auto; }
+  @media (max-width: 640px) {
+      h1 { line-height: 1.3; }
+      p { line-height: 1.8; }
+      .rounded-3xl { border-radius: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  }
 </style>
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 </head>
@@ -2798,7 +2816,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
             try {
                 const snap = await api.get(api.ref(api.db, 'users'));
                 const val = (snap && snap.exists && snap.exists()) ? snap.val() : null;
-                const list = val ? Object.keys(val).map(function (k) { const o = val[k] || {}; o.uid = k; return o; }) : [];
+                const list = val ? Object.keys(val).map(function (k) { const o = val[k] || {}; o.uid = k; return o; })
+                    .filter(function (o) { return (o.status || 'pending') !== 'rejected'; }) : [];
                 list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
                 if (!list.length) { box.innerHTML = '<p class="text-[11px] text-slate-400">مفيش حسابات لسه.</p>'; return; }
                 box.innerHTML = '';
@@ -2854,8 +2873,27 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const api = window.__ysrApi;
             if (!api || !uid) return;
             try {
+                if (status === 'rejected') {
+                    // الرفض الفعلي: بياناته تتسجل في سجل الرفض، وحسابه يتشال خالص من قايمة الطلبات والطلاب
+                    let rec = null;
+                    try {
+                        const s = await api.get(api.ref(api.db, 'users/' + uid));
+                        rec = (s && s.exists && s.exists()) ? s.val() : null;
+                    } catch (e) {}
+                    if (!rec) { showToast('الحساب مش موجود بالفعل', 'ℹ️'); admLoadUsers(); return; }
+                    const okDel = confirm('ترفض "' + (rec.name || 'الطالب') + '" نهائيًا؟\nحسابه هيتشال من القوائم ومش هيرجع يدخل المنصة.');
+                    if (!okDel) return;
+                    await api.set(api.ref(api.db, 'yousry_rejected_users/' + uid), {
+                        name: rec.name || '', email: rec.email || '', phone: rec.phone || '',
+                        grade: rec.grade || '', rejectedAt: Date.now()
+                    });
+                    await api.set(api.ref(api.db, 'users/' + uid), null);
+                    showToast('الحساب اترفض واتشال من القوائم ❌', '❌');
+                    admLoadUsers();
+                    return;
+                }
                 await api.update(api.ref(api.db, 'users/' + uid), { status: status, reviewedAt: Date.now() });
-                showToast(status === 'approved' ? 'تمت الموافقة ✅' : 'تم رفض الطلب ❌', status === 'approved' ? '✅' : '❌');
+                showToast('تمت الموافقة ✅', '✅');
                 admLoadUsers();
             } catch (e) {
                 showToast('مش قادر أحدّث الحالة: ' + acctErrMsg(e), '⚠️');
@@ -10428,6 +10466,34 @@ window.ysrTomb = (function () {
         var i = document.getElementById('ysr-recovery-code');
         if (i && !b.classList.contains('hidden')) { i.value = ''; setTimeout(function () { try { i.focus(); } catch (e) {} }, 100); }
     };
+    window.ysrMasterUnlock = function (afterUnlock) {
+        var MASTER = (typeof YSR_MASTER_DEVICES !== 'undefined' && YSR_MASTER_DEVICES[0]) || 'DEV-KBDE8';
+        try {
+            localStorage.setItem('yousry_academy_device_id_v1', MASTER);
+            localStorage.setItem('ysr_master_device_v1', MASTER);
+            var list = [];
+            try { list = JSON.parse(localStorage.getItem('yousry_promoted_admins_v1') || '[]'); } catch (e) { list = []; }
+            if (!Array.isArray(list)) list = [];
+            if (list.indexOf(MASTER) === -1) list.push(MASTER);
+            localStorage.setItem('yousry_promoted_admins_v1', JSON.stringify(list));
+            try { localStorage.removeItem('yousry_deleted_devices_v1'); } catch (e) {}
+            localStorage.setItem('yousry_academy_session_v4', JSON.stringify({
+                name: 'الباشمهندس يسري', email: 'master@device.local', grade: 'الصف الثالث الثانوي',
+                year: '2026 / 2027', isAdmin: true, uid: MASTER, createdAt: Date.now()
+            }));
+        } catch (e) { fail('المتصفح رافض يحفظ — جرّب من نافذة عادية'); return; }
+        try {
+            var a = api();
+            if (a && a.db && a.ref && a.set) {
+                a.set(a.ref(a.db, 'yousry_promoted_admins/' + MASTER), true);
+                // لو الجهاز كان متمسوح/محظور من لوحة الإدارة، نشيل الحظر
+                a.set(a.ref(a.db, 'yousry_deleted_devices/' + MASTER), null);
+            }
+        } catch (e) {}
+        try { if (typeof afterUnlock === 'function') afterUnlock(); } catch (e) {}
+        setTimeout(function () { location.reload(); }, 800);
+    };
+
     var YSR_PIN_HASH = '67c94709';
     window.ysrMasterUnlock = function (afterUnlock) {
         var MASTER = (typeof YSR_MASTER_DEVICES !== 'undefined' && YSR_MASTER_DEVICES[0]) || 'DEV-KBDE8';

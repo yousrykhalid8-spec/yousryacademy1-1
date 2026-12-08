@@ -1534,14 +1534,12 @@
 
                     <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden">
                         <button onclick="aiToggleSettings()" class="w-full flex items-center justify-between px-5 py-3.5 text-right cursor-pointer">
-                            <span class="text-xs font-black text-slate-500 dark:text-slate-300">⚙️ إعدادات المساعد (مفتاح Gemini)</span>
+                            <span class="text-xs font-black text-slate-500 dark:text-slate-300">⚙️ إعدادات المساعد</span>
                             <span id="ai-cfg-chevron" class="text-slate-400 text-xs">▼</span>
                         </button>
                         <div id="ai-cfg-body" class="hidden px-5 pb-5 pt-3 space-y-2.5 border-t border-slate-200 dark:border-slate-800">
-                            <label class="block text-[11px] font-black text-slate-500">مفتاح Gemini API</label>
+                            <label class="block text-[11px] font-black text-slate-500">مفتاح المساعد (API)</label>
                             <input id="ai-cfg-key" type="password" dir="ltr" autocomplete="off" placeholder="AIza..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
-                            <label class="block text-[11px] font-black text-slate-500">الموديل</label>
-                            <input id="ai-cfg-model" type="text" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
                             <label class="block text-[11px] font-black text-slate-500">ملاحظات من كتبي (اختياري) — الزق هنا نص الشرح والمساعد يستخدمه</label>
                             <textarea id="ai-cfg-notes" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500"></textarea>
                             <label class="block text-[11px] font-black text-slate-500">رابط بروكسي (اختياري — بدل ما المفتاح يبقى على الجهاز)</label>
@@ -4244,12 +4242,12 @@
         }
 
         // =====================================================================
-        // المساعد الذكي v3: موديل حقيقي (Gemini) + رجوع أمين لمكتبة المنصة
+        // المساعد الذكي: موديل حقيقي + رجوع أمين لمكتبة المنصة
         // =====================================================================
         const AI_CFG_STORE = 'yousry_ai_cfg_v1';
         const AI_DEFAULT_MODEL = 'gemini-3-flash-preview';
         const AI_FALLBACK_MODELS = ['gemini-3.5-flash-lite'];
-        // ===== مفتاح Gemini الافتراضي =====
+        // ===== مفتاح المساعد الافتراضي =====
         // سيبه فاضي وخلي المفتاح يتكتب من ⚙️ إعدادات المساعد (بيتحفظ على الجهاز)،
         // أو حط المفتاح هنا بين العلامتين لو عايزه شغال من غير إدخال.
         const DEFAULT_GEMINI_KEY = "";
@@ -4801,7 +4799,7 @@
                 aiBusy = false;
             };
             if (!aiHasModel()) {
-                finish(aiCannedAnswer(clean) + aiNote('المساعد محتاج مفتاح Gemini عشان يجاوب على أي سؤال ويحل مسائل. دلوقتي هو شغال على مكتبة المنصة الثابتة بس — حط المفتاح من ⚙️ إعدادات المساعد.'));
+                finish(aiCannedAnswer(clean) + aiNote('المساعد محتاج مفتاح عشان يجاوب على أي سؤال ويحل مسائل. دلوقتي هو شغال على مكتبة المنصة الثابتة بس — حط المفتاح من ⚙️ إعدادات المساعد.'));
                 return;
             }
             try {
@@ -4818,14 +4816,14 @@
                 let html = aiRender(res.text);
                 if (res.sources && res.sources.length) html += aiSourcesHTML(res.sources, res.queries);
                 html += aiNote(res.searchFailed
-                    ? 'بحث جوجل مش متاح على الحساب ده دلوقتي (محتاج تفعيل الفاتورة في AI Studio) — دي إجابة من غير بحث مباشر.'
+                    ? 'بحث جوجل مش متاح على الحساب ده دلوقتي (محتاج تفعيل الفاتورة) — دي إجابة من غير بحث مباشر.'
                     : (res.searched
                         ? 'إجابة بعد بحث في جوجل — راجع المصادر فوق.'
-                        : 'إجابة من Gemini — لو رقم أو إجابة امتحان مهمة، راجع كتابك.'));
+                        : 'راجع كتابك في الأرقام والإجابات المهمة.'));
                 finish(html);
             } catch (err) {
                 const why = escapeHTML((err && err.message) ? err.message : 'خطأ');
-                finish(aiCannedAnswer(clean) + aiNote('الموديل مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
+                finish(aiCannedAnswer(clean) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
             }
         }
 
@@ -4911,7 +4909,7 @@
                     generationConfig: { maxOutputTokens: 64, thinkingConfig: { thinkingLevel: 'LOW' } }
                 }, 30000);
                 const t = aiTextFrom(data);
-                aiSetCfgStatus('<span class="text-emerald-500">✅ المفتاح شغال — الموديل رد: ' + escapeHTML(t.slice(0, 40)) + '</span>');
+                aiSetCfgStatus('<span class="text-emerald-500">✅ المفتاح شغال — المساعد رد: ' + escapeHTML(t.slice(0, 40)) + '</span>');
             } catch (err) {
                 aiSetCfgStatus('<span class="text-rose-500">❌ مش شغال: ' + escapeHTML((err && err.message) || 'خطأ') + '</span>');
             }
@@ -4922,7 +4920,7 @@
             const pill = document.getElementById('ai-status-pill');
             const on = aiHasModel();
             if (pill) {
-                pill.textContent = on ? '🤖 Gemini متصل' : '📚 مكتبة ثابتة';
+                pill.textContent = on ? '🤖 المساعد متصل' : 'المساعد مش متصل';
                 pill.className = 'px-3 py-1.5 rounded-full border text-[10px] font-black ' +
                     (on ? 'bg-emerald-400/20 border-emerald-300/40 text-emerald-100'
                         : 'bg-amber-400/20 border-amber-300/40 text-amber-100');
@@ -4941,7 +4939,7 @@
             if (!st) return;
             delete st.dataset.touched;
             st.innerHTML = aiHasModel()
-                ? '<span class="text-emerald-500">شغال على ' + escapeHTML(aiModelName()) + '</span>'
+                ? '<span class="text-emerald-500">المساعد متصل وجاهز</span>'
                 : '<span class="text-amber-500">مفيش مفتاح — المساعد بيجاوب من المكتبة الثابتة (حط المفتاح فوق)</span>';
         }
 

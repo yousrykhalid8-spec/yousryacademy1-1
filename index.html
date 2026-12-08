@@ -1577,6 +1577,13 @@
                         </div>
                     </div>
 
+                    <div class="px-3.5 py-2 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">
+                            <input type="checkbox" id="ai-search-toggle" class="accent-brand-600">
+                            <span>🔎 ابحث في جوجل</span>
+                        </label>
+                        <button type="button" onclick="aiQuestionsButton()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">🧪 ولّد أسئلة للبنك</button>
+                    </div>
                     <form onsubmit="sendAIMessage(event)" class="p-3.5 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
                         <input type="text" id="ai-user-input" required placeholder="اسألني أي حاجة: اشرح لي كيرشوف / لخص الوراثة / حل المسألة دي..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
                         <button type="submit" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
@@ -4241,6 +4248,10 @@
         // =====================================================================
         const AI_CFG_STORE = 'yousry_ai_cfg_v1';
         const AI_DEFAULT_MODEL = 'gemini-3.8-flash';
+        // ===== مفتاح Gemini الافتراضي =====
+        // سيبه فاضي وخلي المفتاح يتكتب من ⚙️ إعدادات المساعد (بيتحفظ على الجهاز)،
+        // أو حط المفتاح هنا بين العلامتين لو عايزه شغال من غير إدخال.
+        const DEFAULT_GEMINI_KEY = "";
         const AI_MAX_TURNS = 8;
         const AI_TIMEOUT_MS = 60000;
 
@@ -4266,7 +4277,10 @@
             return (aiCfg.model || AI_DEFAULT_MODEL).trim() || AI_DEFAULT_MODEL;
         }
         function aiHasModel() {
-            return !!(aiCfg.proxy || aiCfg.key);
+            return !!(aiCfg.proxy || aiCfg.key || DEFAULT_GEMINI_KEY);
+        }
+        function aiActiveKey() {
+            return aiCfg.key || DEFAULT_GEMINI_KEY || '';
         }
         function aiSaveCfg() {
             try { localStorage.setItem(AI_CFG_STORE, JSON.stringify(aiCfg)); } catch (e) {}
@@ -4278,14 +4292,15 @@
             'الطالب في تالتة ثانوي، شعبة علمي علوم: عربي، فيزياء، كيمياء، أحياء، جيولوجيا، إنجليزي. مفيش رياضة عنده.',
             'قواعد لازم تلتزم بيها:',
             '1) اتكلم بالمصري البسيط وباختصار. هو بيقرأ على موبايل.',
-            '2) جاوب أي سؤال يخص المنهج أو المذاكرة: اشرح، لخّص، حل مسألة، قارن، اعمل أسئلة تدريب.',
-            '3) القوانين والخطوات والأرقام بالتفصيل، من غير حشو.',
+            '2) أي مسألة (فيزياء، كيمياء، أحياء، نحو): حلّها خطوة بخطوة ومرقّمة: المعطيات، القانون أو القاعدة، التعويض، الناتج بالوحدة، وفي الآخر سطر «النتيجة». ممنوع تنط خطوة أو تدّي الناتج من غير حساب.',
+            '3) أي سؤال نظري: اشرح بترتيب، وفرّق بين المفاهيم المتشابهة لو فيه لبس.',
             '4) لو السؤال ناقص أو مش واضح، اسأل سؤال توضيحي واحد قصير بدل ما تخمّن.',
             '5) لو مش متأكد من معلومة أو رقم أو إجابة: قول «مش متأكد» واذكر اللي انت متأكد منه. ممنوع تألّف معلومة أو إجابة أو رقم صفحة.',
-            '6) لو عندك سياق من المنصة (مواد/دروس/كتب/ملاحظات) استخدمه. لو بيسأل عن حاجة جوه كتابه مش موجودة عندك، قول إنك محتاج يبعتلك الصفحة أو الصورة.',
-            '7) مفيش إجابات جاهزة ولا ردود محفوظة: كل رد يكون مخصوص لسؤاله.',
-            '8) متكتبش كود ولا HTML. نص عادي، وتقدر تستخدم **غامق** للنقاط المهمة و«-» للقوايم.',
-            '9) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.'
+            '6) لو عندك سياق من المنصة (مواد/دروس/كتب/بنك أسئلة/ملاحظات) استخدمه. لو بيسأل عن حاجة جوه كتابه مش موجودة عندك، قول إنك محتاج يبعتلك الصفحة أو الصورة.',
+            '7) لو نتايج بحث جوجل رجعت لك: اعتمد عليها في الوقائع الحديثة، واذكر إنها من الويب. لو البحث مارجّعش حاجة مفيدة، قول كده بصراحة.',
+            '8) مفيش إجابات جاهزة ولا ردود محفوظة: كل رد يكون مخصوص لسؤاله.',
+            '9) متكتبش كود ولا HTML. نص عادي، وتقدر تستخدم **غامق** للنقاط المهمة و«-» للقوايم.',
+            '10) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.'
         ].join('\n');
 
         function aiPickExcerpt(notes, question, limit) {
@@ -4359,7 +4374,7 @@
         function aiEndpoint() {
             if (aiCfg.proxy) return aiCfg.proxy;
             return 'https://generativelanguage.googleapis.com/v1beta/models/' +
-                encodeURIComponent(aiModelName()) + ':generateContent?key=' + encodeURIComponent(aiCfg.key);
+                encodeURIComponent(aiModelName()) + ':generateContent?key=' + encodeURIComponent(aiActiveKey());
         }
 
         async function aiPostJSON(body, timeoutMs) {
@@ -4395,7 +4410,63 @@
             return text;
         }
 
-        async function aiAskModel(question) {
+        function aiLite(t) {
+            return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+
+        function aiWantsSearch(text) {
+            const q = aiLite(text);
+            return /(ابحث|بحث|دور علي|دور على|فتش|جوجل|google|اخر اخبار|اخبار جديده|لينك|رابط|موقع رسمي|اسعار|سعر|اخر تحديث|الجديد في)/.test(q);
+        }
+
+        function aiWantsQuestions(text) {
+            const q = aiLite(text);
+            return /(اعمل|اكتب|ولّد|ولد|جهز|حضر|طلع|هات|عمل).{0,18}(اسئل|أسئل|اسيل|سؤال|سوال|امتحان|كويز|quiz|mcq)/.test(q) ||
+                /(امتحني|اختبرني)/.test(q);
+        }
+
+        function aiSearchToggleOn() {
+            const t = document.getElementById('ai-search-toggle');
+            return !!(t && t.checked);
+        }
+
+        function aiSafeUrl(u) {
+            const v = String(u || '');
+            return /^https?:\/\//i.test(v) ? v : '';
+        }
+
+        function aiSourcesHTML(sources, queries) {
+            if (!sources || !sources.length) return '';
+            const items = sources.map(function (s) {
+                const url = aiSafeUrl(s.uri);
+                const label = escapeHTML(s.title || url || 'مصدر');
+                return '<li class="truncate">' + (url
+                    ? '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer" class="underline text-brand-600 dark:text-brand-400">' + label + '</a>'
+                    : label) + '</li>';
+            }).join('');
+            const qs = (queries && queries.length)
+                ? ' <span class="text-slate-400">(' + escapeHTML(queries.slice(0, 3).join(' · ')) + ')</span>' : '';
+            return '<div class="text-[11px] font-bold pt-1.5 border-t border-slate-200/60 dark:border-slate-700/60">' +
+                '<span class="text-slate-500 dark:text-slate-400">🔎 مصادر من جوجل' + qs + '</span>' +
+                '<ul class="pr-4 mt-1 space-y-0.5">' + items + '</ul></div>';
+        }
+
+        function aiGroundingFrom(data) {
+            const md = data && data.candidates && data.candidates[0] && data.candidates[0].groundingMetadata;
+            const out = { sources: [], queries: [] };
+            if (!md) return out;
+            if (Array.isArray(md.webSearchQueries)) out.queries = md.webSearchQueries.slice(0, 6);
+            if (Array.isArray(md.groundingChunks)) {
+                md.groundingChunks.forEach(function (c) {
+                    const w = c && c.web;
+                    if (w && w.uri) out.sources.push({ uri: w.uri, title: w.title || w.uri });
+                });
+            }
+            return out;
+        }
+
+        async function aiAskModel(question, opts) {
+            const options = opts || {};
             const contents = aiHistory.slice(-AI_MAX_TURNS).map(function (m) {
                 return { role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] };
             });
@@ -4413,17 +4484,165 @@
                     thinkingConfig: { thinkingLevel: 'LOW' }
                 }
             };
+            if (options.search) body.tools = [{ googleSearch: {} }];
+            let data, searchFailed = false;
+            try {
+                data = await aiPostJSON(body);
+            } catch (err) {
+                const msg = (err && err.message) || '';
+                if (!aiCfg.proxy && /thinking/i.test(msg)) {
+                    // موديل مابيدعمش thinking
+                    delete body.generationConfig.thinkingConfig;
+                    data = await aiPostJSON(body);
+                } else if (options.search) {
+                    // البحث مش متاح (مثلاً الحساب على الفري تير) — نجاوب من غير بحث
+                    delete body.tools;
+                    searchFailed = true;
+                    data = await aiPostJSON(body);
+                } else { throw err; }
+            }
+            const g = aiGroundingFrom(data);
+            return {
+                text: aiTextFrom(data),
+                sources: g.sources,
+                queries: g.queries,
+                searched: !!options.search,
+                searchFailed: searchFailed
+            };
+        }
+
+        // ---------- توليد أسئلة وإضافتها لبنك الأسئلة المحلي ----------
+        const AI_Q_PROMPT = [
+            'المطلوب: ولّد أسئلة اختيار من متعدد (MCQ) للمراجعة على الموضوع المطلوب.',
+            'رجّع JSON فقط، بدون أي كلام قبله أو بعده، بالشكل ده بالظبط:',
+            '{"subject":"physics","book":"كتاب الامتحان","unit":"الباب الأول: التيار الكهربي","lesson":"الدرس الأول","questions":[{"q":"نص السؤال","options":["...","...","...","..."],"correct":0,"exp":"شرح سطر واحد"}]}',
+            'قواعد:',
+            '- subject واحد من: physics, chemistry, biology, arabic, english, geology, history, geography, philosophy',
+            '- 4 اختيارات بالظبط في كل سؤال، و correct رقم من 0 لـ 3 (0 = أول اختيار)',
+            '- إجابة صح واحدة بس، والاختيارات الغلط معقولة ومش سخيفة',
+            '- ممنوع سؤال غامض أو إجابته مش أكيدة. لو مش متأكد من معلومة، سيبها واختار موضوع انت متأكد منه.',
+            '- exp سطر واحد يقول ليه الإجابة دي صح',
+            '- التزم بالعدد اللي طلبه. لو مطلبش عدد، اعمل 10 أسئلة.',
+            '- الكلام عربي مصري واضح وبسيط.'
+        ].join('\n');
+
+        let aiQRegistry = {};
+        let aiQSeq = 0;
+
+        function aiParseJSONLoose(text) {
+            let t = String(text || '').trim();
+            t = t.replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '');
+            const a = t.indexOf('{'), b = t.lastIndexOf('}');
+            if (a === -1 || b === -1 || b <= a) return null;
+            try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; }
+        }
+
+        function aiNormalizeQuestions(raw) {
+            const out = { subject: 'physics', book: 'أسئلة المساعد', unit: 'أسئلة مولّدة', lesson: 'مراجعة', questions: [] };
+            if (!raw || typeof raw !== 'object') return out;
+            const ids = AI_KB.map(function (x) { return x.id; });
+            if (raw.subject && ids.indexOf(String(raw.subject)) !== -1) {
+                out.subject = String(raw.subject);
+            } else if (raw.subject) {
+                const nm = aiNorm(String(raw.subject));
+                const hit = AI_KB.filter(function (x) {
+                    const nx = aiNorm(x.name);
+                    return nx.indexOf(nm) !== -1 || nm.indexOf(nx) !== -1;
+                })[0];
+                if (hit) out.subject = hit.id;
+            }
+            if (raw.book) out.book = String(raw.book).slice(0, 60);
+            if (raw.unit) out.unit = String(raw.unit).slice(0, 80);
+            if (raw.lesson) out.lesson = String(raw.lesson).slice(0, 80);
+            const list = Array.isArray(raw.questions) ? raw.questions : (Array.isArray(raw) ? raw : []);
+            list.forEach(function (q) {
+                if (!q || typeof q !== 'object') return;
+                const opts = Array.isArray(q.options) ? q.options.map(function (o) { return String(o === null || o === undefined ? '' : o).trim(); }) : [];
+                const correct = parseInt(q.correct, 10);
+                if (!q.q || opts.length < 4 || !(correct >= 0 && correct < 4)) return;
+                if (opts.slice(0, 4).some(function (o) { return !o; })) return;
+                out.questions.push({
+                    q: String(q.q).trim(),
+                    options: opts.slice(0, 4),
+                    correct: correct,
+                    exp: String(q.exp || '').trim()
+                });
+            });
+            return out;
+        }
+
+        async function aiGenerateQuestions(question) {
+            const ctx = aiBuildContext(question);
+            const body = {
+                systemInstruction: { parts: [{ text: AI_Q_PROMPT }] },
+                contents: [{ role: 'user', parts: [{ text: question + (ctx ? '\n\n--- سياق من المنصة ---\n' + ctx : '') }] }],
+                generationConfig: { temperature: 0.8, maxOutputTokens: 4000, thinkingConfig: { thinkingLevel: 'LOW' } }
+            };
             let data;
             try {
                 data = await aiPostJSON(body);
             } catch (err) {
-                // لو الموديل اللي اختاره مابيدعمش thinking، نعيد المحاولة من غيره
                 if (!aiCfg.proxy && /thinking/i.test((err && err.message) || '')) {
                     delete body.generationConfig.thinkingConfig;
                     data = await aiPostJSON(body);
                 } else { throw err; }
             }
-            return aiTextFrom(data);
+            const parsed = aiParseJSONLoose(aiTextFrom(data));
+            if (!parsed) return null;
+            return aiNormalizeQuestions(parsed);
+        }
+
+        function aiQuestionsHTML(pack) {
+            const id = 'q' + (++aiQSeq);
+            aiQRegistry[id] = pack;
+            const subj = AI_KB.filter(function (x) { return x.id === pack.subject; })[0];
+            const letters = ['أ', 'ب', 'ج', 'د'];
+            const items = pack.questions.map(function (q, i) {
+                const opts = q.options.map(function (o, oi) {
+                    const right = oi === q.correct;
+                    return '<div class="' + (right ? 'text-emerald-600 dark:text-emerald-400 font-black' : 'text-slate-600 dark:text-slate-300') + '">' +
+                        letters[oi] + ') ' + escapeHTML(o) + (right ? ' ✅' : '') + '</div>';
+                }).join('');
+                return '<li class="space-y-0.5"><div class="font-bold">' + (i + 1) + '. ' + escapeHTML(q.q) + '</div>' + opts +
+                    (q.exp ? '<div class="text-[11px] text-amber-600 dark:text-amber-400 font-bold">💡 ' + escapeHTML(q.exp) + '</div>' : '') +
+                    '</li>';
+            }).join('');
+            return '<div class="space-y-2">' +
+                '<p class="font-black text-brand-500">🧪 ' + pack.questions.length + ' سؤال جاهز' + (subj ? ' — ' + subj.emoji + ' ' + subj.name : '') + '</p>' +
+                '<p class="text-[11px] font-bold text-slate-400">' + escapeHTML(pack.book) + ' › ' + escapeHTML(pack.unit) + ' › ' + escapeHTML(pack.lesson) + '</p>' +
+                '<ol class="space-y-2">' + items + '</ol>' +
+                '<div id="ai-q-add-' + id + '"><button onclick="aiAddGeneratedQuestions(\'' + id + '\')" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">➕ ضيفهم لبنك الأسئلة</button></div>' +
+                '<p class="text-[10px] text-slate-400">أسئلة مولّدة للمراجعة — راجعها قبل ما تعتمد عليها.</p>' +
+                '</div>';
+        }
+
+        function aiAddGeneratedQuestions(id) {
+            const pack = aiQRegistry[id];
+            if (!pack) return;
+            const box = document.getElementById('ai-q-add-' + id);
+            if (typeof window.cqAddQuestions !== 'function') {
+                if (box) box.innerHTML = '<p class="text-[11px] font-black text-rose-500">مش لاقي بنك الأسئلة في الصفحة. اعمل تحديث للصفحة وجرب.</p>';
+                return;
+            }
+            const n = window.cqAddQuestions(pack.subject, pack.book, pack.unit, pack.lesson, pack.questions);
+            if (box) {
+                box.innerHTML = n > 0
+                    ? '<p class="text-[11px] font-black text-emerald-500">✅ اتضاف ' + n + ' سؤال لبنكك — هتلاقيهم في «اصنع امتحان».</p>'
+                    : '<p class="text-[11px] font-black text-rose-500">مفيش سؤال صالح يتضاف.</p>';
+            }
+        }
+
+        function aiQuestionsButton() {
+            const inp = document.getElementById('ai-user-input');
+            if (!inp) return;
+            const v = inp.value.trim();
+            if (!v) {
+                inp.value = 'اعمل لي ١٠ أسئلة اختيار من متعدد على ';
+                inp.focus();
+                return;
+            }
+            inp.value = '';
+            aiSubmit(v, { questions: true });
         }
 
         function aiRender(text) {
@@ -4527,12 +4746,16 @@
         }
 
         // ---------- خط الإرسال ----------
-        async function aiSubmit(text) {
+        async function aiSubmit(text, forceOpts) {
             const clean = String(text || '').trim();
             if (!clean || aiBusy) return;
+            const opts = forceOpts || {};
+            const wantSearch = opts.search !== undefined ? !!opts.search : (aiSearchToggleOn() || aiWantsSearch(clean));
+            const wantQuestions = opts.questions !== undefined ? !!opts.questions : aiWantsQuestions(clean);
             aiBusy = true;
             aiPushBubble(true, clean);
-            const body = aiPushBubble(false, '<p class="text-slate-400 font-bold animate-pulse">✍️ بيفكر…</p>');
+            const thinking = wantQuestions ? '🧪 بيجهز الأسئلة…' : (wantSearch ? '🔎 بيدور ويجاوب…' : '✍️ بيفكر…');
+            const body = aiPushBubble(false, '<p class="text-slate-400 font-bold animate-pulse">' + thinking + '</p>');
             const finish = function (html) {
                 if (body) body.innerHTML = html;
                 const scrollDown = function () {
@@ -4545,15 +4768,28 @@
                 aiBusy = false;
             };
             if (!aiHasModel()) {
-                finish(aiCannedAnswer(clean) + aiNote('مفيش مفتاح Gemini متظبط، فالإجابة دي من مكتبة المنصة الثابتة — مش من الموديل.'));
+                finish(aiCannedAnswer(clean) + aiNote('المساعد محتاج مفتاح Gemini عشان يجاوب على أي سؤال ويحل مسائل. دلوقتي هو شغال على مكتبة المنصة الثابتة بس — حط المفتاح من ⚙️ إعدادات المساعد.'));
                 return;
             }
             try {
-                const answer = await aiAskModel(clean);
+                if (wantQuestions) {
+                    const pack = await aiGenerateQuestions(clean);
+                    if (!pack || !pack.questions.length) throw new Error('الموديل مارجّعش أسئلة صالحة');
+                    finish(aiQuestionsHTML(pack));
+                    return;
+                }
+                const res = await aiAskModel(clean, { search: wantSearch });
                 aiHistory.push({ role: 'user', text: clean });
-                aiHistory.push({ role: 'model', text: answer });
+                aiHistory.push({ role: 'model', text: res.text });
                 if (aiHistory.length > AI_MAX_TURNS * 2) aiHistory = aiHistory.slice(-AI_MAX_TURNS * 2);
-                finish(aiRender(answer) + aiNote('إجابة من Gemini — لو رقم أو إجابة امتحان مهمة، راجع كتابك.'));
+                let html = aiRender(res.text);
+                if (res.sources && res.sources.length) html += aiSourcesHTML(res.sources, res.queries);
+                html += aiNote(res.searchFailed
+                    ? 'بحث جوجل مش متاح على الحساب ده دلوقتي (محتاج تفعيل الفاتورة في AI Studio) — دي إجابة من غير بحث مباشر.'
+                    : (res.searched
+                        ? 'إجابة بعد بحث في جوجل — راجع المصادر فوق.'
+                        : 'إجابة من Gemini — لو رقم أو إجابة امتحان مهمة، راجع كتابك.'));
+                finish(html);
             } catch (err) {
                 const why = escapeHTML((err && err.message) ? err.message : 'خطأ');
                 finish(aiCannedAnswer(clean) + aiNote('الموديل مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
@@ -4673,7 +4909,7 @@
             delete st.dataset.touched;
             st.innerHTML = aiHasModel()
                 ? '<span class="text-emerald-500">شغال على ' + escapeHTML(aiModelName()) + '</span>'
-                : '<span class="text-amber-500">مفيش مفتاح — المساعد بيجاوب من المكتبة الثابتة</span>';
+                : '<span class="text-amber-500">مفيش مفتاح — المساعد بيجاوب من المكتبة الثابتة (حط المفتاح فوق)</span>';
         }
 
         aiFillSettings();
@@ -8486,6 +8722,28 @@
         mo.observe(document.body, { childList: true, subtree: true });
         window.cqOpen = openModal;
         window.cqParse = parseText;
+        // المساعد الذكي بيستخدم الدالة دي عشان يضيف أسئلة مولّدة لنفس البنك المحلي
+        window.cqAddQuestions = function (subject, bookName, unitName, lessonName, items) {
+            if (!Array.isArray(items) || !items.length) return 0;
+            var books = loadCustom();
+            var les = findOrMake(books, subject || 'physics', bookName || 'أسئلة المساعد', unitName || 'أسئلة مولّدة', lessonName || 'مراجعة');
+            var added = 0;
+            items.forEach(function (q) {
+                if (!q || !q.q || !Array.isArray(q.options) || q.options.length < 4) return;
+                var c = parseInt(q.correct, 10);
+                if (!(c >= 0 && c < 4)) return;
+                les.questions.push({
+                    q: String(q.q),
+                    options: q.options.slice(0, 4).map(function (o) { return String(o); }),
+                    correct: c,
+                    exp: q.exp ? String(q.exp) : '',
+                    page: null
+                });
+                added++;
+            });
+            if (added) saveCustom(books);
+            return added;
+        };
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

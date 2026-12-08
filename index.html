@@ -2919,9 +2919,19 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
             if (pv) pv.classList.add('hidden');
             if (qv) qv.classList.remove('hidden');
+            try { if (typeof window.admAccToggle === 'function') window.admAccToggle('key'); } catch (e) {}
             try { admLoadUsers(); } catch (e) {}
             try { admFillSettings(); } catch (e) {}
         }
+        window.admAccToggle = function (id) {
+            ['key', 'users', 'devices', 'settings'].forEach(function (k) {
+                var body = document.getElementById('adm-acc-' + k);
+                var arrow = document.getElementById('adm-acc-arrow-' + k);
+                if (!body) return;
+                if (k === id) { body.classList.remove('hidden'); if (arrow) arrow.textContent = '▴'; }
+                else { body.classList.add('hidden'); if (arrow) arrow.textContent = '▾'; }
+            });
+        };
         function admCloseModal() { const m = document.getElementById('adm-modal'); if (m) m.classList.add('hidden'); }
         // =====================================================================
         // إعدادات المنصة (تتحفظ في RTDB وتظهر على كل الأجهزة)
@@ -10033,14 +10043,53 @@ window.ysrTomb = (function () {
 </script>
 
     <!-- لوحة الأدمن المخفية (5 دوسات على اللوجو) -->
-    <div id="adm-modal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-midnight-900 border border-brand-500/35 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl my-auto">
-            <div class="bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 p-4 text-white flex items-center justify-between">
+    <div id="adm-modal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-midnight-900 border border-brand-500/35 rounded-3xl max-w-md w-full shadow-2xl my-auto flex flex-col max-h-[92vh]">
+            <div class="bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 p-4 text-white flex items-center justify-between shrink-0">
                 <h3 class="text-sm font-black">👑 لوحة الأدمن</h3>
                 <button onclick="admCloseModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-black cursor-pointer">✕</button>
             </div>
-            <div id="adm-panel-view" class="hidden p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-                <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+            <div id="adm-panel-view" class="hidden p-4 space-y-3 flex-1 overflow-y-auto overscroll-contain" style="-webkit-overflow-scrolling: touch;">
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
+                    <button type="button" onclick="admAccToggle('key')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
+                        <span class="text-sm font-black text-slate-700 dark:text-slate-100">🔑 مفتاح المساعد</span>
+                        <span id="adm-acc-arrow-key" class="text-sm text-slate-400">▴</span>
+                    </button>
+                    <div id="adm-acc-key" class="px-4 py-4 space-y-3">
+                        <label class="block text-[12px] font-bold text-slate-500 dark:text-slate-300 leading-relaxed">الصق المفتاح هنا — بيتحفظ في السحابة ويشتغل عند كل الطلبة والزوار.</label>
+                        <input id="ysr-cloud-key-input" type="password" dir="ltr" autocomplete="off" placeholder="الصق المفتاح هنا AIza..." class="w-full px-3 py-3 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
+                        <p id="ysr-key-sync-status" class="text-[11px] font-bold text-slate-400 leading-relaxed">المفتاح اللي هيرفع هو المفتاح المحفوظ على جهازك في ⚙️ إعدادات المساعد.</p>
+                        <button onclick="ysrSaveCloudKey()" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">💾 حفظ المفتاح ورفعه للسحابة</button>
+                        <button onclick="ysrSyncAssistantKey()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black cursor-pointer">☁️ مزامنة مفتاح المساعد للسحابة</button>
+                    </div>
+                </section>
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
+                    <button type="button" onclick="admAccToggle('users')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
+                        <span class="text-sm font-black text-slate-700 dark:text-slate-100">👥 الحسابات والموافقة</span>
+                        <span id="adm-acc-arrow-users" class="text-sm text-slate-400">▾</span>
+                    </button>
+                    <div id="adm-acc-users" class="hidden px-4 py-4 space-y-3">
+                        <button onclick="admLoadUsers()" class="w-full py-3 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-600 dark:text-slate-200 cursor-pointer">🔄 تحديث قائمة الحسابات</button>
+                        <div id="adm-users-list" class="space-y-3"></div>
+                    </div>
+                </section>
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
+                    <button type="button" onclick="admAccToggle('devices')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
+                        <span class="text-sm font-black text-slate-700 dark:text-slate-100">📱 إدارة الأجهزة والأكواد</span>
+                        <span id="adm-acc-arrow-devices" class="text-sm text-slate-400">▾</span>
+                    </button>
+                    <div id="adm-acc-devices" class="hidden px-4 py-4 space-y-3">
+                        <p class="text-[12px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">من هنا توافق على أجهزة الطلبة وأكواد الاعتماد وتشوف الأجهزة المتصلة.</p>
+                        <button onclick="admCloseModal(); switchAppPage('devices');" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">📱 فتح إدارة الأجهزة وأكواد الاعتماد</button>
+                    </div>
+                </section>
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
+                    <button type="button" onclick="admAccToggle('settings')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
+                        <span class="text-sm font-black text-slate-700 dark:text-slate-100">⚙️ إعدادات المنصة والكورسات</span>
+                        <span id="adm-acc-arrow-settings" class="text-sm text-slate-400">▾</span>
+                    </button>
+                    <div id="adm-acc-settings" class="hidden px-4 py-4 space-y-3">
+<div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
                     <span class="text-[12px] font-black text-slate-700 dark:text-slate-200">🎓 إدارة الكورسات</span>
                     <div class="grid grid-cols-2 gap-1.5">
                         <button onclick="admCloseModal(); switchAppPage('courses');" class="py-2 rounded-xl bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">فتح قسم الكورسات</button>
@@ -10078,19 +10127,8 @@ window.ysrTomb = (function () {
                     </div>
                     <p id="adm-set-status" class="text-[10px] font-bold text-slate-400"></p>
                 </div>
-                <div class="flex items-center justify-between">
-                    <span class="text-[12px] font-black text-slate-600 dark:text-slate-300">👥 الحسابات والموافقة</span>
-                    <button onclick="admLoadUsers()" class="text-[11px] font-black text-brand-500 cursor-pointer">تحديث ↻</button>
-                </div>
-                <div id="adm-users-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
-                <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
-                    <button onclick="admCloseModal(); switchAppPage('devices');" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">📱 إدارة الأجهزة وأكواد الاعتماد</button>
-                    <label class="block text-[11px] font-black text-slate-500 dark:text-slate-300">🔑 مفتاح المساعد (بيتحفظ في السحابة ويشتغل عند الكل)</label>
-                    <input id="ysr-cloud-key-input" type="password" dir="ltr" autocomplete="off" placeholder="الصق المفتاح هنا AIza..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono focus:outline-none focus:border-brand-500">
-                    <button onclick="ysrSaveCloudKey()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">💾 حفظ المفتاح ورفعه للسحابة</button>
-                    <button onclick="ysrSyncAssistantKey()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">☁️ مزامنة مفتاح المساعد للسحابة</button>
-                    <p id="ysr-key-sync-status" class="text-[10px] font-bold text-slate-400 text-center">المفتاح اللي هيرفع هو المفتاح المحفوظ على جهازك في ⚙️ إعدادات المساعد.</p>
-                </div>
+                                    </div>
+                </section>
             </div>
         </div>
     </div>

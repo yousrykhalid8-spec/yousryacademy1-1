@@ -2573,8 +2573,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 const wrap = document.getElementById('internal-platform-wrapper');
                 const inPlatform = wrap && !wrap.classList.contains('hidden');
                 if (!inPlatform) {
+                    // الزائر بيسأل المساعد على طول من غير حساب
+                    if (typeof window.ysrGuestOpen === 'function') { window.ysrGuestOpen(); return; }
                     openAuthModal('login');
-                    showToast('سجّل دخولك الأول عشان المساعد يشتغل معاك', '🤖');
                     return;
                 }
                 switchAppPage('ai');
@@ -3172,6 +3173,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
         function completeUserLogin(userObj, showWelcomeCard = false) {
             currentUser = userObj;
+            try { window.currentUser = currentUser; } catch (e) {}
             localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
             closeAuthModal();
             enterInternalPlatform();
@@ -3228,6 +3230,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
             setInterval(ysrSyncOnlineBadge, 4000);
         });
         function enterInternalPlatform() {
+            try { window.currentUser = currentUser; } catch (e) {}
+            try { setTimeout(function () { try { window.ysrActivitySessionStart && window.ysrActivitySessionStart(); } catch (e) {} }, 900); } catch (e) {}
+            try { setTimeout(function () { try { window.ysrActivityTick && window.ysrActivityTick(); } catch (e) {} }, 4000); } catch (e) {}
             try { const w = document.getElementById('floating-wa'); if (w) w.style.display = 'flex'; } catch (e) {}
             try { ysrTimeGreeting(); ysrSyncOnlineBadge(); } catch (e) {}
             setTimeout(function () { try { window.ysrLoadProgress && window.ysrLoadProgress(); } catch (e) {} }, 1200);
@@ -3316,6 +3321,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             try { const w = document.getElementById('floating-wa'); if (w) w.style.display = 'none'; } catch (e) {}
             localStorage.removeItem(SESSION_KEY);
             currentUser = null;
+            try { window.currentUser = null; } catch (e) {}
             document.body.classList.remove('focus-mode-active');
             document.getElementById('internal-platform-wrapper').classList.add('hidden');
             document.getElementById('external-landing-view').classList.remove('hidden');
@@ -3329,6 +3335,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (raw) {
                 try {
                     currentUser = JSON.parse(raw);
+                    try { window.currentUser = currentUser; } catch (e) {}
                     if (currentUser && !currentUser.email) {
                         localStorage.removeItem(SESSION_KEY);
                         currentUser = null;
@@ -4272,6 +4279,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!course) return;
             const lesson = (course.lessons || []).find(l => l.id === lessonId);
             if (!lesson) return;
+            try { if (window.ysrActivityLesson) window.ysrActivityLesson(lesson.title, course.title); } catch (e) {}
 
             activeCourseId = courseId;
             activeLessonId = lessonId;
@@ -5197,17 +5205,80 @@ a[href^="#"] { scroll-margin-top: 90px; }
         window.ysrOnCloudKey = function () {
             try { aiRefreshStatus(); } catch (e) {}
             try { aiResetCfgStatus(); } catch (e) {}
+            try {
+                var st = document.getElementById('ysr-key-sync-status');
+                if (st) st.textContent = aiCloudKey()
+                    ? '✅ المفتاح موجود في السحابة — المساعد شغال عند كل الطلبة والزوار.'
+                    : '⚠️ مفيش مفتاح في السحابة لحد دلوقتي — احفظ المفتاح هنا أو اضغط المزامنة.';
+            } catch (e) {}
         };
         function aiSaveCfg() {
             try { localStorage.setItem(AI_CFG_STORE, JSON.stringify(aiCfg)); } catch (e) {}
             aiRefreshStatus();
+            // مفتاح المشرف بيطلع للسحابة لوحده عشان المساعد يشتغل عند الكل
+            try { if (aiCfg.key && typeof window.ysrPushKeyIfAdmin === 'function') window.ysrPushKeyIfAdmin(false); } catch (e) {}
         }
+
+        // مساعد الزائر: نفس العقل، من غير جلسة ولا أدمن
+        window.ysrGuestAsk = async function (text) {
+            try {
+                if (!aiHasModel()) {
+                    // ممكن المفتاح لسه بينزل من السحابة — نستناه شوية قبل ما نقول مش جاهز
+                    for (var w = 0; w < 8 && !aiHasModel(); w++) {
+                        await new Promise(function (r) { setTimeout(r, 700); });
+                    }
+                }
+                if (!aiHasModel()) {
+                    return aiCannedAnswer(text) + aiNote('المساعد بيتظبط من المشرف دلوقتي — جرب تسألني تاني بعد شوية.');
+                }
+                const res = await aiAskModel(text, { search: aiWantsSearch(text) });
+                aiHistory.push({ role: 'user', text: text });
+                aiHistory.push({ role: 'model', text: res.text });
+                if (aiHistory.length > AI_MAX_TURNS * 2) aiHistory = aiHistory.slice(-AI_MAX_TURNS * 2);
+                try { aiHistorySave(); } catch (e) {}
+                let html = aiRender(res.text);
+                if (res.sources && res.sources.length) html += aiSourcesHTML(res.sources, res.queries);
+                return html + aiNote('راجع كتابك في الأرقام والإجابات المهمة.');
+            } catch (err) {
+                const why = (err && err.message) ? err.message : 'خطأ';
+                return aiCannedAnswer(text) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة.');
+            }
+        };
+
+        // ذاكرة المحادثة لكل حساب: المساعد يفتكر اللي فات وما يعيدش الأسئلة
+        function aiUid() { try { return (currentUser && (currentUser.uid || currentUser.email)) || ''; } catch (e) { return ''; } }
+        async function aiHistoryLoad() {
+            try {
+                var a = window.__ysrApi, uid = aiUid();
+                if (!a || !uid || !a.get) return;
+                var snap = await a.get(a.ref(a.db, 'users/' + uid + '/aiHistory'));
+                if (snap && snap.exists && snap.exists()) {
+                    var arr = snap.val();
+                    if (Array.isArray(arr) && arr.length) {
+                        aiHistory = arr.filter(function (m) { return m && m.text; }).slice(-AI_MAX_TURNS * 2);
+                    }
+                }
+            } catch (e) {}
+        }
+        function aiHistorySave() {
+            try {
+                var a = window.__ysrApi, uid = aiUid();
+                if (!a || !uid || !a.set) return;
+                a.set(a.ref(a.db, 'users/' + uid + '/aiHistory'), aiHistory.slice(-AI_MAX_TURNS * 2));
+            } catch (e) {}
+        }
+        window.ysrAiHistoryLoad = aiHistoryLoad;
+        window.ysrOpenLesson = openLessonWorkspace;
+        setTimeout(function () { aiHistoryLoad(); }, 3500);
+        setTimeout(function () { aiHistoryLoad(); }, 9000);
+        try { window.addEventListener('ysr-auth', function () { setTimeout(function () { aiHistoryLoad(); }, 1800); }); } catch (e) {}
 
         const AI_SYSTEM_PROMPT = [
             'أنت «مساعد يسري» — مدرس خصوصي مصري شغال جوه منصة يسري التعليمية.',
             'الطالب في تالتة ثانوي، شعبة علمي علوم: عربي، فيزياء، كيمياء، أحياء، جيولوجيا، إنجليزي. مفيش رياضة عنده.',
             'قواعد لازم تلتزم بيها:',
             '1) اتكلم بالمصري البسيط وباختصار. هو بيقرأ على موبايل.',
+            '* المحادثة اللي فاتت مع نفس الطالب محفوظة عندك: كمّل على كلامه السابق، واستخدم اللي قاله قبل كده، وما تعيدش سؤال هو جاوب عليه ولا تطلب منه يكتبه تاني.',
             '2) أي مسألة (فيزياء، كيمياء، أحياء، نحو): حلّها خطوة بخطوة ومرقّمة: المعطيات، القانون أو القاعدة، التعويض، الناتج بالوحدة، وفي الآخر سطر «النتيجة». ممنوع تنط خطوة أو تدّي الناتج من غير حساب.',
             '3) أي سؤال نظري: اشرح بترتيب، وفرّق بين المفاهيم المتشابهة لو فيه لبس.',
             '4) لو السؤال ناقص أو مش واضح، اسأل سؤال توضيحي واحد قصير بدل ما تخمّن.',
@@ -5744,6 +5815,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         async function aiSubmit(text, forceOpts) {
             const clean = String(text || '').trim();
             if (!clean || aiBusy) return;
+            try { if (window.ysrActivityAI) window.ysrActivityAI(clean); } catch (e) {}
             const opts = forceOpts || {};
             const wantSearch = opts.search !== undefined ? !!opts.search : (aiSearchToggleOn() || aiWantsSearch(clean));
             const wantQuestions = opts.questions !== undefined ? !!opts.questions : aiWantsQuestions(clean);
@@ -5777,6 +5849,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 aiHistory.push({ role: 'user', text: clean });
                 aiHistory.push({ role: 'model', text: res.text });
                 if (aiHistory.length > AI_MAX_TURNS * 2) aiHistory = aiHistory.slice(-AI_MAX_TURNS * 2);
+                try { aiHistorySave(); } catch (e) {}
                 let html = aiRender(res.text);
                 if (res.sources && res.sources.length) html += aiSourcesHTML(res.sources, res.queries);
                 html += aiNote(res.searchFailed
@@ -8719,6 +8792,24 @@ a[href^="#"] { scroll-margin-top: 90px; }
         <span class="ai-bub-close" onclick="hideAiBubble()">✕</span>
         مرحبا يا حماده، نقدر نساعدك ازاي؟
     </div>
+    <!-- مساعد الزائر: شغال من غير تسجيل دخول -->
+    <div id="ysr-guest-ai" class="hidden fixed inset-0 z-[150] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+        <div class="w-full sm:max-w-lg h-[88vh] sm:h-[80vh] bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-4 py-3 bg-gradient-to-l from-brand-700 to-midnight-950 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-black">مساعد يسري</h3>
+                    <p class="text-[10px] text-brand-200">اسأل في أي حاجة في المنهج — من غير ما تسجّل</p>
+                </div>
+                <button type="button" onclick="ysrGuestClose()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-500 text-xs font-black cursor-pointer">✕</button>
+            </div>
+            <div id="ysr-guest-msgs" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+            <form onsubmit="ysrGuestSend(event)" class="shrink-0 p-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                <input id="ysr-guest-input" type="text" autocomplete="off" placeholder="اكتب سؤالك…" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-brand-500">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">إرسال</button>
+            </form>
+        </div>
+    </div>
+
     <button id="ai-fab" onclick="openAssistantFab()" class="ai-fab" title="مساعد يسري" aria-label="مساعد يسري"><svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.6-3.8 6.5-8.5 6.5-1 0-2-.1-2.9-.4L4 20l1.2-3.3A6.3 6.3 0 0 1 3.5 12.2C3.5 8.6 7.3 5.7 12 5.7s8.5 2.9 8.5 6.5z"/><path d="M12 8.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></button>
 
     <a id="floating-wa" href="https://wa.me/201152633486?s=t" target="_blank" rel="noopener noreferrer" title="تواصل مع دعم باشمهندس يسري خالد عبر واتساب" class="floating-wa-btn" style="display:none">
@@ -10394,7 +10485,10 @@ window.ysrTomb = (function () {
     function api() { return window.__ysrApi || null; }
     function dbPath(p) { return p; }
     function curUid() {
-        try { return (window.currentUser && (currentUser.uid || currentUser.email)) || ''; } catch (e) { return ''; }
+        try {
+            var u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : window.currentUser;
+            return (u && (u.uid || u.email)) || '';
+        } catch (e) { return ''; }
     }
     function devId() {
         try { return (typeof CURRENT_DEVICE_ID !== 'undefined' && CURRENT_DEVICE_ID) || localStorage.getItem('yousry_academy_device_id_v1') || ''; } catch (e) { return ''; }
@@ -10748,6 +10842,35 @@ window.ysrTomb = (function () {
         } catch (e) {}
     };
 
+    /* ---------- أسئلة المساعد + دقايق المنصة ---------- */
+    window.ysrActivityAI = function (text) {
+        var a = api(), uid = curUid();
+        if (!a || !uid || !text) return;
+        try {
+            actBump('aiQuestions');
+            a.set(a.ref(a.db, 'users/' + uid + '/activity/ai/' + ('q' + Date.now())), { q: String(text).slice(0, 200), at: Date.now() });
+            a.set(a.ref(a.db, 'users/' + uid + '/activity/lastSeen'), Date.now());
+        } catch (e) {}
+    };
+    window.ysrActivityTick = function () {
+        var a = api(), uid = curUid();
+        if (!a || !uid) return;
+        var st = Number(sessionStorage.getItem('ysr_session_start') || 0);
+        if (!st) return;
+        var mins = Math.max(1, Math.round((Date.now() - st) / 60000));
+        try {
+            a.get(a.ref(a.db, 'users/' + uid + '/activity/sessions')).then(function (snap) {
+                var arr = (snap && snap.exists && snap.exists() && Array.isArray(snap.val())) ? snap.val() : [];
+                if (!arr.length) arr.push({ at: st, minutes: 0, device: devId() });
+                arr[arr.length - 1].minutes = mins;
+                a.set(a.ref(a.db, 'users/' + uid + '/activity/sessions'), arr);
+                a.set(a.ref(a.db, 'users/' + uid + '/activity/lastSeen'), Date.now());
+            }).catch(function () {});
+        } catch (e) {}
+    };
+    setInterval(function () { try { window.ysrActivityTick(); } catch (e) {} }, 60000);
+    setTimeout(function () { try { window.ysrActivityTick(); } catch (e) {} }, 6000);
+
     /* ---------- ربط الدوال الموجودة ---------- */
     function wrap(name, after) {
         var fn = window[name];
@@ -10760,16 +10883,6 @@ window.ysrTomb = (function () {
         w.__ysrWrapped = true;
         window[name] = w;
     }
-    wrap('enterInternalPlatform', function () { window.ysrActivitySessionStart(); });
-    wrap('openLessonWorkspace', function (courseId, lessonId) {
-        try {
-            var c = null, l = null;
-            try { c = appState.courses.filter(function (x) { return x.id === courseId; })[0]; } catch (e) {}
-            if (c) l = (c.lessons || []).filter(function (x) { return x.id === lessonId; })[0];
-            window.ysrActivityLesson(l ? l.title : (lessonId || ''), c ? (c.title || '') : '');
-        } catch (e) {}
-    });
-    wrap('aiSubmit', function () { actBump('aiQuestions'); });
     wrap('sendRoomMessage', function () {
         try {
             var room = localStorage.getItem('yousry_room_code_display') || 'الغرفة';
@@ -10823,6 +10936,21 @@ window.ysrTomb = (function () {
                 (sessions.length ? sessions.slice(-8).reverse().map(function (s) {
                     return '<p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">• ' + fmtDate(s.at) + ' — ' + (s.minutes || 0) + ' دقيقة</p>';
                 }).join('') : '<p class="text-[11px] text-slate-400 font-bold">مفيش جلسات</p>') + '</div>';
+            var calls = act.calls && typeof act.calls === 'object' ? Object.values(act.calls) : [];
+            calls.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+            html += '<div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700"><p class="font-black text-[11px] mb-1">📞 المكالمات:</p>' +
+                (calls.length ? calls.slice(0, 10).map(function (c) {
+                    var dur = (Number(c.talkSec) || 0) > 0
+                        ? ' • المكالمة ' + Math.floor(c.talkSec / 60) + ':' + String(c.talkSec % 60).padStart(2, '0')
+                        : ' • مردّش';
+                    return '<p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">• ' + (c.dir === 'in' ? 'من ' : 'إلى ') + escapeHTML(c.peer || '') + ' — رنّت ' + (Number(c.ringSec) || 0) + ' ثانية' + dur + ' <span class="text-slate-400">' + fmtDate(c.at) + '</span></p>';
+                }).join('') : '<p class="text-[11px] text-slate-400 font-bold">مفيش مكالمات</p>') + '</div>';
+            var aiq = act.ai && typeof act.ai === 'object' ? Object.values(act.ai) : [];
+            aiq.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+            html += '<div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700"><p class="font-black text-[11px] mb-1">🤖 أسئلة المساعد:</p>' +
+                (aiq.length ? aiq.slice(0, 10).map(function (q) {
+                    return '<p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">• ' + escapeHTML(q.q || '') + ' <span class="text-slate-400">' + fmtDate(q.at) + '</span></p>';
+                }).join('') : '<p class="text-[11px] text-slate-400 font-bold">مفيش أسئلة</p>') + '</div>';
             body.innerHTML = html;
         } catch (e) {
             body.innerHTML = '<p class="text-rose-500 font-bold">مش قادر أجيب البيانات: ' + escapeHTML(e.message || '') + '</p>';
@@ -11059,6 +11187,30 @@ window.ysrTomb = (function () {
     function toast(m, i) { try { showToast(m, i || '📞'); } catch (e) {} }
     function callPath() { return 'yousry_rooms/' + roomKey() + '/calls/' + callId; }
 
+    /* ---------- تسجيل المكالمة في نشاط الطالب ---------- */
+    var callLog = null;
+    function callLogStart(dir, peer, kind, key, startedAt) {
+        callLog = { dir: dir, peer: peer || '', kind: kind || 'audio', key: key || ('c' + Date.now()), startedAt: startedAt || Date.now(), acceptedAt: 0 };
+    }
+    function callLogMarkAccepted() { if (callLog && !callLog.acceptedAt) callLog.acceptedAt = Date.now(); }
+    function callLogSave(state) {
+        if (!callLog) return;
+        var rec = callLog; callLog = null;
+        var a = api(), uid = curUid();
+        if (!a || !uid) return;
+        var now = Date.now();
+        var ringSec = Math.max(0, Math.round(((rec.acceptedAt || now) - rec.startedAt) / 1000));
+        var talkSec = rec.acceptedAt ? Math.max(0, Math.round((now - rec.acceptedAt) / 1000)) : 0;
+        try {
+            a.set(a.ref(a.db, 'users/' + uid + '/activity/calls/' + safeKey(rec.key)), {
+                dir: rec.dir, peer: String(rec.peer || '').slice(0, 80), kind: rec.kind,
+                at: rec.startedAt, ringSec: ringSec, talkSec: talkSec,
+                state: state || (rec.acceptedAt ? 'ended' : 'missed')
+            });
+            a.set(a.ref(a.db, 'users/' + uid + '/activity/lastSeen'), now);
+        } catch (e) {}
+    }
+
     function getMedia(kind) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             return Promise.reject(new Error('no-media'));
@@ -11079,7 +11231,7 @@ window.ysrTomb = (function () {
         pc.onicecandidate = function (ev) { if (ev.candidate) pushIce(ev.candidate); };
         pc.onconnectionstatechange = function () {
             var st = pc.connectionState;
-            if (st === 'connected') { setStatus('متصل ✅'); if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; } }
+            if (st === 'connected') { setStatus('متصل ✅'); try { callLogMarkAccepted(); } catch (e) {} if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; } }
             else if (st === 'failed') setStatus('الاتصال اتقطع — جرب تاني');
         };
     }
@@ -11105,6 +11257,7 @@ window.ysrTomb = (function () {
             unsub = a.onValue(a.ref(a.db, callPath()), function (snap) {
                 var v = (snap && snap.exists && snap.exists()) ? snap.val() : null;
                 if (!v) return;
+                try { if (v.answeredBy && callLog && callLog.dir === 'out') callLog.peer = v.answeredBy; } catch (e) {}
                 if (v.state === 'rejected') { setStatus('الطرف التاني رفض المكالمة'); setTimeout(function () { window.ysrCallEnd(false); }, 1400); return; }
                 if (v.state === 'ended') { setStatus('المكالمة اتقفلت'); setTimeout(function () { window.ysrCallEnd(false); }, 1200); return; }
                 if (role === 'caller' && v.answer && pc && !remoteSet) {
@@ -11172,6 +11325,7 @@ window.ysrTomb = (function () {
             });
         } catch (e) { toast('مش قادر أبدأ المكالمة — الشبكة', '⚠️'); cleanup(); return; }
         watch();
+        try { callLogStart('out', roomKey(), callKind, callId, Date.now()); } catch (e) {}
         ringTimer = setTimeout(function () {
             if (pc && pc.connectionState !== 'connected') {
                 setStatus('محدش رد — الطرف التاني مش موجود في الغرفة دلوقتي');
@@ -11192,6 +11346,7 @@ window.ysrTomb = (function () {
         el('ysr-call-reject').classList.remove('hidden');
         var cam = el('ysr-call-cam'); if (cam) cam.classList.toggle('hidden', callKind !== 'video');
         setStatus('بيرن عليك…');
+        try { callLogStart('in', peerName, callKind, callId, v.createdAt || Date.now()); } catch (e) {}
         show();
     };
 
@@ -11212,8 +11367,9 @@ window.ysrTomb = (function () {
             await pc.setRemoteDescription(new RTCSessionDescription(v.offer));
             var answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
-            await a.update(a.ref(a.db, callPath()), { answer: { type: answer.type, sdp: answer.sdp }, state: 'accepted' });
+            await a.update(a.ref(a.db, callPath()), { answer: { type: answer.type, sdp: answer.sdp }, state: 'accepted', answeredBy: myName() });
             watch();
+            try { callLogMarkAccepted(); } catch (e) {}
             setStatus('متصل ✅');
         } catch (e) { toast('مش قادر أرد على المكالمة', '⚠️'); cleanup(); }
     };
@@ -11221,12 +11377,14 @@ window.ysrTomb = (function () {
     window.ysrCallReject = function () {
         var a = api();
         if (a && callId) { try { a.update(a.ref(a.db, callPath()), { state: 'rejected' }); } catch (e) {} }
+        try { callLogSave('rejected'); } catch (e) {}
         cleanup();
     };
 
     window.ysrCallEnd = function (notify) {
         var a = api();
         if (a && callId && notify) { try { a.update(a.ref(a.db, callPath()), { state: 'ended', endedAt: Date.now() }); } catch (e) {} }
+        try { callLogSave(callLog && callLog.acceptedAt ? 'ended' : 'missed'); } catch (e) {}
         cleanup();
     };
 
@@ -11272,6 +11430,104 @@ window.ysrTomb = (function () {
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
+})();
+</script>
+<script>
+/* ===== مساعد الزائر (من غير تسجيل دخول) + رفع مفتاح المساعد للسحابة لوحده ===== */
+(function () {
+    function esc(t) {
+        return String(t || '').replace(/[&<>"']/g, function (c) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+    }
+    function msgs() { return document.getElementById('ysr-guest-msgs'); }
+    function push(html, mine) {
+        var box = msgs(); if (!box) return null;
+        var row = document.createElement('div');
+        row.className = 'flex ' + (mine ? 'justify-end' : 'justify-start');
+        var b = document.createElement('div');
+        b.className = mine
+            ? 'max-w-[86%] bg-brand-600 text-white text-xs leading-relaxed rounded-2xl rounded-tl-sm px-3.5 py-2.5 font-bold'
+            : 'max-w-[86%] bg-slate-100 dark:bg-midnight-800 text-slate-700 dark:text-slate-200 text-xs leading-relaxed rounded-2xl rounded-tr-sm px-3.5 py-2.5';
+        b.innerHTML = html;
+        row.appendChild(b);
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+        return b;
+    }
+    window.ysrGuestOpen = function () {
+        var m = document.getElementById('ysr-guest-ai');
+        if (!m) return;
+        m.classList.remove('hidden');
+        if (!msgs() || !msgs().children.length) {
+            push('<p class="font-black text-slate-800 dark:text-white mb-1">أهلا بيك يا بطل 👋</p><p>اسألني في أي حاجة في المنهج — فيزياء، كيمياء، أحياء، عربي، إنجليزي — وهشرحلك خطوة بخطوة. من غير ما تعمل حساب.</p>', false);
+        }
+        var inp = document.getElementById('ysr-guest-input');
+        if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 250);
+    };
+    window.ysrGuestClose = function () {
+        var m = document.getElementById('ysr-guest-ai');
+        if (m) m.classList.add('hidden');
+    };
+    window.ysrGuestSend = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var inp = document.getElementById('ysr-guest-input');
+        if (!inp) return;
+        var text = String(inp.value || '').trim();
+        if (!text) return;
+        inp.value = '';
+        push(esc(text), true);
+        var thinking = push('<span class="animate-pulse">✍️ بيفكر…</span>', false);
+        var done = function (html) { if (thinking) thinking.innerHTML = html; var box = msgs(); if (box) box.scrollTop = box.scrollHeight; };
+        if (typeof window.ysrGuestAsk !== 'function') { done('المساعد مش جاهز دلوقتي — جرب تاني.'); return; }
+        Promise.resolve(window.ysrGuestAsk(text)).then(done).catch(function (err) {
+            done('حصلت مشكلة: ' + esc((err && err.message) || 'خطأ'));
+        });
+    };
+
+    // رفع مفتاح المساعد للسحابة من جهاز المشرف (لوحده، من غير ما يضغط حاجة)
+    window.ysrPushKeyIfAdmin = async function (silent) {
+        try {
+            if (!(typeof isUserAdmin === 'function' && isUserAdmin())) return;
+            var local = '';
+            try { local = String((JSON.parse(localStorage.getItem('yousry_ai_cfg_v1') || '{}') || {}).key || '').trim(); } catch (e) { return; }
+            if (!local) return;
+            if (String(window.__ysrAssistantKey || '').trim() === local) return;
+            var a = (typeof api === 'function') ? api() : null;
+            if (!a || !a.db || !a.ref || !a.set) return;
+            await a.set(a.ref(a.db, 'settings/assistantKey'), local);
+            window.__ysrAssistantKey = local;
+            try { if (typeof window.ysrOnCloudKey === 'function') window.ysrOnCloudKey(local); } catch (e) {}
+            if (!silent) { try { toast('مفتاح المساعد بقى شغال عند كل الطلبة والزوار ✅', '☁️'); } catch (e) {} }
+        } catch (e) {}
+    };
+    setTimeout(function () { try { window.ysrPushKeyIfAdmin(true); } catch (e) {} }, 6000);
+    setTimeout(function () { try { window.ysrPushKeyIfAdmin(true); } catch (e) {} }, 12000);
+})();
+</script>
+<script>
+/* ===== مدخل المشرف بلينك مباشر: ?admin=1 أو #admin ===== */
+(function () {
+    function adminWanted() {
+        try {
+            var q = String(location.search || '').toLowerCase();
+            var h = String(location.hash || '').toLowerCase();
+            return /[?&]admin(=1|=\b|&|$)/.test(q) || /[?&]admin=true/.test(q) || /^#admin/.test(h) || /^#\/?admin/.test(h);
+        } catch (e) { return false; }
+    }
+    function maybeOpen() {
+        try {
+            if (!adminWanted()) return;
+            var wrap = document.getElementById('internal-platform-wrapper');
+            if (wrap && !wrap.classList.contains('hidden')) return;
+            if (typeof window.ysrPinOpen === 'function') window.ysrPinOpen();
+        } catch (e) {}
+    }
+    window.ysrAdminLinkCheck = maybeOpen;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', maybeOpen);
+    else maybeOpen();
+    window.addEventListener('load', function () { setTimeout(maybeOpen, 400); });
+    setTimeout(maybeOpen, 1500);
 })();
 </script>
 </body>

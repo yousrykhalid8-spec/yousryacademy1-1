@@ -6,7 +6,7 @@
    ===================================================================== */
 'use strict';
 
-var CACHE = 'ysr-shell-v2';
+var CACHE = 'ysr-shell-v3';
 var STATIC = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (event) {
@@ -83,20 +83,20 @@ self.addEventListener('fetch', function (event) {
 
 /* ---------- إشعارات ---------- */
 self.addEventListener('push', function (event) {
-    var payload = {};
-    try { payload = event.data ? event.data.json() : {}; }
+    var raw = {};
+    try { raw = event.data ? event.data.json() : {}; }
     catch (e) {
-        try { payload = { notification: { title: 'منظم', body: event.data ? event.data.text() : '' } }; }
-        catch (e2) { payload = {}; }
+        try { raw = { title: 'منظم', body: event.data ? event.data.text() : '' }; }
+        catch (e2) { raw = {}; }
     }
-    var n = payload.notification || {};
-    var d = payload.data || {};
+    var n = raw.notification || {};
+    var d = raw.data || {};
+    if (!n.title && !d.title && (raw.title || raw.body)) d = raw;
+
     var title = n.title || d.title || 'منظم';
     var body = n.body || d.body || '';
-    var url = d.url || d.link || './';
-    var icon = d.icon || './icon-192.png';
-
-    if (n.title) return; /* المتصفح بيعرضها لوحده */
+    var url = d.url || d.link || n.click_action || './';
+    var icon = d.icon || n.icon || './icon-192.png';
 
     event.waitUntil(
         self.registration.showNotification(title, {
@@ -106,8 +106,10 @@ self.addEventListener('push', function (event) {
             dir: 'rtl',
             lang: 'ar',
             tag: d.tag || 'ysr-push',
+            renotify: true,
+            requireInteraction: false,
             data: { url: url },
-            vibrate: [90, 40, 90]
+            vibrate: [120, 60, 120]
         })
     );
 });

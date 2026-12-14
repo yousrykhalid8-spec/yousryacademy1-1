@@ -71,13 +71,18 @@ async function dbPut(path, val, at) {
 }
 
 async function sendPush(token, title, body, at) {
+    // data-only: the service worker always renders it (no duplicate, never swallowed)
     const payload = {
         message: {
             token,
-            notification: { title, body },
+            data: {
+                title: String(title || 'منظم'),
+                body: String(body || ''),
+                icon: ICON,
+                url: SITE,
+                tag: 'ysr-' + Date.now()
+            },
             webpush: {
-                notification: { title, body, icon: ICON, badge: ICON, dir: 'rtl', lang: 'ar' },
-                fcm_options: { link: SITE },
                 headers: { Urgency: 'high', TTL: '600' }
             }
         }
@@ -200,7 +205,7 @@ async function tick(at) {
             const target = toMin(rem.time || '18:00');
             if (target >= 0 && now.min >= target && now.min < target + 30 && u.pushReminderSent !== now.date) {
                 let ok = false;
-                for (const tk of toks) ok = (await push(uid, tk, 'منظم', 'الباشمهندس يسري بيقولك: ذاكر النهاردة 💪')) || ok;
+                for (const tk of toks) ok = (await push(uid, tk, 'منظم', 'منظم بيقولك: ذاكر النهاردة 💪')) || ok;
                 if (ok) await dbPatch(`users/${uid}`, { pushReminderSent: now.date }, at);
             }
         }
@@ -219,7 +224,42 @@ async function tick(at) {
             }
         }
     }
-    return { ok: true, date: now.date, time: now.hm, users: Object.keys(users).length, sent, failed };
+    /* ---------- انتهاء الاشتراكات/الأكواد ---------- */
+    let expired = 0;
+    try {
+        const enr = (await dbGet('yousry_enrollments', at)) || {};
+        const devMap = {};
+        for (const uid of Object.keys(users)) {
+            for (const tk of tokensOf(users[uid])) {
+                if (!tk.device) continue;
+                (devMap[tk.device] = devMap[tk.device] || []).push({ uid, tk });
+            }
+        }
+        for (const dev of Object.keys(enr)) {
+            const courses = enr[dev] || {};
+            const targets = devMap[dev] || [];
+            if (!targets.length) continue;
+            for (const cid of Object.keys(courses)) {
+                const e = courses[cid] || {};
+                const exp = Number(e.expiresAt) || 0;
+                if (!exp || exp > Date.now()) continue;
+                if (e.expiryNotifiedAt) continue;
+                const cName = String(e.courseTitle || e.name || 'الكورس').slice(0, 80);
+                const title = 'اشتراكك خلص ⏳';
+                const text = `اشتراكك في كورس «${cName}» خلص. كلّم المشرف لو عايز تجدد 💪`;
+                for (const t of targets) {
+                    for (const tk of tokensOf(users[t.uid])) {
+                        if (tk.device !== dev) continue;
+                        await push(t.uid, tk, title, text);
+                    }
+                }
+                try { await dbPatch(`yousry_enrollments/${dev}/${cid}`, { expiryNotifiedAt: Date.now() }, at); } catch (err) {}
+                expired++;
+            }
+        }
+    } catch (err) {}
+
+    return { ok: true, date: now.date, time: now.hm, users: Object.keys(users).length, sent, failed, expired };
 }
 
 export default async function handler(req, res) {

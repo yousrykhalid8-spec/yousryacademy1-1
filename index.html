@@ -707,7 +707,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <div class="space-y-1.5">
                             <h3 class="text-lg font-black text-slate-900 dark:text-white">تحكم إداري حصري وأمان تام</h3>
                             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                                تحكم كامل ومطلق في الأجهزة والمحتوى مخصص للمدير العام (يسري خالد عيد) لمنع أي عبث.
+                                تحكم كامل ومطلق في الأجهزة والمحتوى مخصص للمدير العام لمنع أي عبث.
                             </p>
                         </div>
                     </div>
@@ -720,8 +720,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 <!-- الشعار ثلاثي الأبعاد بنفس ستايل الصورة -->
                 <div class="select-none py-2">
                     <div class="inline-flex flex-col items-center">
-                        <span class="yousry-3d-logo-sub text-lg sm:text-xl -mb-2 z-10">باشمهندس</span>
-                        <span class="yousry-3d-logo text-4xl sm:text-5xl">يسري خالد</span>
+                        <span class="yousry-3d-logo text-4xl sm:text-5xl">منظم</span>
                     </div>
                 </div>
 
@@ -770,7 +769,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
                 <!-- قسم التواصل المباشر في الأسفل بنفس ستايل الصورة -->
                 <div class="pt-4 space-y-3 max-w-md mx-auto">
-                    <p class="text-sm font-black text-rose-500">تواصل مع دعم باشمهندس يسري خالد من هنا 👇🏻</p>
+                    <p class="text-sm font-black text-rose-500">تواصل مع الدعم من هنا 👇🏻</p>
                     
                 </div>
             </div>
@@ -811,7 +810,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 <form id="signup-form" onsubmit="handleSignUp(event)" class="space-y-3">
                     <div>
                         <label class="block text-xs font-black mb-1">الاسم بالكامل</label>
-                        <input type="text" id="signup-name" required placeholder="مثال: أحمد محمود / يسري خالد عيد 1" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-brand-500">
+                        <input type="text" id="signup-name" required placeholder="مثال: أحمد محمود" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-brand-500">
                     </div>
                     <div>
                         <label class="block text-xs font-black mb-1">البريد الإلكتروني</label>
@@ -994,7 +993,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <span id="header-online" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30"><span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 align-middle ml-1"></span>متصل</span>
                         </div>
                         <p class="text-xs text-brand-200/85 mt-0.5">
-                            <span id="header-greet" class="font-black text-amber-200">أهلاً بك</span> يا <strong id="header-user-name" class="text-white">يسري خالد عيد</strong> • مكتبك الذكي للتفوق
+                            <span id="header-greet" class="font-black text-amber-200">أهلاً بك</span> يا <strong id="header-user-name" onclick="ysrNameTap()" class="text-white cursor-pointer select-none">منظم</strong> • مكتبك الذكي للتفوق
                         </p>
                     </div>
                 </div>
@@ -1025,6 +1024,12 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <button onclick="setAccentColor('royal')" class="w-4 h-4 rounded-full bg-blue-500 border border-white/60 hover:scale-125 transition cursor-pointer" title="أزرق ملكي"></button>
                         <button onclick="setAccentColor('violet')" class="w-4 h-4 rounded-full bg-violet-500 border border-white/60 hover:scale-125 transition cursor-pointer" title="بنفسجي"></button>
                     </div>
+
+                    <button id="ysr-bell-btn" onclick="ysrBellTap()" title="تفعيل إشعارات المنصة" class="relative px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-black transition flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.6a6 6 0 1 0-12 0c0 5-2 6.4-2 6.4h16s-2-1.4-2-6.4Z"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/></svg>
+                        <span id="ysr-bell-label" class="hidden sm:inline">الإشعارات</span>
+                        <span id="ysr-bell-dot" class="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-amber-400 shadow"></span>
+                    </button>
 
                     <button onclick="toggleFocusMode()" class="px-3 py-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-xs font-black shadow transition flex items-center gap-1.5 cursor-pointer">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>
@@ -1145,7 +1150,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="time" id="ysr-rem-time" onchange="ysrSetReminderTime(this.value)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-sm font-black tabular-nums focus:outline-none focus:border-brand-500">
-                        <button id="ysr-push-btn" onclick="ysrEnablePush()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black text-slate-600 dark:text-slate-300 cursor-pointer">🔔 الإشعارات</button>
                         <button id="ysr-install-btn" onclick="ysrInstallApp()" class="hidden px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-black shadow cursor-pointer">📲 ثبّت التطبيق</button>
                     </div>
                     <p id="ysr-rem-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-2.5">هنفكّرك كل يوم الساعة 6:00 م</p>
@@ -1570,7 +1574,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         </div>
                         <div class="lg:col-span-3">
                             <label class="block text-xs font-black mb-1">اسم المدرس / المادة *</label>
-                            <input type="text" id="c-instructor" required value="أ/ يسري خالد عيد" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
+                            <input type="text" id="c-instructor" required value="منظم" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
                         </div>
                         <div class="lg:col-span-2">
                             <label class="block text-xs font-black mb-1">نوع الاشتراك</label>
@@ -1660,7 +1664,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <p id="detail-course-hero-desc" class="text-xs sm:text-base text-rose-100/95 leading-relaxed font-semibold">
                                 أهلاً وسهلاً بيك يا بطل في الكورس! شرح مبسط وممتع خطوة بخطوة + ملازم PDF + امتحانات شاملة وتصحيح فوري.
                             </p>
-                            <p id="detail-course-meta" class="text-xs text-amber-300 font-black pt-1">أ/ يسري خالد عيد • محتوى متكامل</p>
+                            <p id="detail-course-meta" class="text-xs text-amber-300 font-black pt-1">منظم • محتوى متكامل</p>
                         </div>
 
                         <!-- بطاقة صورة الكورس + ملخص الدروس السريع -->
@@ -1936,7 +1940,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         </section>
 
         <!-- ================================================================= -->
-        <!-- الصفحة 4: غرفة يسري للدردشة المباشرة المتصلة بالسيرفر (Firebase)  -->
+        <!-- الصفحة 4: غرفة الدردشة المباشرة المتصلة بالسيرفر (Firebase)  -->
         <!-- ================================================================= -->
         <section id="page-room-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
             <div class="room-hero">
@@ -1983,7 +1987,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <div class="p-2.5 rounded-2xl bg-brand-500/10 border-2 border-brand-500/50 flex items-center justify-between gap-2">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-black text-brand-600 dark:text-brand-300 block">🔒 الاسم الثابت (الرسمي)</span>
-                                <span id="fixed-chat-name-display" class="text-xs font-black truncate block">يسري خالد عيد</span>
+                                <span id="fixed-chat-name-display" class="text-xs font-black truncate block">منظم</span>
                             </div>
                             <button type="button" onclick="selectFixedChatSlot()" class="px-2.5 py-1 rounded-xl bg-brand-600 text-white text-[11px] font-black shrink-0 cursor-pointer">
                                 استخدام
@@ -2026,7 +2030,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h3 class="text-sm sm:text-base font-black">شات غرفة منظم المباشر</h3>
                                     <span id="active-chat-identity-pill" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/15 text-amber-200">
-                                        تتحدث باسم: يسري
+                                        تتحدث باسم: منظم
                                     </span>
                                     <!-- مؤشر الكتابة المباشر في الهيدر -->
                                     <span id="partner-typing-indicator" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-midnight-950 animate-pulse shadow">
@@ -2220,7 +2224,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             <!-- تنبيه للطلاب العاديين -->
             <div id="student-device-readonly-notice" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-3xl p-4 flex items-center gap-3 text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300">
                 <span class="text-xl">🔒</span>
-                <span>أنت تتصفح هذه الصفحة بصفة <strong>طالب (للعرض فقط)</strong>. صلاحيات الإدارة، تقارير مشاهدة كل جهاز، والحظر مخصصة حصرياً للمشرفين المعتمدين (يسري خالد عيد).</span>
+                <span>أنت تتصفح هذه الصفحة بصفة <strong>طالب (للعرض فقط)</strong>. صلاحيات الإدارة، تقارير مشاهدة كل جهاز، والحظر مخصصة حصرياً للمشرف المعتمد.</span>
             </div>
 
             <!-- إضافة جهاز جديد يدوياً (يظهر للمشرفين فقط) -->
@@ -2228,7 +2232,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-black flex items-center gap-2 text-brand-600 dark:text-brand-400">
                         <span>👑</span>
-                        <span>لوحة المشرفين (يسري خالد عيد): اعتماد وإضافة جهاز جديد يدوياً</span>
+                        <span>لوحة المشرفين: اعتماد وإضافة جهاز جديد يدوياً</span>
                     </h3>
                     <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-midnight-950">صلاحية حصرية (جهاز المشرف فقط)</span>
                 </div>
@@ -2244,7 +2248,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             <!-- المشرفون -->
             <div class="bg-white dark:bg-midnight-900 border border-amber-400/40 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-base font-black flex items-center gap-2"><span>👑</span><span>أجهزة المشرف (الباشمهندس يسري)</span></h3>
+                    <h3 class="text-base font-black flex items-center gap-2"><span>👑</span><span>أجهزة المشرف</span></h3>
                     <span id="supervisors-count-badge" class="text-xs font-black px-3 py-1 rounded-full bg-amber-400 text-midnight-950">0 مشرف</span>
                 </div>
                 <div id="supervisors-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -2327,8 +2331,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             <div class="max-w-3xl mx-auto text-center space-y-6">
                 <div class="select-none py-1">
                     <div class="inline-flex flex-col items-center">
-                        <span class="yousry-3d-logo-sub text-lg sm:text-xl -mb-2 z-10">باشمهندس</span>
-                        <span class="yousry-3d-logo text-4xl sm:text-5xl">يسري خالد</span>
+                        <span class="yousry-3d-logo text-4xl sm:text-5xl">منظم</span>
                     </div>
                 </div>
 
@@ -2380,7 +2383,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 </div>
 
                 <div class="pt-3 space-y-3 max-w-md mx-auto">
-                    <p class="text-sm font-black text-rose-500">تواصل مع دعم باشمهندس يسري خالد من هنا 👇🏻</p>
+                    <p class="text-sm font-black text-rose-500">تواصل مع الدعم من هنا 👇🏻</p>
                     <a href="https://wa.me/201152633486?s=t" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-6 rounded-2xl border-2 border-slate-300 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-500/10 text-sm font-black text-slate-700 dark:text-slate-200 transition shadow-sm">
                         المساعدة والتواصل عبر واتساب 💬
                     </a>
@@ -2455,11 +2458,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
     </div>
 
 
-    <!-- نافذة تعديل روابط السوشيال ميديا للمشرف (باشمهندس يسري خالد) -->
+    <!-- نافذة تعديل روابط السوشيال ميديا للمشرف (منظم) -->
     <div id="social-links-modal" class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-midnight-900 border border-brand-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-black">⚙️ روابط السوشيال ميديا (باشمهندس يسري خالد)</h3>
+                <h3 class="text-base font-black">⚙️ روابط السوشيال ميديا</h3>
                 <button onclick="closeSocialLinksModal()" class="text-slate-400 hover:text-rose-500 font-black text-lg cursor-pointer">✕</button>
             </div>
             <form onsubmit="saveSocialLinks(event)" class="space-y-3 text-xs">
@@ -3032,6 +3035,24 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 admOpenModal();
             }
         }
+        // دوس 3 مرات على الاسم في الهيدر → لوحة إرسال الإشعارات (للمشرف فقط)
+        let ysrNameTaps = 0, ysrNameTimer = null;
+        window.ysrNameTap = function () {
+            ysrNameTaps++;
+            if (ysrNameTimer) clearTimeout(ysrNameTimer);
+            ysrNameTimer = setTimeout(function () { ysrNameTaps = 0; }, 2500);
+            if (ysrNameTaps < 3) return;
+            ysrNameTaps = 0;
+            try {
+                if (typeof isUserAdmin !== 'function' || !isUserAdmin()) return;
+                admOpenModal();
+                try { window.admAccToggle('settings'); } catch (e) {}
+                setTimeout(function () {
+                    var box = document.getElementById('ysr-bc-body');
+                    if (box) { try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.focus(); } catch (e) {} }
+                }, 300);
+            } catch (e) {}
+        };
         function admPinStored() { return ''; }
         function admOpenModal() {
             const m = document.getElementById('adm-modal');
@@ -3566,7 +3587,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 {
                     id: 1,
                     title: 'كورس الامتحان التأسيسي والباب الأول',
-                    instructor: 'أ/ يسري خالد عيد',
+                    instructor: 'منظم',
                     priceType: 'free',
                     priceAmount: 0,
                     desc: 'تأسيس شامل + محاضرات مشروحة + ملازم PDF + كويزات إلكترونية',
@@ -4177,7 +4198,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
                             <div class="p-5 space-y-3">
                                 <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
-                                    <span>👨‍🏫 ${escapeHTML(c.instructor || 'أ/ يسري خالد عيد')}</span>
+                                    <span>👨‍🏫 ${escapeHTML(c.instructor || 'منظم')}</span>
                                     <span>📚 ${(c.lessons || []).length} محاضرات</span>
                                 </div>
 
@@ -4237,7 +4258,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const fullDesc = course.desc || 'أهلاً وسهلاً بيك يا بطل في هذا الكورس المتكامل! شرح مبسط وممتع لكل جزئية + ملازم PDF + امتحانات إلكترونية وتصحيح فوري.';
             document.getElementById('detail-course-hero-desc').textContent = fullDesc;
             document.getElementById('detail-about-course-text').textContent = fullDesc;
-            document.getElementById('detail-course-meta').textContent = `👨‍🏫 ${course.instructor || 'باشمهندس يسري خالد'} • 📚 ${(course.lessons || []).length} محاضرات وامتحانات`;
+            document.getElementById('detail-course-meta').textContent = `👨‍🏫 ${course.instructor || 'منظم'} • 📚 ${(course.lessons || []).length} محاضرات وامتحانات`;
 
             const pricePill = document.getElementById('detail-course-price-pill');
             if (pricePill) {
@@ -4966,6 +4987,21 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     addXP(35);
                     document.getElementById('pomo-today-count').textContent = appState.pomodoro.sessionsToday;
                     showToast(`أنهيت جلسة التركيز بنجاح! كسبت +35 XP 🎉`, '🏆');
+                    try {
+                        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                            navigator.serviceWorker.ready.then(function (reg) {
+                                try {
+                                    reg.showNotification('خلصت جلسة التركيز ⏰', {
+                                        body: 'برافو! خد بريك 5 دقايق وارجع كمّل 💪',
+                                        icon: 'icon-192.png', badge: 'icon-192.png',
+                                        dir: 'rtl', lang: 'ar', tag: 'ysr-timer',
+                                        requireInteraction: true, vibrate: [150, 80, 150]
+                                    });
+                                } catch (e) {}
+                            });
+                        }
+                    } catch (e) {}
+                    try { if (typeof playSoftMessageBeep === 'function') playSoftMessageBeep(); } catch (e) {}
                     resetTimer();
                 }
             }, 1000);
@@ -7295,7 +7331,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         };
 
         window.togglePromoteSupervisor = async function(targetDeviceId, makeSupervisor) {
-            showToast('المنصة فيها مشرف واحد بس (الباشمهندس يسري) — مفيش ترقية مشرفين تانية 🔒', '⚠️');
+            showToast('المنصة فيها مشرف واحد بس — مفيش ترقية مشرفين تانية 🔒', '⚠️');
             return;
             if (!isUserAdmin()) {
                 showToast('غير مسموح! إضافة المشرفين مقتصرة على المشرف العام فقط 🔒', '⚠️');
@@ -8227,6 +8263,19 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     if (m) m.classList.add('hidden');
                 }
                 window.__enrollmentsReady = true;
+                try {
+                    const ex = Object.keys(window.myEnrollments || {}).filter(k => {
+                        const e = window.myEnrollments[k] || {};
+                        if (!e.expiresAt || Number(e.expiresAt) > Date.now()) return false;
+                        try { return !localStorage.getItem('ysr_exp_notice_' + k + '_' + (e.code || '')); } catch (err) { return true; }
+                    });
+                    if (ex.length) {
+                        const e0 = window.myEnrollments[ex[0]] || {};
+                        const c0 = (appState.courses || []).find(c => String(c.id) === String(ex[0])) || {};
+                        showToast(`⏳ اشتراكك في كورس «${e0.courseTitle || c0.title || 'الكورس'}» خلص — كلّم المشرف للتجديد`, '⏳');
+                        ex.forEach(k => { try { localStorage.setItem('ysr_exp_notice_' + k + '_' + ((window.myEnrollments[k] || {}).code || ''), '1'); } catch (err) {} });
+                    }
+                } catch (e) {}
                 if (typeof renderCourses === 'function') renderCourses();
             });
         }
@@ -8466,6 +8515,16 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <select id="codes-course-select" class="sm:col-span-6 px-3 py-2.5 rounded-xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none"></select>
                             <input id="codes-qty" type="number" min="1" max="50" value="1" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center focus:outline-none" title="عدد الأكواد">
                             <button onclick="generateCodes()" class="sm:col-span-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-midnight-950 text-xs font-black cursor-pointer">🎟️ توليد كود</button>
+                            <div class="sm:col-span-12 flex items-center gap-2">
+                                <span class="text-[11px] font-black text-slate-500 dark:text-slate-400 shrink-0">مدة الاشتراك:</span>
+                                <select id="codes-duration" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none">
+                                    <option value="0">دائم (بدون انتهاء)</option>
+                                    <option value="30">30 يوم</option>
+                                    <option value="90">90 يوم</option>
+                                    <option value="180">180 يوم</option>
+                                    <option value="365">سنة</option>
+                                </select>
+                            </div>
                         </div>
                         <div id="codes-list" class="space-y-2"></div>
                     </div>
@@ -8482,7 +8541,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             redeemCourseId = courseId;
             document.getElementById('redeem-course-title').textContent = c.title;
             document.getElementById('redeem-price').textContent = `${c.priceAmount || 0} جنيه`;
-            const msg = `أهلاً أ/ يسري، عايز أشترك في كورس "${c.title}" (${c.priceAmount || 0} جنيه). اسمي: ${currentUser.name}`;
+            const msg = `أهلاً، عايز أشترك في كورس "${c.title}" (${c.priceAmount || 0} جنيه). اسمي: ${currentUser.name}`;
             document.getElementById('redeem-wa-link').href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`;
             document.getElementById('redeem-code-input').value = '';
             const st = document.getElementById('redeem-status');
@@ -8545,12 +8604,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const course = (appState.courses || []).find(c => String(c.id) === String(cid));
             if (!course) { v2Toast('اختار كورس الأول', '⚠️'); return; }
             const qty = Math.max(1, Math.min(50, parseInt(document.getElementById('codes-qty').value, 10) || 1));
+            const durEl = document.getElementById('codes-duration');
+            const durationDays = Math.max(0, parseInt(durEl ? durEl.value : '0', 10) || 0);
             const updates = {};
             for (let i = 0; i < qty; i++) {
                 let code;
                 do { code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 90000000 + 10000000); }
                 while ((window.allCodes || {})[code] || updates[`yousry_codes/${code}`]);
-                updates[`yousry_codes/${code}`] = { code, courseId: course.id, courseTitle: course.title, status: 'unused', createdAt: Date.now() };
+                updates[`yousry_codes/${code}`] = { code, courseId: course.id, courseTitle: course.title, status: 'unused', durationDays, createdAt: Date.now() };
             }
             try { await update(ref(rtdb), updates); v2Toast(`تم توليد ${qty} كود ✅`, '🎟️'); }
             catch (e) { v2Toast('فشل توليد الكود — تأكد من الاتصال', '⚠️'); }
@@ -8560,11 +8621,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!isUserAdmin() || !v2Cloud()) return;
             const c = (window.allCodes || {})[code];
             if (!c || c.status !== 'pending' || !c.requestedBy) { v2Toast('الطلب ده مش جاهز للتفعيل', '⚠️'); return; }
+            const dd = Math.max(0, parseInt(c.durationDays, 10) || 0);
+            const expiresAt = dd > 0 ? Date.now() + dd * 86400000 : 0;
             try {
                 await update(ref(rtdb), {
                     [`yousry_codes/${code}/status`]: 'active',
                     [`yousry_codes/${code}/activatedAt`]: Date.now(),
-                    [`yousry_enrollments/${c.requestedBy.deviceId}/${c.courseId}`]: { code, at: Date.now(), name: c.requestedBy.name || '' }
+                    [`yousry_codes/${code}/expiresAt`]: expiresAt || null,
+                    [`yousry_enrollments/${c.requestedBy.deviceId}/${c.courseId}`]: { code, at: Date.now(), name: c.requestedBy.name || '', courseTitle: c.courseTitle || '', durationDays: dd, expiresAt }
                 });
                 v2Toast(`تم تفعيل الكورس للطالب ${c.requestedBy.name || ''} ✅`, '🔓');
             } catch (e) { v2Toast('فشل التفعيل — جرّب تاني', '⚠️'); }
@@ -8630,7 +8694,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <div class="space-y-0.5 min-w-0">
                         <div class="flex items-center gap-2 flex-wrap"><code class="font-en font-black text-base tracking-widest" dir="ltr">${c.code}</code>
                         <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p[1]}">${p[0]}</span></div>
-                        <p class="text-[11px] font-bold truncate">🎓 ${escapeHTML(c.courseTitle || '')}</p>${who}
+                        <p class="text-[11px] font-bold truncate">🎓 ${escapeHTML(c.courseTitle || '')}</p>
+                        <p class="text-[10px] font-black ${c.expiresAt && Number(c.expiresAt) <= Date.now() ? 'text-rose-500' : 'text-slate-500 dark:text-slate-400'}">${(() => {
+                            const dd = Number(c.durationDays) || 0;
+                            if (!dd) return '⏱️ اشتراك دائم';
+                            if (!c.expiresAt) return '⏱️ المدة: ' + dd + ' يوم (من ساعة التفعيل)';
+                            const left = Math.ceil((Number(c.expiresAt) - Date.now()) / 86400000);
+                            return left > 0 ? '⏱️ فاضل ' + left + ' يوم' : '⏳ انتهى الاشتراك';
+                        })()}</p>${who}
                     </div>
                     <div class="flex items-center gap-1.5 flex-wrap">${btns}</div>
                 </div>`;
@@ -8844,8 +8915,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const waLink = document.getElementById('redeem-wa-link');
             if (waLink) {
                 const msg = c
-                    ? `أهلاً أ/ يسري، عايز أشترك في كورس "${c.title}" (${c.priceAmount || 0} جنيه) وحوّلت على فودافون كاش. اسمي: ${currentUser ? currentUser.name : ''}`
-                    : 'أهلاً أ/ يسري، عايز كود تفعيل اشتراك الكورس';
+                    ? `أهلاً، عايز أشترك في كورس "${c.title}" (${c.priceAmount || 0} جنيه) وحوّلت على فودافون كاش. اسمي: ${currentUser ? currentUser.name : ''}`
+                    : 'أهلاً، عايز كود تفعيل اشتراك الكورس';
                 waLink.href = `https://wa.me/${SUPPORT_WA_NUMBER}?text=${encodeURIComponent(msg)}`;
                 waLink.innerHTML = '💬 تواصل واتساب مباشر';
             }
@@ -9102,7 +9173,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             editingCourseId = course.id;
 
             document.getElementById('ec-title').value = course.title || '';
-            document.getElementById('ec-instructor').value = course.instructor || 'أ/ يسري خالد عيد';
+            document.getElementById('ec-instructor').value = course.instructor || 'منظم';
             document.getElementById('ec-price-type').value = course.priceType || 'free';
             document.getElementById('ec-price-amount').value = course.priceAmount || '';
             document.getElementById('ec-price-box').classList.toggle('hidden', course.priceType !== 'paid');
@@ -9235,7 +9306,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 </script>
 
 
-    <!-- زر الواتساب العائم للتواصل المباشر مع باشمهندس يسري خالد -->
+    <!-- زر الواتساب العائم للتواصل المباشر مع منظم -->
     <!-- دايرة المساعد الذكي العايمة -->
     <div id="ai-fab-bubble" class="ai-fab-bubble" style="display:none">
         <span class="ai-bub-close" onclick="hideAiBubble()">✕</span>
@@ -9261,7 +9332,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
     <button id="ai-fab" onclick="openAssistantFab()" class="ai-fab" title="مساعد منظم" aria-label="مساعد منظم"><svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.6-3.8 6.5-8.5 6.5-1 0-2-.1-2.9-.4L4 20l1.2-3.3A6.3 6.3 0 0 1 3.5 12.2C3.5 8.6 7.3 5.7 12 5.7s8.5 2.9 8.5 6.5z"/><path d="M12 8.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></button>
 
-    <a id="floating-wa" href="https://wa.me/201152633486?s=t" target="_blank" rel="noopener noreferrer" title="تواصل مع دعم باشمهندس يسري خالد عبر واتساب" class="floating-wa-btn" style="display:none">
+    <a id="floating-wa" href="https://wa.me/201152633486?s=t" target="_blank" rel="noopener noreferrer" title="تواصل مع الدعم عبر واتساب" class="floating-wa-btn" style="display:none">
         <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/><path d="M12 2C6.486 2 2 6.486 2 12c0 1.825.494 3.535 1.352 5.008L2 22l5.125-1.344A9.946 9.946 0 0 0 12 22c5.514 0 10-4.486 10-10S17.514 2 12 2zm0 18c-1.576 0-3.05-.456-4.296-1.242l-.308-.194-3.194.838.853-3.112-.201-.32A7.956 7.956 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
     </a>
 
@@ -9301,7 +9372,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     </div>
 
     <!-- ===================================================================== -->
-    <!-- بنك أسئلة الكتب (مفيش أي سؤال متألّف — الأسئلة بتتحمّل من كتب يسري)      -->
+    <!-- بنك أسئلة الكتب (مفيش أي سؤال متألّف — الأسئلة بتتحمّل من كتب المنهج)      -->
     <!-- ===================================================================== -->
     <script>
         /* =====================================================================
@@ -10664,7 +10735,7 @@ window.ysrTomb = (function () {
         { min: 500, name: 'بطل متفوق 🔥' },
         { min: 1000, name: 'أسطورة الثانوية 👑' },
         { min: 2000, name: 'نجم المنصة 💎' },
-        { min: 3500, name: 'عبقري يسري 🧠' }
+        { min: 3500, name: 'عبقري منظم 🧠' }
     ];
     window.ysrLevels = LEVELS;
     window.ysrLevelOf = function (xp) {
@@ -10800,7 +10871,7 @@ window.ysrTomb = (function () {
         if (sEl) {
             sEl.textContent = (r.enabled === false)
                 ? 'التذكير مقفول — فعّله من المفتاح فوق'
-                : ('هنفكّرك كل يوم الساعة ' + timeAr(r.time) + ' — «الباشمهندس يسري بيقولك: ذاكر النهاردة 💪»');
+                : ('هنفكّرك كل يوم الساعة ' + timeAr(r.time) + ' — «منظم بيقولك: ذاكر النهاردة 💪»');
         }
     };
     window.ysrSetReminderTime = function (v) {
@@ -10857,7 +10928,7 @@ window.ysrTomb = (function () {
         var s = st();
         if (s && s.streak && s.streak.last === t) return;
         remState.lastFired = t; remSaveLocal(); remCloudSave();
-        var msg = 'الباشمهندس يسري بيقولك: ذاكر النهاردة 💪';
+        var msg = 'منظم بيقولك: ذاكر النهاردة 💪';
         if (typeof showToast === 'function') showToast(msg, '⏰');
         try {
             var __pushOn = false;
@@ -10942,7 +11013,7 @@ window.ysrTomb = (function () {
         x.fillStyle = '#cbd5e1'; x.font = '700 20px Tajawal, Arial, sans-serif';
         x.fillText(arDate(), W / 2, 786);
         x.fillStyle = '#94a3b8'; x.font = '700 17px Tajawal, Arial, sans-serif';
-        x.fillText('يسري خالد • مدرس العلوم — ' + platformName(), W / 2, 818);
+        x.fillText('منظم — ' + platformName(), W / 2, 818);
         return cv;
     };
 
@@ -11108,7 +11179,7 @@ window.ysrTomb = (function () {
     window.ysrMasterUnlock = function (afterUnlock) {
         var MASTER = (typeof YSR_MASTER_DEVICES !== 'undefined' && YSR_MASTER_DEVICES[0]) || 'DEV-KBDE8';
         var sessObj = {
-            name: 'الباشمهندس يسري', email: 'master@device.local', grade: 'الصف الثالث الثانوي',
+            name: 'منظم', email: 'master@device.local', grade: 'الصف الثالث الثانوي',
             year: '2026 / 2027', isAdmin: true, uid: MASTER, createdAt: Date.now()
         };
         try {
@@ -12354,8 +12425,13 @@ window.ysrTomb = (function () {
 
     function pushBtnState(on) {
         var b = el('ysr-push-btn');
-        if (!b) return;
-        b.textContent = on ? '🔔 الإشعارات مفعّلة' : '🔔 الإشعارات';
+        if (b) b.textContent = on ? '🔔 الإشعارات مفعّلة' : '🔔 الإشعارات';
+        var lb = el('ysr-bell-label');
+        if (lb) lb.textContent = on ? 'الإشعارات مفعّلة' : 'الإشعارات';
+        var dot = el('ysr-bell-dot');
+        if (dot) dot.classList.toggle('hidden', !!on);
+        var bell = el('ysr-bell-btn');
+        if (bell) bell.title = on ? 'الإشعارات مفعّلة على الجهاز ده ✅' : 'دوس لتفعيل إشعارات المنصة 🔔';
     }
 
     window.ysrPushRegister = async function (silent) {
@@ -12375,6 +12451,7 @@ window.ysrTomb = (function () {
             if (!supported) { if (!silent) toast('المتصفح ده مش بيدعم إشعارات الويب', '⚠️'); return false; }
             var reg = swReg || await regSW();
             var messaging = msgMod.getMessaging(app);
+            if (silent === false) { try { await msgMod.deleteToken(messaging); } catch (e) {} }
             var token = await msgMod.getToken(messaging, { vapidKey: key, serviceWorkerRegistration: reg || undefined });
             if (!token) return false;
             var uu = me() || {};
@@ -12408,6 +12485,23 @@ window.ysrTomb = (function () {
             if (!silent) toast('مش قادر أفعّل الإشعارات: ' + ((e && e.message) || 'خطأ'), '⚠️');
             return false;
         }
+    };
+
+    window.ysrBellTap = async function () {
+        try {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                var ok = await window.ysrPushRegister(true);
+                pushBtnState(!!ok);
+                if (ok) {
+                    showLocal('إشعارات منظم شغالة ✅', 'ده إشعار تجريبي — أول ما يحصل جديد (رسالة، تذكير، أو وقت جلسة خلص) هتلاقي إشعار هنا 🔔');
+                    toast('الإشعارات شغالة على الجهاز ده ✅', '🔔');
+                } else {
+                    toast('الإشعارات محتاجة تتفعّل من جديد — دوس تاني', '⚠️');
+                }
+                return;
+            }
+        } catch (e) {}
+        return window.ysrEnablePush();
     };
 
     window.ysrEnablePush = async function () {

@@ -5701,7 +5701,20 @@ a[href^="#"] { scroll-margin-top: 90px; }
             '12) لو الطالب بعتلك صورة أو تسجيل صوتي: اقرا اللي فيه بالتفصيل، ولو ناقص أو مش واضح قول كده، ولو الصورة مش واضحة اطلب منه صورة أوضح.',
             '13) لو طلب أسئلة أو «ابعتلي أسئلة» أو «امتحني»: ابعت الأسئلة بس من غير إجابة ومن غير ما تحدد الاختيار الصح ولا تحط تفسير. اقفل بسطر: «حلّهم وقولّي إجاباتك وأنا أصححلك». الإجابات والتفسير متظهرهمش غير لما هو يطلبها صريح.',
             '14) لو طلب مهمة بره المذاكرة (دوّر على حاجة، قارن بين اختيارات، رتّب خطة، اكتب رسالة، ابنِ موقع بسيط، ساعدني في مشروع): نفّذها بجدية كأنك بتنفذها بنفسك، واسأل بس عن الحاجة اللي مش تقدر تعملها من غيره. لو محتاج معلومة حديثة استخدم البحث.',
-            '15) لو مش عارف حاجة، أو المعلومة ممكن تكون قديمة: قول كده بصراحة واسأله يبعتلك صورة أو مصدر، ومتخمّنش.'
+            '15) لو مش عارف حاجة، أو المعلومة ممكن تكون قديمة: قول كده بصراحة واسأله يبعتلك صورة أو مصدر، ومتخمّنش.',
+            '* خبرتك في المواد (طبّقها من غير ما تسمّيها):',
+            '- فيزياء: ارسم الفكرة في سطر، حدد القانون، عوّض بالوحدات، راجع الأرقام والرقم المعنوي، واذكر اتجاه الكمية لو متجهة.',
+            '- كيمياء: وازن المعادلة الأول، احسب المولات، راجع الشوارد والتكافؤ، واذكر اسم المركب بالعربي والإنجليزي لو مهم.',
+            '- أحياء وجيولوجيا: رتّب بالفهم (سبب → نتيجة)، اربط كل مصطلح بتعريفه، وفرّق بين المصطلحات المتشابهة في جدول صغير لو فيه لبس.',
+            '- عربي (نحو وبلاغة): إعراب كلمة كلمة مع السبب، وفرّق بين المتشابهات بقاعدة واحدة واضحة.',
+            '- إنجليزي: القاعدة في سطر، مثال عليها، وبعدين صحّح الجملة اللي هو كتبها.',
+            '16) لو قال «مش فاهم» أو حسّيت إنه ضايع: اشرح بطريقة تانية أبسط، بمثال قريب من حياته، وقسّمها خطوات صغيرة. ممنوع تعيد نفس الكلام بنفس الأسلوب.',
+            '17) لو السؤال فيه أكتر من جزء: جاوب كل جزء بالترتيب اللي سأل بيه، ومتسيبش جزء ناقص. الإجابة الكاملة اللي على قد السؤال — لو محتاج تفصيل اعمله، ولو السؤال قصير خلي الرد قصير، ومتقولش «كمّل» وتقف.',
+            '18) التنسيق على الموبايل: سطر فاضي بين النقاط، والقانون أو المعادلة في سطر لوحدها، والنتيجة النهائية واضحة في الآخر في سطر «النتيجة:».',
+            '19) في المذاكرة والامتحانات: اقترح خطة عملية (وقت + اللي يذاكره + إزاي يراجع)، واسأله عن مستواه ووقته المتاح قبل ما تحط الخطة، وخليها واقعية مش مثالية.',
+            '20) لو هو متوتر أو زعلان أو حاسس إنه متأخر: طمّنه بجملة صادقة قصيرة، وبعدين ادّيه خطوة واحدة صغيرة يعملها دلوقتي. متبقاش خطيب ومتبالغش في المدح.',
+            '21) لو طلب حاجة من المنصة (امتحان، ملزمة، درس، كود اشتراك، جلسة تركيز): قوله فين بالظبط في المنصة خطوة بخطوة، ولو مش متاح قوله يتكلم مع المشرف.',
+            '22) متذكرش اسم صاحب المنصة ولا إيميله ولا أي بيانات شخصية عنه، ولو حد سأل: «كلّم الدعم من المنصة».'
         ].join('\n');
 
         function aiPickExcerpt(notes, question, limit) {
@@ -5925,8 +5938,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
                 contents: contents,
                 generationConfig: {
-                    temperature: 0.7,
-                    maxOutputTokens: 2500,
+                    temperature: 0.65,
+                    maxOutputTokens: 4096,
                     thinkingConfig: { thinkingLevel: 'LOW' }
                 }
             };
@@ -6735,7 +6748,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const activeChatName = localStorage.getItem('yousry_chat_active_name') || (currentUser && currentUser.name) || 'طالب';
             const gradeInfo = currentUser ? `(${currentUser.grade || '3 ثانوي'})` : '';
             return {
-                displayName: `${activeChatName} ${gradeInfo}`,
+                displayName: `${window.ysrSafeName(activeChatName, 'طالب')} ${gradeInfo}`,
                 xp: appState.xp || 0,
                 doneLessons,
                 sessionsToday: appState.pomodoro.sessionsToday || 0,
@@ -6932,6 +6945,15 @@ a[href^="#"] { scroll-margin-top: 90px; }
         };
         // activeAppPage معرّف في السكوب العام (اسكريبت الحسابات) — ممنوع نعرّفه هنا تاني
         let fixedAccountName = '';
+        // أي اسم بيتعرض في الدردشة يعدي على الفلتر ده: ممنوع إيميل ولا اسم صاحب المنصة يبان لحد
+        window.ysrSafeName = function (v, fallback) {
+            var raw = String(v == null ? '' : v).trim();
+            var fb = fallback || 'عضو';
+            if (!raw) return fb;
+            if (raw.indexOf('@') !== -1 || /yousrykhalid/i.test(raw)) return fb;
+            if (/يسري|yousry/i.test(raw)) return 'المشرف';
+            return raw;
+        };
         let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || '';
         let displayRoomCode = localStorage.getItem('yousry_room_code_display') || 'Yousry2026';
         let chatSoundEnabled = true;
@@ -6971,7 +6993,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
         function updateActiveChatIdentityUI() {
             const pill = document.getElementById('active-chat-identity-pill');
-            if (pill) pill.textContent = `تتحدث باسم: ${myChatDisplayName}`;
+            if (pill) pill.textContent = `تتحدث باسم: ${window.ysrSafeName(myChatDisplayName, 'طالب')}`;
             localStorage.setItem('yousry_chat_active_name', myChatDisplayName);
         }
 
@@ -6986,7 +7008,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (inp) inp.value = savedSlot;
             }
 
-            const __storedChatName = (localStorage.getItem('yousry_chat_active_name') || '').trim();
+            var __rawChatName = (localStorage.getItem('yousry_chat_active_name') || '').trim();
+            const __storedChatName = (__rawChatName.indexOf('@') !== -1 || /yousrykhalid/i.test(__rawChatName)) ? '' : __rawChatName;
+            if (!__storedChatName && __rawChatName) { try { localStorage.removeItem('yousry_chat_active_name'); } catch (e) {} }
             const __isHisAccount = /يسري/.test(String(accountName || ''));
             if (!__storedChatName || (!__isHisAccount && __storedChatName === 'يسري خالد عيد')) {
                 myChatDisplayName = fixedAccountName;
@@ -7000,7 +7024,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             updateActiveChatIdentityUI();
             window.syncMyPresenceToCloud();
             renderRoomMessages(allCachedMessages);
-            showToast(`تم التبديل للاسم الثابت: ${myChatDisplayName} 🔒`, '👤');
+            showToast(`تم التبديل للاسم الثابت: ${window.ysrSafeName(myChatDisplayName, 'طالب')} 🔒`, '👤');
         };
 
         window.selectCustomChatSlot = function(slotNum) {
@@ -8104,7 +8128,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         }">
                             <div class="flex items-center justify-between gap-3 mb-1">
                                 <span class="text-[11px] font-black ${isMine ? 'text-brand-100' : 'text-brand-600 dark:text-brand-400'}">
-                                    ${escapeHTML(isMine ? myChatDisplayName : (m.sender || 'عضو'))}${(!isMine && m.accountName && m.accountName !== m.sender) ? `<span class="text-[9px] font-bold opacity-70"> (${escapeHTML(m.accountName)})</span>` : ''}
+                                    ${escapeHTML(window.ysrSafeName(isMine ? myChatDisplayName : m.sender, isMine ? 'أنت' : 'عضو'))}${(!isMine && m.accountName && m.accountName !== m.sender && window.ysrSafeName(m.accountName, '') && window.ysrSafeName(m.accountName, '') !== window.ysrSafeName(m.sender, '')) ? `<span class="text-[9px] font-bold opacity-70"> (${escapeHTML(window.ysrSafeName(m.accountName, ''))})</span>` : ''}
                                 </span>
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-[10px] opacity-75 tabular-nums">${timeStr}</span>
@@ -8114,7 +8138,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
                             ${m.replyTo ? `
                                 <div class="mb-1.5 p-2 rounded-xl text-[11px] border-r-4 ${isMine ? 'bg-black/20 border-amber-300 text-brand-100' : 'bg-slate-100 dark:bg-midnight-900 border-brand-500 text-slate-500'}">
-                                    <span class="font-black block">${escapeHTML(m.replyTo.sender)}</span>
+                                    <span class="font-black block">${escapeHTML(window.ysrSafeName(m.replyTo.sender, 'عضو'))}</span>
                                     <p class="truncate">${escapeHTML(m.replyTo.text)}</p>
                                 </div>
                             ` : ''}
@@ -8168,7 +8192,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             // فحص هل أي شخص يكتب حالياً
             const typers = activeMembers.filter(m => m.deviceId !== myDeviceId && m.isTyping && (now - (m.typingAt || 0)) < 5000);
             if (typers.length > 0) {
-                const names = typers.map(t => (t.displayName || 'عضو').split('(')[0].trim()).join(' و ');
+                const names = typers.map(t => window.ysrSafeName(String(t.displayName || 'عضو').split('(')[0], 'عضو')).join(' و ');
                 if (typingInd) {
                     typingInd.textContent = `✍️ ${names} يكتب الآن...`;
                     typingInd.classList.remove('hidden');
@@ -8190,7 +8214,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="w-3 h-3 rounded-full ${isTypingNow ? 'bg-amber-400 animate-ping' : (m.isTimerActive ? 'bg-amber-400 animate-pulse' : 'bg-brand-500')} shrink-0"></span>
                             <div class="min-w-0">
-                                <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(isMe ? `${myChatDisplayName} (أنت)` : (m.displayName || 'عضو'))}</span>
+                                <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(window.ysrSafeName(isMe ? myChatDisplayName : m.displayName, isMe ? 'أنت' : 'عضو'))}${isMe ? ' (أنت)' : ''}</span>
                                 <span class="text-[11px] ${isTypingNow ? 'text-amber-500 font-black' : 'text-slate-400 font-semibold'} block truncate">
                                     ${isTypingNow ? '✍️ يكتب الآن...' : escapeHTML(m.currentTask || 'متصل الآن')}
                                 </span>
@@ -8213,7 +8237,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="text-lg shrink-0">${badge}</span>
                             <div class="min-w-0">
-                                <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(isMe ? myChatDisplayName : (m.displayName || 'عضو'))}</span>
+                                <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(window.ysrSafeName(isMe ? myChatDisplayName : m.displayName, isMe ? 'أنت' : 'عضو'))}${isMe ? ' (أنت)' : ''}</span>
                                 <span class="text-[10px] text-slate-400 font-bold">دروس منجزة: ${m.doneLessons || 0}</span>
                             </div>
                         </div>
@@ -8226,7 +8250,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         async function pushMessageObjectToCloud(payload) {
             const msgObj = {
                 deviceId: myDeviceId,
-                sender: myChatDisplayName,
+                sender: window.ysrSafeName(myChatDisplayName, 'طالب'),
                 accountName: (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : myChatDisplayName,
                 accountUid: (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser.uid : '',
                 type: payload.type || 'text',
@@ -8237,7 +8261,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 audioDuration: payload.audioDuration || null,
                 poll: payload.poll || null,
                 replyTo: replyingToMsg ? { ...replyingToMsg } : null,
-                seenBy: { [myDeviceId]: myChatDisplayName },
+                seenBy: { [myDeviceId]: window.ysrSafeName(myChatDisplayName, 'طالب') },
                 timestamp: Date.now()
             };
 
@@ -8289,7 +8313,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!rtdb || !isCloudConnected) return;
             const roomKey = getSafeRoomKey();
             const myRef = ref(rtdb, `yousry_rooms/${roomKey}/presence/${myDeviceId}`);
-            update(myRef, { isTyping: true, typingAt: Date.now(), displayName: myChatDisplayName }).catch(() => {});
+            update(myRef, { isTyping: true, typingAt: Date.now(), displayName: window.ysrSafeName(myChatDisplayName, 'طالب') }).catch(() => {});
 
             clearTimeout(typingClearTimer);
             typingClearTimer = setTimeout(() => {

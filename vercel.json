@@ -1,0 +1,21 @@
+{
+  "headers": [
+    {
+      "source": "/downloads/monazzam-1.0.0.aab",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/octet-stream"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"monazzam-1.0.0.aab\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ]
+}

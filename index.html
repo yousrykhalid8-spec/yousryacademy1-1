@@ -6951,7 +6951,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
             var fb = fallback || 'عضو';
             if (!raw) return fb;
             if (raw.indexOf('@') !== -1 || /yousrykhalid/i.test(raw)) return fb;
-            if (/يسري|yousry/i.test(raw)) return 'المشرف';
+            var base = raw.split('(')[0].replace(/\s+/g, ' ').trim();
+            var lb = base.toLowerCase();
+            var OWNER = ['يسري خالد عيد 1', 'يسري خالد عيد', 'يسري خالد', 'يسري خايد', 'الباشمهندس يسري', 'يسري',
+                         'yousry khalid', 'eng. yousry khalid', 'yousry', 'منصة يسري'];
+            if (OWNER.indexOf(base) !== -1 || OWNER.indexOf(lb) !== -1) return 'المشرف';
             return raw;
         };
         let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || '';

@@ -2874,26 +2874,66 @@ a[href^="#"] { scroll-margin-top: 90px; }
         }
 
         async function admLoadUsers() {
-            const box = document.getElementById('adm-users-list');
-            if (!box) return;
+            const pendingBox = document.getElementById('adm-users-pending');
+            const approvedBox = document.getElementById('adm-users-approved');
+            const rejectedBox = document.getElementById('adm-users-rejected');
             const api = window.__ysrApi;
-            if (!api) { box.innerHTML = '<p class="text-[11px] text-slate-400">الاتصال لسه بيجهز…</p>'; return; }
-            box.innerHTML = '<p class="text-[11px] text-slate-400">بنجيب الحسابات…</p>';
+            if (!pendingBox || !approvedBox || !rejectedBox) return;
+            if (!api) {
+                pendingBox.innerHTML = '<p class="text-[11px] text-slate-400">الاتصال لسه بيجهز…</p>';
+                return;
+            }
+            pendingBox.innerHTML = '<p class="text-[11px] text-slate-400">بنجيب الحسابات…</p>';
+            approvedBox.innerHTML = '';
+            rejectedBox.innerHTML = '';
             try {
-                const snap = await api.get(api.ref(api.db, 'users'));
-                const val = (snap && snap.exists && snap.exists()) ? snap.val() : null;
-                const list = val ? Object.keys(val).map(function (k) { const o = val[k] || {}; o.uid = k; return o; })
-                    .filter(function (o) { return (o.status || 'pending') !== 'rejected'; }) : [];
-                list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-                if (!list.length) { box.innerHTML = '<p class="text-[11px] text-slate-400">مفيش حسابات لسه.</p>'; return; }
-                box.innerHTML = '';
-                list.forEach(function (u) { box.appendChild(admUserRow(u)); });
+                const usersSnap = await api.get(api.ref(api.db, 'users'));
+                const val = (usersSnap && usersSnap.exists && usersSnap.exists()) ? usersSnap.val() : null;
+                const all = val ? Object.keys(val).map(function (k) { const o = val[k] || {}; o.uid = k; return o; }) : [];
+                const pending = [], approved = [];
+                all.forEach(function (u) {
+                    const st = u.status || 'pending';
+                    if (st === 'approved') approved.push(u);
+                    else if (st !== 'rejected') pending.push(u);
+                });
+                pending.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                approved.sort(function (a, b) { return (b.reviewedAt || b.createdAt || 0) - (a.reviewedAt || a.createdAt || 0); });
+
+                let rejected = [];
+                try {
+                    const rejSnap = await api.get(api.ref(api.db, 'yousry_rejected_users'));
+                    const rv = (rejSnap && rejSnap.exists && rejSnap.exists()) ? rejSnap.val() : null;
+                    if (rv) rejected = Object.keys(rv).map(function (k) { const o = rv[k] || {}; o.uid = k; return o; });
+                    rejected.sort(function (a, b) { return (b.rejectedAt || 0) - (a.rejectedAt || 0); });
+                } catch (e) {}
+
+                admFillList(pendingBox, pending, 'pending');
+                admFillList(approvedBox, approved, 'approved');
+                admFillList(rejectedBox, rejected, 'rejected');
+                admSetCount('adm-count-pending', pending.length);
+                admSetCount('adm-count-approved', approved.length);
+                admSetCount('adm-count-rejected', rejected.length);
             } catch (e) {
-                box.innerHTML = '<p class="text-[11px] text-rose-500">مش قادر أقرا الحسابات: ' + escapeHTML(acctErrMsg(e)) + '</p>';
+                pendingBox.innerHTML = '<p class="text-[11px] text-rose-500">مش قادر أقرا الحسابات: ' + escapeHTML(acctErrMsg(e)) + '</p>';
             }
         }
 
-        function admUserRow(u) {
+        function admSetCount(id, n) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = '(' + n + ')';
+        }
+
+        function admFillList(box, arr, kind) {
+            if (!arr.length) {
+                const msg = kind === 'pending' ? 'مفيش طلبات جديدة.' : (kind === 'approved' ? 'مفيش حد متوافق عليه لسه.' : 'مفيش حد مرفوض.');
+                box.innerHTML = '<p class="text-[11px] text-slate-400">' + msg + '</p>';
+                return;
+            }
+            box.innerHTML = '';
+            arr.forEach(function (u) { box.appendChild(admUserRow(u, kind)); });
+        }
+
+        function admUserRow(u, kind) {
             const st = u.status || 'pending';
             const row = document.createElement('div');
             row.className = 'rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 space-y-1.5';
@@ -2907,30 +2947,38 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const em = document.createElement('div');
             em.className = 'text-[10px] text-slate-400 truncate';
             em.dir = 'ltr';
-            em.textContent = u.email || '';
+            em.textContent = u.email || u.phone || '';
             info.appendChild(nm); info.appendChild(em);
             const badge = document.createElement('span');
-            badge.className = 'text-[10px] font-black shrink-0 ' + (st === 'approved' ? 'text-emerald-500' : st === 'rejected' ? 'text-rose-500' : 'text-amber-500');
-            badge.textContent = st === 'approved' ? 'مقبول' : st === 'rejected' ? 'مرفوض' : 'قيد الموافقة';
+            badge.className = 'text-[10px] font-black shrink-0 ' + (kind === 'approved' ? 'text-emerald-500' : kind === 'rejected' ? 'text-rose-500' : 'text-amber-500');
+            badge.textContent = kind === 'approved' ? 'مقبول' : kind === 'rejected' ? 'مرفوض' : 'قيد الموافقة';
             head.appendChild(info); head.appendChild(badge);
             row.appendChild(head);
-            if (u.createdAt) {
-                const dt = document.createElement('div');
-                dt.className = 'text-[10px] text-slate-400';
-                try { dt.textContent = new Date(u.createdAt).toLocaleDateString('ar-EG'); } catch (e) { dt.textContent = ''; }
-                row.appendChild(dt);
-            }
+
+            const dt = document.createElement('div');
+            dt.className = 'text-[10px] text-slate-400';
+            try {
+                const ts = kind === 'rejected' ? u.rejectedAt : (kind === 'approved' ? (u.reviewedAt || u.createdAt) : u.createdAt);
+                dt.textContent = ts ? new Date(ts).toLocaleDateString('ar-EG') : '';
+            } catch (e) { dt.textContent = ''; }
+            if (dt.textContent) row.appendChild(dt);
+
+            if (kind === 'rejected') return row;
+
             const btns = document.createElement('div');
             btns.className = 'flex gap-2 pt-1';
-            const ok = document.createElement('button');
-            ok.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-500 text-[11px] font-black cursor-pointer';
-            ok.textContent = '✅ موافقة';
-            ok.onclick = function () { admSetStatus(u.uid, 'approved'); };
+            if (kind === 'pending') {
+                const ok = document.createElement('button');
+                ok.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-500 text-[11px] font-black cursor-pointer';
+                ok.textContent = '✅ موافقة';
+                ok.onclick = function () { admSetStatus(u.uid, 'approved'); };
+                btns.appendChild(ok);
+            }
             const no = document.createElement('button');
             no.className = 'px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-500 text-[11px] font-black cursor-pointer';
             no.textContent = '❌ رفض';
             no.onclick = function () { admSetStatus(u.uid, 'rejected'); };
-            btns.appendChild(ok); btns.appendChild(no);
+            btns.appendChild(no);
             row.appendChild(btns);
             return row;
         }
@@ -10464,7 +10512,20 @@ window.ysrTomb = (function () {
                     </button>
                     <div id="adm-acc-users" class="hidden px-4 py-4 space-y-3">
                         <button onclick="admLoadUsers()" class="w-full py-3 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-600 dark:text-slate-200 cursor-pointer">🔄 تحديث قائمة الحسابات</button>
-                        <div id="adm-users-list" class="space-y-3"></div>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-[11px] font-black text-amber-500 mb-1.5">⏳ قيد الموافقة <span id="adm-count-pending" class="text-slate-400 font-bold">(0)</span></p>
+                                <div id="adm-users-pending" class="space-y-2"></div>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-black text-emerald-500 mb-1.5">✅ الموافق عليهم <span id="adm-count-approved" class="text-slate-400 font-bold">(0)</span></p>
+                                <div id="adm-users-approved" class="space-y-2"></div>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-black text-rose-500 mb-1.5">❌ المرفوضون <span id="adm-count-rejected" class="text-slate-400 font-bold">(0)</span></p>
+                                <div id="adm-users-rejected" class="space-y-2"></div>
+                            </div>
+                        </div>
                     </div>
                 </section>
                 <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">

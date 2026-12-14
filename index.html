@@ -12956,9 +12956,10 @@ window.ysrTomb = (function () {
             await a.set(a.ref(a.db, QUEUE_PATH + '/bc-' + Date.now()), {
                 title: title.slice(0, 120), body: body.slice(0, 400), at: Date.now(), by: (me() && me().name) || 'admin'
             });
+            try { fetch('/api/push?mode=tick', { cache: 'no-store' }); } catch (e) {}
             if (bIn) bIn.value = '';
             if (tIn) tIn.value = '';
-            if (st) st.textContent = 'الإشعار اتسجل ✅ — هيوصل لكل الأجهزة خلال ٥ دقايق تقريباً.';
+            if (st) st.textContent = 'الإشعار اتبعت ✅ — المفروض يوصل خلال ثواني.';
             toast('الإشعار في الطريق للطلبة', '📣');
         } catch (e) {
             if (st) st.textContent = 'مش قادر أبعت: ' + ((e && e.message) || 'خطأ');

@@ -11713,8 +11713,8 @@ window.ysrTomb = (function () {
     (function () {
         var orig = window.admUserRow;
         if (typeof orig !== 'function' || orig.__ysrWrapped) return;
-        var w = function (u) {
-            var row = orig(u);
+        var w = function (u, kind) {
+            var row = orig.apply(this, arguments);
             try {
                 var btns = row.querySelector('div.flex.gap-2');
                 var b = document.createElement('button');

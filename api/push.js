@@ -1,0 +1,253 @@
+/* =====================================================================
+   منصة يسري — دالة الإرسال (Vercel serverless)
+   - POST /api/push  { room, msgId }  → إشعار فوري لرسالة جديدة في الغرفة
+   - GET  /api/push?mode=tick         → التذكيرات المجدولة + الإشعار العام
+   - GET  /api/push?mode=ping         → فحص إن الدالة شغالة
+   المفتاح المطلوب: متغير بيئة اسمه YSR_SA_JSON فيه ملف Service Account من فايربيز.
+   ===================================================================== */
+import crypto from 'node:crypto';
+
+const PROJECT = 'yousrychat';
+const DB = `https://${PROJECT}-default-rtdb.firebaseio.com`;
+const SITE = 'https://yousryacademy1-1.vercel.app/';
+const ICON = SITE + 'icon-192.png';
+const TZ = 'Africa/Cairo';
+const SCOPES = [
+    'https://www.googleapis.com/auth/firebase.messaging',
+    'https://www.googleapis.com/auth/firebase.database',
+    'https://www.googleapis.com/auth/userinfo.email'
+].join(' ');
+
+const b64url = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+function serviceAccount() {
+    const raw = process.env.YSR_SA_JSON || '';
+    if (!raw.trim()) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+}
+
+let cached = { token: '', exp: 0 };
+
+async function accessToken(sa) {
+    const now = Math.floor(Date.now() / 1000);
+    if (cached.token && cached.exp - 60 > now) return cached.token;
+    const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+    const claim = b64url(JSON.stringify({
+        iss: sa.client_email, scope: SCOPES,
+        aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600
+    }));
+    const signer = crypto.createSign('RSA-SHA256');
+    signer.update(head + '.' + claim);
+    const sig = b64url(signer.sign(sa.private_key));
+    const res = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=' + head + '.' + claim + '.' + sig
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!j.access_token) throw new Error('token: ' + JSON.stringify(j).slice(0, 200));
+    cached = { token: j.access_token, exp: now + (Number(j.expires_in) || 3600) };
+    return cached.token;
+}
+
+async function dbGet(path, at) {
+    const r = await fetch(`${DB}/${path}.json?access_token=${encodeURIComponent(at)}`);
+    if (!r.ok) throw new Error(`db GET ${path} ${r.status}`);
+    return r.json();
+}
+async function dbPatch(path, val, at) {
+    const r = await fetch(`${DB}/${path}.json?access_token=${encodeURIComponent(at)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(val)
+    });
+    if (!r.ok) throw new Error(`db PATCH ${path} ${r.status}`);
+    return r.json();
+}
+async function dbPut(path, val, at) {
+    const r = await fetch(`${DB}/${path}.json?access_token=${encodeURIComponent(at)}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(val)
+    });
+    if (!r.ok) throw new Error(`db PUT ${path} ${r.status}`);
+    return r.json();
+}
+
+async function sendPush(token, title, body, at) {
+    const payload = {
+        message: {
+            token,
+            notification: { title, body },
+            webpush: {
+                notification: { title, body, icon: ICON, badge: ICON, dir: 'rtl', lang: 'ar' },
+                fcm_options: { link: SITE },
+                headers: { Urgency: 'high', TTL: '600' }
+            }
+        }
+    };
+    const r = await fetch(`https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    if (r.ok) return { ok: true };
+    const t = await r.text().catch(() => '');
+    return { ok: false, status: r.status, err: t.slice(0, 160) };
+}
+
+function cairoNow() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: TZ, hourCycle: 'h23', weekday: 'short',
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+    }).formatToParts(new Date());
+    const p = {};
+    for (const x of parts) p[x.type] = x.value;
+    const wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[p.weekday];
+    const hm = `${p.hour}:${p.minute}`;
+    return { date: `${p.year}-${p.month}-${p.day}`, hm, wd, min: toMin(hm) };
+}
+function toMin(hm) {
+    const m = String(hm || '').match(/(\d{1,2}):(\d{2})/);
+    if (!m) return -1;
+    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+
+function tokensOf(user) {
+    const out = [];
+    const t = (user && user.pushTokens) || {};
+    for (const k of Object.keys(t)) {
+        const v = t[k] || {};
+        if (v && typeof v.token === 'string' && v.token.length > 20) out.push({ key: k, token: v.token, room: v.room || '', device: v.device || '' });
+    }
+    return out;
+}
+
+function summaryOf(msg) {
+    const text = String((msg && msg.text) || '').replace(/\s+/g, ' ').trim();
+    if (text) return text.slice(0, 140);
+    if (msg && msg.audioData) return '🎙️ رسالة صوتية';
+    if (msg && msg.images && msg.images.length) return '🖼️ صورة';
+    if (msg && msg.files && msg.files.length) return '📎 مرفق';
+    if (msg && msg.poll) return '📊 تصويت';
+    return 'رسالة جديدة';
+}
+
+/* ---------- إشعار رسالة جديدة ---------- */
+async function chatPush(body, at) {
+    const room = String(body.room || '').trim();
+    const msgId = String(body.msgId || '').trim();
+    if (!room || !msgId) return { ok: false, error: 'room/msgId مطلوبين' };
+
+    const msg = await dbGet(`yousry_rooms/${room}/messages/${msgId}`, at);
+    if (!msg) return { ok: false, error: 'الرسالة مش موجودة' };
+    if (msg.pushedAt) return { ok: true, skipped: 'already' };
+    const ts = Number(msg.timestamp) || 0;
+    if (ts && Date.now() - ts > 5 * 60 * 1000) return { ok: true, skipped: 'old' };
+
+    await dbPatch(`yousry_rooms/${room}/messages/${msgId}`, { pushedAt: Date.now() }, at);
+
+    const users = (await dbGet('users', at)) || {};
+    const title = `رسالة جديدة في غرفة ${room}`;
+    const text = `${msg.sender || 'زميلك'}: ${summaryOf(msg)}`;
+    let sent = 0, failed = 0, dead = [];
+
+    for (const uid of Object.keys(users)) {
+        for (const tk of tokensOf(users[uid])) {
+            if (tk.device && msg.deviceId && tk.device === msg.deviceId) continue;
+            if (tk.room && tk.room !== room) continue;
+            const r = await sendPush(tk.token, title, text, at);
+            if (r.ok) sent++;
+            else {
+                failed++;
+                if (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(r.err || '')) dead.push({ uid, key: tk.key });
+            }
+        }
+    }
+    for (const d of dead) { try { await dbPut(`users/${d.uid}/pushTokens/${d.key}`, null, at); } catch (e) {} }
+    return { ok: true, sent, failed };
+}
+
+/* ---------- التذكيرات المجدولة + الإشعار العام ---------- */
+async function tick(at) {
+    const now = cairoNow();
+    const users = (await dbGet('users', at)) || {};
+    const settings = (await dbGet('settings/platform', at)) || {};
+    const queue = settings.pushQueue || {};
+    let sent = 0, failed = 0;
+
+    async function push(uid, tk, title, text) {
+        const r = await sendPush(tk.token, title, text, at);
+        if (r.ok) sent++; else failed++;
+        return r.ok;
+    }
+
+    for (const id of Object.keys(queue)) {
+        const item = queue[id] || {};
+        if (!item || item.sentAt) continue;
+        const title = String(item.title || 'منصة يسري').slice(0, 120);
+        const body = String(item.body || '').slice(0, 400);
+        if (!body) { await dbPatch(`settings/platform/pushQueue/${id}`, { sentAt: Date.now() }, at); continue; }
+        for (const uid of Object.keys(users)) {
+            for (const tk of tokensOf(users[uid])) await push(uid, tk, title, body);
+        }
+        await dbPatch(`settings/platform/pushQueue/${id}`, { sentAt: Date.now() }, at);
+    }
+
+    for (const uid of Object.keys(users)) {
+        const u = users[uid] || {};
+        const toks = tokensOf(u);
+        if (!toks.length) continue;
+
+        const rem = u.reminder || {};
+        if (rem.enabled !== false) {
+            const target = toMin(rem.time || '18:00');
+            if (target >= 0 && now.min >= target && now.min < target + 30 && u.pushReminderSent !== now.date) {
+                let ok = false;
+                for (const tk of toks) ok = (await push(uid, tk, 'منصة يسري', 'الباشمهندس يسري بيقولك: ذاكر النهاردة 💪')) || ok;
+                if (ok) await dbPatch(`users/${uid}`, { pushReminderSent: now.date }, at);
+            }
+        }
+
+        const today = (u.schedule && u.schedule[String(now.wd)]) || [];
+        for (const lesson of today) {
+            if (!lesson || !lesson.t) continue;
+            const m = toMin(lesson.t);
+            if (m < 0) continue;
+            const key = `${now.date}|${lesson.t}|${lesson.n || ''}`;
+            if (u.pushLessonLast === key) continue;
+            if (now.min >= m - 15 && now.min < m) {
+                let ok = false;
+                for (const tk of toks) ok = (await push(uid, tk, 'فاضل ربع ساعة ⏰', `درس «${String(lesson.n || '').slice(0, 80)}» هيبدأ ${lesson.t}. يلا استعد 💪`)) || ok;
+                if (ok) await dbPatch(`users/${uid}`, { pushLessonLast: key }, at);
+            }
+        }
+    }
+    return { ok: true, date: now.date, time: now.hm, users: Object.keys(users).length, sent, failed };
+}
+
+export default async function handler(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+        const mode = String((req.query && req.query.mode) || '').toLowerCase();
+        const sa = serviceAccount();
+
+        if (req.method === 'GET' && mode === 'ping') {
+            return res.status(200).json({ ok: true, hasKey: !!sa, project: PROJECT });
+        }
+        if (!sa) {
+            return res.status(200).json({ ok: false, error: 'مفيش مفتاح YSR_SA_JSON في إعدادات فيرسل' });
+        }
+        const at = await accessToken(sa);
+
+        if (req.method === 'GET' && mode === 'tick') {
+            const out = await tick(at);
+            return res.status(200).json(out);
+        }
+        if (req.method === 'POST') {
+            let body = req.body;
+            if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+            const out = await chatPush(body || {}, at);
+            return res.status(200).json(out);
+        }
+        return res.status(200).json({ ok: true, usage: 'POST {room,msgId} أو GET ?mode=tick' });
+    } catch (e) {
+        return res.status(200).json({ ok: false, error: String((e && e.message) || e).slice(0, 300) });
+    }
+}

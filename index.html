@@ -452,6 +452,20 @@ a[href^="#"] { scroll-margin-top: 90px; }
   }
 </style>
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style id="ysr-chat-mobile-css">
+/* ===== دردشة الموبايل: مربع الكتابة يفضل ظاهر فوق الكيبورد ===== */
+@media (max-width: 1023px) {
+    #room-chat-card { height: auto; }
+    #room-chat-card #room-chat-messages { min-height: 220px; }
+    .chat-form { flex-wrap: wrap; row-gap: 8px; }
+    .chat-form .chat-tools { width: 100%; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .chat-form .chat-tools::-webkit-scrollbar { display: none; }
+    .chat-form .chat-tools > * { flex: 0 0 auto; }
+    .chat-form .chat-send-row { width: 100%; }
+    .chat-form #room-chat-input { font-size: 16px; line-height: 1.4; padding-top: 10px; padding-bottom: 10px; }
+    #room-chat-card { padding-bottom: env(safe-area-inset-bottom); }
+}
+</style>
 </head>
 <body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
 <div id="ysr-splash">
@@ -1992,7 +2006,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- صندوق الشات المباشر -->
-                <div class="lg:col-span-8 bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden flex flex-col h-[660px] relative">
+                <div id="room-chat-card" class="lg:col-span-8 bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden flex flex-col h-[660px] relative">
                     <div class="px-5 py-3.5 bg-gradient-to-l from-brand-800 via-brand-900 to-midnight-950 text-white flex items-center justify-between gap-2 border-b border-brand-500/20 shrink-0">
                         <div class="flex items-center gap-2.5">
                             <span class="text-xl">💬</span>
@@ -2113,7 +2127,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             </div>
                         </div>
 
-                        <form id="chat-input-form" onsubmit="sendRoomMessage(event)" class="flex items-center gap-1.5 sm:gap-2">
+                        <form id="chat-input-form" onsubmit="sendRoomMessage(event)" class="chat-form flex items-center gap-1.5 sm:gap-2">
+                            <div class="chat-tools flex items-center gap-1.5 sm:gap-2 shrink-0">
                             <button type="button" onclick="toggleEmojiPicker()" title="إيموجيهات" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 hover:bg-amber-500/15 text-base transition shrink-0 cursor-pointer">😊</button>
                             <label title="صورة من الكاميرا" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 hover:bg-brand-500/15 transition cursor-pointer shrink-0 inline-flex items-center justify-center text-brand-600 dark:text-brand-300">
                                 <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.2a2 2 0 0 0 1.7-.9l.6-1A2 2 0 0 1 10.7 3h2.6a2 2 0 0 1 1.7 1l.6 1a2 2 0 0 0 1.7.9h1.2A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg>
@@ -2129,11 +2144,15 @@ a[href^="#"] { scroll-margin-top: 90px; }
                                 <span id="file-badge-count" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-sky-600 text-white text-[9px] font-black flex items-center justify-center">0</span>
                                 <input type="file" id="chat-files-input" multiple onchange="handleFilesSelected(event)" class="hidden">
                             </label>
-                            <input type="text" id="room-chat-input" oninput="notifyTypingStatus()" onblur="stopTypingStatusNow()" placeholder="اكتب رسالتك هنا..." autocomplete="off" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:border-brand-500">
+                            
                             <button type="button" onclick="startVoiceRecording()" title="تسجيل رسالة صوتية" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 hover:bg-rose-500/15 text-rose-500 text-base transition shrink-0 cursor-pointer">🎙️</button>
                             <button type="button" onclick="ysrCallStart('audio')" title="مكالمة صوت" class="p-2.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-white text-base transition shrink-0 cursor-pointer">📞</button>
                             <button type="button" onclick="ysrCallStart('video')" title="مكالمة فيديو" class="p-2.5 rounded-2xl bg-sky-500/15 hover:bg-sky-500 text-sky-600 dark:text-sky-400 hover:text-white text-base transition shrink-0 cursor-pointer">🎥</button>
+                            </div>
+                            <div class="chat-send-row flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
+                            <input type="text" id="room-chat-input" oninput="notifyTypingStatus()" onblur="stopTypingStatusNow()" placeholder="اكتب رسالتك هنا..." autocomplete="off" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:border-brand-500">
                             <button type="submit" class="px-4 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg shadow-brand-600/20 transition shrink-0 cursor-pointer">إرسال ➤</button>
+                        </div>
                         </form>
                     </div>
                 </div>
@@ -7605,20 +7624,26 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
         function playSoftMessageBeep() {
             if (!chatSoundEnabled) return;
+            try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) {}
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(580, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(860, ctx.currentTime + 0.14);
-                gain.gain.setValueAtTime(0.06, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.18);
+                const t0 = ctx.currentTime;
+                /* نغمة «دينج-دونج» زي الواتساب: نوتتين قصيرتين */
+                [{ f: 1046.5, t: 0.00 }, { f: 784.0, t: 0.15 }].forEach(function (n) {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(n.f, t0 + n.t);
+                    gain.gain.setValueAtTime(0.0001, t0 + n.t);
+                    gain.gain.exponentialRampToValueAtTime(0.18, t0 + n.t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.t + 0.34);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t0 + n.t);
+                    osc.stop(t0 + n.t + 0.36);
+                });
+                setTimeout(function () { try { ctx.close(); } catch (e) {} }, 1000);
             } catch (e) {}
         }
 
@@ -7926,7 +7951,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     const roomKey = getSafeRoomKey();
                     const msgsRef = ref(rtdb, `yousry_rooms/${roomKey}/messages`);
                     const newMsgRef = push(msgsRef);
+                    const newMsgId = newMsgRef.key;
                     await set(newMsgRef, msgObj);
+                    try { if (window.ysrNotifyChatPush) window.ysrNotifyChatPush(roomKey, newMsgId); } catch (e) {}
                 } catch (err) {
                     showToast('تعذر إرسال المرفق للسيرفر، حاول تقليل حجم الملف', '⚠️');
                 }
@@ -12273,8 +12300,11 @@ window.ysrTomb = (function () {
             var token = await msgMod.getToken(messaging, { vapidKey: key, serviceWorkerRegistration: reg || undefined });
             if (!token) return false;
             var uu = me() || {};
+            var __room = '';
+            try { __room = (typeof getSafeRoomKey === 'function') ? getSafeRoomKey() : ''; } catch (e) { __room = ''; }
             await a.set(a.ref(a.db, 'users/' + u + '/pushTokens/' + devId()), {
                 token: token,
+                room: __room,
                 name: uu.name || '',
                 email: uu.email || '',
                 device: devId(),
@@ -12554,6 +12584,80 @@ window.ysrTomb = (function () {
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
     window.addEventListener('load', function () { setTimeout(adminInit, 3000); });
+})();
+</script>
+
+<script>
+/* ===== دردشة الموبايل: ضبط الارتفاع مع الكيبورد + إشعار فوري للرسالة ===== */
+(function () {
+    'use strict';
+    function el(id) { return document.getElementById(id); }
+
+    function fitChatCard() {
+        var card = el('room-chat-card');
+        if (!card) return;
+        if (window.innerWidth > 1023) { card.style.height = ''; return; }
+        var vv = window.visualViewport;
+        var vh = vv ? vv.height : window.innerHeight;
+        var rect = card.getBoundingClientRect();
+        var top = Math.max(0, Math.min(rect.top, vh));
+        var h = Math.max(320, Math.round(vh - top - 8));
+        card.style.height = h + 'px';
+    }
+    window.ysrFitChat = fitChatCard;
+
+    function bindChat() {
+        var card = el('room-chat-card');
+        var input = el('room-chat-input');
+        if (!card || !input || card.__ysrBound) return;
+        card.__ysrBound = true;
+        input.addEventListener('focus', function () {
+            setTimeout(function () {
+                try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { try { card.scrollIntoView(); } catch (e2) {} }
+                fitChatCard();
+            }, 320);
+        });
+        input.addEventListener('blur', function () { setTimeout(fitChatCard, 320); });
+    }
+
+    window.addEventListener('resize', fitChatCard);
+    try {
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', fitChatCard);
+            window.visualViewport.addEventListener('scroll', fitChatCard);
+        }
+    } catch (e) {}
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) fitChatCard(); });
+
+    setInterval(function () {
+        var pg = el('page-room-view');
+        if (pg && !pg.classList.contains('hidden')) { bindChat(); fitChatCard(); }
+    }, 1200);
+
+    /* إشعار فوري لكل رسالة جديدة (السيرفر هو اللي يبعت الـ push) */
+    window.ysrNotifyChatPush = function (room, msgId) {
+        try {
+            if (!room || !msgId) return;
+            fetch('/api/push', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ room: room, msgId: msgId }),
+                keepalive: true
+            }).catch(function () {});
+        } catch (e) {}
+    };
+
+    /* لو دخل غرفة تانية، حدّث غرفة الجهاز عند السيرفر */
+    var _join = window.joinCustomRoom;
+    if (typeof _join === 'function') {
+        window.joinCustomRoom = function () {
+            var r = _join.apply(this, arguments);
+            setTimeout(function () {
+                try { if (localStorage.getItem('ysr_push_token_v1')) window.ysrPushRegister(true); } catch (e) {}
+            }, 900);
+            return r;
+        };
+    }
 })();
 </script>
 

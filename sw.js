@@ -1,17 +1,19 @@
 /* =====================================================================
    منظم — Service Worker
-   وظيفته: تثبيت المنصة على الموبايل (PWA) + استقبال الإشعارات (Push)
-   ملحوظة: بيجيب آخر نسخة من الشبكة الأول دايماً، فالتحديثات بتوصل فوراً.
+   - index.html / صفحات HTML: network-first (أي تحديث يبان على طول)
+   - الأصول الثابتة (أيقونات، مانيفست): cache-first
+   - استقبال إشعارات الـ Push
    ===================================================================== */
 'use strict';
 
-var CACHE = 'ysr-shell-v1';
+var CACHE = 'ysr-shell-v2';
+var STATIC = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (event) {
     self.skipWaiting();
     event.waitUntil(
         caches.open(CACHE).then(function (c) {
-            return c.addAll(['./', './manifest.webmanifest', './icon-192.png', './icon-512.png']).catch(function () {});
+            return c.addAll(STATIC).catch(function () {});
         })
     );
 });
@@ -19,37 +21,67 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
     event.waitUntil(
         caches.keys().then(function (keys) {
-            return Promise.all(keys.map(function (k) { if (k !== CACHE) return caches.delete(k); }));
+            return Promise.all(keys.map(function (k) {
+                if (k !== CACHE) return caches.delete(k);
+                return null;
+            }));
         }).then(function () { return self.clients.claim(); })
     );
 });
 
-/* الشبكة الأول، والكاش بديل وقت انقطاع النت */
+function isHTMLRequest(req, url) {
+    if (req.mode === 'navigate') return true;
+    var acc = '';
+    try { acc = req.headers.get('accept') || ''; } catch (e) {}
+    if (acc.indexOf('text/html') !== -1) return true;
+    return url.pathname === '/' || /\.html?$/i.test(url.pathname);
+}
+
 self.addEventListener('fetch', function (event) {
     var req = event.request;
     if (req.method !== 'GET') return;
     var url;
     try { url = new URL(req.url); } catch (e) { return; }
     if (url.origin !== self.location.origin) return;
+
+    /* الصفحات: الشبكة الأول دايماً — الكاش بديل وقت انقطاع النت فقط */
+    if (isHTMLRequest(req, url)) {
+        event.respondWith(
+            fetch(req, { cache: 'no-store' }).then(function (res) {
+                try {
+                    if (res && res.ok) {
+                        var copy = res.clone();
+                        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+                    }
+                } catch (e) {}
+                return res;
+            }).catch(function () {
+                return caches.match(req).then(function (hit) {
+                    return hit || caches.match('./');
+                });
+            })
+        );
+        return;
+    }
+
+    /* الأصول الثابتة: الكاش الأول */
     event.respondWith(
-        fetch(req).then(function (res) {
-            try {
-                if (res && res.ok) {
-                    var copy = res.clone();
-                    caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
-                }
-            } catch (e) {}
-            return res;
-        }).catch(function () {
-            return caches.match(req).then(function (hit) {
-                if (hit) return hit;
-                return caches.match('./');
+        caches.match(req).then(function (hit) {
+            if (hit) return hit;
+            return fetch(req).then(function (res) {
+                try {
+                    if (res && res.ok) {
+                        var copy = res.clone();
+                        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+                    }
+                } catch (e) {}
+                return res;
             });
         })
     );
 });
 
-/* استقبال الإشعارات */
+/* ---------- إشعارات ---------- */
 self.addEventListener('push', function (event) {
     var payload = {};
     try { payload = event.data ? event.data.json() : {}; }
@@ -64,8 +96,7 @@ self.addEventListener('push', function (event) {
     var url = d.url || d.link || './';
     var icon = d.icon || './icon-192.png';
 
-    /* لو الرسالة فيها notification، المتصفح بيعرضها لوحده — منعرضهاش تاني عشان متتكررش */
-    if (n.title) return;
+    if (n.title) return; /* المتصفح بيعرضها لوحده */
 
     event.waitUntil(
         self.registration.showNotification(title, {
@@ -81,7 +112,6 @@ self.addEventListener('push', function (event) {
     );
 });
 
-/* الضغط على الإشعار: يفتح المنصة (أو يرجّع تاب مفتوح) */
 self.addEventListener('notificationclick', function (event) {
     event.notification.close();
     var data = event.notification.data || {};
@@ -97,7 +127,6 @@ self.addEventListener('notificationclick', function (event) {
     );
 });
 
-/* إشعار من الصفحة نفسها (لما تكون مفتوحة) */
 self.addEventListener('message', function (event) {
     var d = event.data || {};
     if (d && d.type === 'ysr-notify' && d.title) {

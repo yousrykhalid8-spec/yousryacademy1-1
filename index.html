@@ -3202,6 +3202,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             try { if (typeof window.admAccToggle === 'function') window.admAccToggle('key'); } catch (e) {}
             try { admLoadUsers(); } catch (e) {}
             try { admFillSettings(); } catch (e) {}
+            try { if (window.ysrSnapsLoad) window.ysrSnapsLoad(); } catch (e) {}
         }
         function admOpenModal() {
             const m = document.getElementById('adm-modal');
@@ -3221,13 +3222,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
             admOpenPanel();
         }
         window.admAccToggle = function (id) {
-            ['key', 'users', 'devices', 'settings'].forEach(function (k) {
+            ['key', 'users', 'devices', 'snaps', 'settings'].forEach(function (k) {
                 var body = document.getElementById('adm-acc-' + k);
                 var arrow = document.getElementById('adm-acc-arrow-' + k);
                 if (!body) return;
                 if (k === id) { body.classList.remove('hidden'); if (arrow) arrow.textContent = '▴'; }
                 else { body.classList.add('hidden'); if (arrow) arrow.textContent = '▾'; }
             });
+            if (id === 'snaps') { try { if (window.ysrSnapsLoad) window.ysrSnapsLoad(); } catch (e) {} }
         };
         function admCloseModal() { const m = document.getElementById('adm-modal'); if (m) m.classList.add('hidden'); }
         // =====================================================================
@@ -10854,6 +10856,23 @@ window.ysrTomb = (function () {
                     </div>
                 </section>
                 <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
+                    <button type="button" onclick="admAccToggle('snaps')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
+                        <span class="text-sm font-black text-slate-700 dark:text-slate-100">📸 صور السناب</span>
+                        <span id="adm-acc-arrow-snaps" class="text-sm text-slate-400">▾</span>
+                    </button>
+                    <div id="adm-acc-snaps" class="hidden px-4 py-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <p id="ysr-snaps-count" class="text-[11px] font-black text-slate-500 dark:text-slate-300">…</p>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="ysrSnapsLoad(true)" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-midnight-800 text-slate-700 dark:text-slate-200 text-[11px] font-black cursor-pointer">🔄 تحديث</button>
+                                <button onclick="ysrSnapsClearAll()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black cursor-pointer">🗑️ مسح الكل</button>
+                            </div>
+                        </div>
+                        <p class="text-[10px] font-bold text-slate-400 leading-relaxed">الصور اللي وصلت من صفحة السناب. اللينك: <span class="font-en" dir="ltr">/snap</span></p>
+                        <div id="ysr-snaps-list" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                </section>
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
                     <button type="button" onclick="admAccToggle('settings')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
                         <span class="text-sm font-black text-slate-700 dark:text-slate-100">⚙️ إعدادات المنصة والكورسات</span>
                         <span id="adm-acc-arrow-settings" class="text-sm text-slate-400">▾</span>
@@ -12038,6 +12057,62 @@ window.ysrTomb = (function () {
     window.ysrActivityClose = function () {
         var m = document.getElementById('ysr-activity-modal');
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+
+    /* ---------- صور السناب (للمشرف بس) ---------- */
+    var __ysrSnapsStarted = false;
+    window.ysrSnapsLoad = function (force) {
+        var box = document.getElementById('ysr-snaps-list');
+        var cnt = document.getElementById('ysr-snaps-count');
+        if (!box) return;
+        var a = window.__ysrApi;
+        if (!a || !a.onValue) { box.innerHTML = '<p class="text-[11px] text-slate-400 col-span-2">الاتصال لسه بيجهز…</p>'; return; }
+        if (__ysrSnapsStarted && !force) return;
+        __ysrSnapsStarted = true;
+        try {
+            a.onValue(a.ref(a.db, 'snapPhotos'), function (snap) {
+                var val = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+                var rows = Object.keys(val).map(function (k) { var o = val[k] || {}; o.id = k; return o; })
+                    .filter(function (o) { return o && o.img; })
+                    .sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+                if (cnt) cnt.textContent = rows.length ? (rows.length + ' صورة') : 'مفيش صور لسه';
+                if (!rows.length) {
+                    box.innerHTML = '<p class="text-[11px] text-slate-400 col-span-2 text-center py-4">مفيش صور وصلت لسه — ابعت اللينك لحد وهيظهر هنا.</p>';
+                    return;
+                }
+                box.innerHTML = rows.map(function (o) {
+                    var when = '';
+                    try { when = new Date(Number(o.at) || 0).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+                    return '<div class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-midnight-850">' +
+                        '<img src="' + o.img + '" alt="snap" class="w-full h-40 object-cover cursor-zoom-in" onclick="ysrSnapOpen(this.src)">' +
+                        '<div class="p-2 space-y-1">' +
+                        '<p class="text-[10px] font-black text-slate-600 dark:text-slate-300">🕒 ' + escapeHTML(when) + '</p>' +
+                        '<p class="text-[9px] font-bold text-slate-400 truncate" dir="ltr">' + escapeHTML(String(o.device || '')) + ' · ' + escapeHTML(String(o.w || '')) + '</p>' +
+                        '<button onclick="ysrSnapDelete(\'' + o.id + '\')" class="w-full py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-black cursor-pointer">🗑️ مسح</button>' +
+                        '</div></div>';
+                }).join('');
+            });
+        } catch (e) {}
+    };
+    window.ysrSnapOpen = function (src) {
+        try {
+            var w = window.open('', '_blank');
+            if (w) { w.document.write('<title>صورة</title><body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="' + src + '" style="max-width:100%;max-height:100vh"></body>'); }
+        } catch (e) {}
+    };
+    window.ysrSnapDelete = async function (id) {
+        if (!isUserAdmin()) return;
+        if (!confirm('تمسح الصورة دي؟')) return;
+        var a = window.__ysrApi; if (!a) return;
+        try { await a.set(a.ref(a.db, 'snapPhotos/' + id), null); showToast('الصورة اتمسحت 🗑️', '🗑️'); }
+        catch (e) { showToast('مش قادر أمسح: ' + ((e && e.message) || ''), '⚠️'); }
+    };
+    window.ysrSnapsClearAll = async function () {
+        if (!isUserAdmin()) return;
+        if (!confirm('تمسح كل صور السناب؟ مش هينفع ترجع تاني.')) return;
+        var a = window.__ysrApi; if (!a) return;
+        try { await a.set(a.ref(a.db, 'snapPhotos'), null); showToast('كل الصور اتمسحت 🗑️', '🗑️'); }
+        catch (e) { showToast('مش قادر أمسح: ' + ((e && e.message) || ''), '⚠️'); }
     };
 
     /* أدوات المشرف على الطالب */

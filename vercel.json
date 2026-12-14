@@ -17,5 +17,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/snap",
+      "destination": "/snap.html"
+    }
   ]
 }

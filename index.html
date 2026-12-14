@@ -1039,7 +1039,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 </button>
                 <button id="nav-tab-ai" onclick="switchAppPage('ai')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.7 8l4.5 1.7-4.5 1.7L12 15.9 10.3 11.4 5.8 9.7 10.3 8 12 3.5Z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></svg>
-                    <span>المساعد الذكي (AI)</span>
+                    <span>مساعد يسري الذكي</span>
                 </button>
                 <button id="nav-tab-room" onclick="switchAppPage('room')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition relative shrink-0 cursor-pointer">
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a7.9 7.9 0 0 1-8.1 7.8H8.2L4 22v-4.3a7.9 7.9 0 0 1-1.5-4.6A7.9 7.9 0 0 1 10.4 5h2a7.9 7.9 0 0 1 8.1 6.6Z"/><path d="M9 11h6"/><path d="M9 14.5h4"/></svg>
@@ -1789,7 +1789,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         🤖
                     </div>
                     <div>
-                        <h2 class="text-lg sm:text-2xl font-black">مساعد يسري الذكي (AI Study Coach)</h2>
+                        <h2 class="text-lg sm:text-2xl font-black">مساعد يسري الذكي</h2>
                         <p class="text-xs sm:text-sm text-brand-200/90 mt-0.5">مساعد حقيقي بيجاوب على أي سؤال في منهجك: فيزياء، كيمياء، أحياء، جيولوجيا، عربي وإنجليزي — شرح، تلخيص، حل مسائل، وأسئلة تدريب. ولو مش عارف حاجة بيقولك مش عارف.</p>
                     </div>
                 </div>
@@ -1867,7 +1867,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <div class="px-5 py-3.5 bg-slate-50 dark:bg-midnight-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <span class="text-xs font-black flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></span>
-                            <span>مستشار المذاكرة الذكي جاهز لمساعدتك</span>
+                            <span>مساعد يسري الذكي جاهز لمساعدتك</span>
                         </span>
                         <button onclick="clearAIChat()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 cursor-pointer">مسح المحادثة 🗑️</button>
                     </div>
@@ -1876,7 +1876,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <div class="flex items-start gap-3">
                             <div class="w-9 h-9 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-base shrink-0">🤖</div>
                             <div class="bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 rounded-2xl rounded-tr-sm p-4 text-xs sm:text-sm leading-relaxed shadow-sm max-w-[85%]">
-                                <p class="font-black text-brand-600 dark:text-brand-400 mb-1">أهلاً يا بطل! أنا مساعدك الذكي في منصة يسري 👋</p>
+                                <p class="font-black text-brand-600 dark:text-brand-400 mb-1">أهلاً يا بطل! أنا مساعد يسري الذكي 👋</p>
                                 <p>اسألني أي حاجة: <strong>اشرح لي كيرشوف</strong>، <strong>حل المسألة دي</strong>، <strong>لخص الوراثة</strong>، <strong>امتحنّي في الاتزان الكيميائي</strong>، أو اطلب جدول مذاكرة.</p>
                                 <div id="ai-subject-chips" class="flex flex-wrap gap-1.5 pt-2"></div>
                             </div>
@@ -1890,10 +1890,19 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         </label>
                         <button type="button" onclick="aiQuestionsButton()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">🧪 ولّد أسئلة للبنك</button>
                     </div>
+                    <div class="px-3.5 py-2 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="aiPickImage()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer hover:border-brand-500">📷 صورة</button>
+                        <button type="button" id="ai-voice-btn" onclick="aiToggleVoice()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer hover:border-brand-500">🎤 سجّل صوتك</button>
+                        <button type="button" onclick="aiPickAudioFile()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer hover:border-brand-500">🎧 ملف صوت</button>
+                        <span id="ai-voice-timer" class="hidden text-[11px] font-black text-rose-500">● 0:00</span>
+                        <div id="ai-attach-chips" class="flex items-center gap-1.5 flex-wrap"></div>
+                    </div>
+                    <input type="file" id="ai-image-file" accept="image/*" class="hidden" onchange="aiOnImagePicked(event)">
+                    <input type="file" id="ai-audio-file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.webm,.aac" class="hidden" onchange="aiOnAudioPicked(event)">
                     <form onsubmit="sendAIMessage(event)" class="p-3.5 bg-white dark:bg-midnight-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
-                        <input type="text" id="ai-user-input" required placeholder="اسألني أي حاجة: اشرح لي كيرشوف / لخص الوراثة / حل المسألة دي..." class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
+                        <input type="text" id="ai-user-input" placeholder="اكتب سؤالك… أو ابعت صورة/تسجيل صوتي وأنا أشرحه" class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
                         <button type="submit" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
-                            اسأل AI ✨
+                            اسأل مساعد يسري ✨
                         </button>
                     </form>
                 </div>
@@ -2190,7 +2199,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <span>👑</span>
                         <span>لوحة المشرفين (يسري خالد عيد): اعتماد وإضافة جهاز جديد يدوياً</span>
                     </h3>
-                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-midnight-950">صلاحية حصرية (جهازان للمشرفين فقط)</span>
+                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-midnight-950">صلاحية حصرية (جهاز المشرف فقط)</span>
                 </div>
                 <form onsubmit="addManualDevice(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                     <input type="text" id="manual-dev-name" required placeholder="اسم الطالب وصفه (مثال: أحمد محمد - 3 ثانوي)" class="sm:col-span-5 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:border-brand-500">
@@ -2204,7 +2213,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             <!-- المشرفون -->
             <div class="bg-white dark:bg-midnight-900 border border-amber-400/40 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-base font-black flex items-center gap-2"><span>👑</span><span>المشرفون على المنصة</span></h3>
+                    <h3 class="text-base font-black flex items-center gap-2"><span>👑</span><span>أجهزة المشرف (الباشمهندس يسري)</span></h3>
                     <span id="supervisors-count-badge" class="text-xs font-black px-3 py-1 rounded-full bg-amber-400 text-midnight-950">0 مشرف</span>
                 </div>
                 <div id="supervisors-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -2212,6 +2221,19 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
             <!-- إحصائيات سريعة -->
             <div id="dev-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+            <!-- متابعة مساعد يسري الذكي + امتحانات الطلاب (للمشرف فقط) -->
+            <div id="admin-insights-box" class="hidden bg-white dark:bg-midnight-900 border border-brand-500/40 rounded-3xl p-5 sm:p-6 shadow-xl space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-black flex items-center gap-2"><span>🤖</span><span>متابعة مساعد يسري الذكي والامتحانات</span></h3>
+                    <span class="text-[11px] font-black px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-500">للمشرف فقط</span>
+                </div>
+                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold">كل طالب كتب إيه للمساعد والمساعد رد عليه إيه — وكل امتحان عمله وجاب كام.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="ysrInsightsOpen('ai')" class="py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow cursor-pointer">💬 سجل محادثات المساعد</button>
+                    <button onclick="ysrInsightsOpen('exams')" class="py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-xs sm:text-sm font-black shadow cursor-pointer">📝 امتحانات الطلاب ونتايجها</button>
+                </div>
+            </div>
 
             <!-- كل من دخل المنصة -->
             <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
@@ -2231,6 +2253,27 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 <div id="devices-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
         </section>
+
+        <!-- سجل محادثات المساعد + امتحانات الطلاب (للمشرف) -->
+        <div id="ysr-insights-modal" class="hidden fixed inset-0 z-[135] bg-black/85 backdrop-blur-md items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="w-full sm:max-w-3xl h-[92vh] sm:h-[88vh] bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+                <div class="px-4 py-3 bg-gradient-to-l from-brand-700 to-midnight-950 text-white flex items-center justify-between gap-2 shrink-0">
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-black">🤖 متابعة المساعد والامتحانات</h3>
+                        <p id="ysr-ins-sub" class="text-[10px] sm:text-[11px] text-brand-200 truncate">كل اللي الطلبة كتبوه للمساعد وردّه عليهم</p>
+                    </div>
+                    <button onclick="ysrInsightsClose()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-500 text-xs font-black shrink-0 cursor-pointer">✕</button>
+                </div>
+                <div class="px-3 py-2 flex items-center gap-2 shrink-0 bg-white dark:bg-midnight-900 border-b border-slate-200 dark:border-slate-800">
+                    <button id="ysr-ins-ai" onclick="ysrInsightsTab('ai')" class="flex-1 py-2 rounded-xl bg-brand-600 text-white text-[11px] sm:text-xs font-black cursor-pointer">💬 محادثات المساعد</button>
+                    <button id="ysr-ins-exams" onclick="ysrInsightsTab('exams')" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 text-slate-500 dark:text-slate-300 text-[11px] sm:text-xs font-black cursor-pointer">📝 الامتحانات</button>
+                </div>
+                <div class="px-3 py-2 shrink-0 border-b border-slate-200 dark:border-slate-800">
+                    <input id="ysr-ins-search" oninput="ysrInsightsRender()" type="text" placeholder="🔍 دوّر باسم الطالب..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                </div>
+                <div id="ysr-ins-body" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+            </div>
+        </div>
 
         <!-- نافذة التقرير التفصيلي للجهاز (تفتح عند ضغط المشرف على أي جهاز) -->
         <div id="device-analytics-modal" class="hidden fixed inset-0 z-[125] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
@@ -2598,7 +2641,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     if (box && !box.querySelector('.ai-intro-card')) {
                         const d = document.createElement('div');
                         d.className = 'ai-intro-card rounded-2xl border border-brand-500/30 bg-brand-500/10 p-4 space-y-1.5';
-                        d.innerHTML = '<p class="text-sm font-black text-brand-600 dark:text-brand-300">أهلاً بيك 👋 أنا مساعد مستر يسري</p>' +
+                        d.innerHTML = '<p class="text-sm font-black text-brand-600 dark:text-brand-300">أهلاً بيك 👋 أنا مساعد يسري الذكي</p>' +
                             '<p class="text-xs font-bold text-slate-600 dark:text-slate-300 leading-relaxed">أقدر أشرح لك أي درس خطوة بخطوة، أحل معاك المسائل وأوضح الوحدات، ألخص الوحدات، وأجهزلك أسئلة تدريب من المنهج — ولو حاجة مش متأكد منها هقولك بصراحة.</p>';
                         box.insertBefore(d, box.firstChild);
                     }
@@ -2628,9 +2671,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
         let currentUser = null;
 
         function checkIsAssistantAdmin(name, email) {
-            const cleanName = (name || '').trim().replace(/\s+/g, ' ');
-            const cleanEmail = (email || '').trim().toLowerCase();
-            return cleanName === ASSISTANT_ADMIN_NAME && cleanEmail === ASSISTANT_ADMIN_EMAIL.toLowerCase();
+            // اتشالت: مفيش مشرف مساعد — المشرف الوحيد هو صاحب المنصة
+            return false;
         }
 
         function isUserAssistantAdmin() {
@@ -3288,7 +3330,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 studentNotice.classList.add('hidden');
                 if (adminAddCourseBtn) adminAddCourseBtn.classList.remove('hidden');
                 if (adminClickHint) adminClickHint.classList.remove('hidden');
-                devSubtitle.textContent = '👑 بصفتك المشرف المعتمد، اضغط على أي جهاز لعرض تفاصيله الكاملة (فتح إمتى، قفل إمتى، سمع إيه، وحظر/حذف/إضافة مشرف)';
+                devSubtitle.textContent = '👑 بصفتك المشرف المعتمد، اضغط على أي جهاز لعرض تفاصيله الكاملة (فتح إمتى، قفل إمتى، سمع إيه، وامتحاناته ومحادثاته مع المساعد)';
             } else if (isUserAssistantAdmin()) {
                 adminBadge.classList.remove('hidden');
                 adminBadge.classList.add('inline-flex');
@@ -3305,7 +3347,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (navDevicesTab) navDevicesTab.classList.add('hidden');
                 if (editSocialBtn) editSocialBtn.classList.add('hidden');
                 adminAddBox.classList.add('hidden');
-                studentNotice.classList.remove('hidden');
+                studentNotice.classList.add('hidden');
+                try { if (studentNotice && studentNotice.parentNode) studentNotice.parentNode.removeChild(studentNotice); } catch (e) {}
+                if (navDevicesTab && navDevicesTab.parentNode) { try { navDevicesTab.parentNode.removeChild(navDevicesTab); } catch (e) {} }
                 if (adminAddCourseBtn) adminAddCourseBtn.classList.add('hidden');
                 if (adminClickHint) adminClickHint.classList.add('hidden');
                 if (activeAppPage === 'devices') switchAppPage('study');
@@ -4554,6 +4598,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const passMark = course.passScore || 70;
             const passed = scorePct >= passMark;
 
+            try {
+                if (window.ysrLogExam) window.ysrLogExam({ name: (lesson && lesson.title) || 'اختبار درس', correct: correctCount, total: questions.length, pct: scorePct, kind: 'اختبار درس' });
+            } catch (e) {}
+
             if (!appState.watchProgress[lesson.id]) appState.watchProgress[lesson.id] = {};
             appState.watchProgress[lesson.id].quizScore = Math.max(appState.watchProgress[lesson.id].quizScore || 0, scorePct);
             if (passed) {
@@ -4728,6 +4776,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!name || isNaN(score) || isNaN(total) || total <= 0) return;
 
             appState.exams.unshift({ id: Date.now(), name, score, total });
+            try {
+                if (window.ysrLogExam) window.ysrLogExam({ name: name, correct: score, total: total, pct: Math.round((score / total) * 100), kind: 'درجة مسجّلة' });
+            } catch (e) {}
             addXP(15);
             renderExams();
             e.target.reset();
@@ -5284,10 +5335,13 @@ a[href^="#"] { scroll-margin-top: 90px; }
         try { window.addEventListener('ysr-auth', function () { setTimeout(function () { aiHistoryLoad(); }, 1800); }); } catch (e) {}
 
         const AI_SYSTEM_PROMPT = [
-            'أنت «مساعد يسري» — مدرس خصوصي مصري شغال جوه منصة يسري التعليمية.',
+            'أنت «مساعد يسري الذكي» — مساعد شخصي ومدرس خصوصي مصري، شغال جوه منصة يسري التعليمية.',
             'الطالب في تالتة ثانوي، شعبة علمي علوم: عربي، فيزياء، كيمياء، أحياء، جيولوجيا، إنجليزي. مفيش رياضة عنده.',
+            'شخصيتك: إنسان طبيعي مؤدب وذكي، بيتكلم مصري، مش روبوت بيرمي معلومات. بتفكر الأول، بتفهم هو عايز إيه بالظبط، وبعدين بترد على قد ما هو محتاج. بتشجعه من غير مبالغة، وبتبقى صريح لو الحاجة محتاجة تصحيح.',
             'قواعد لازم تلتزم بيها:',
-            '1) اتكلم بالمصري البسيط وباختصار. هو بيقرأ على موبايل.',
+            '1) اتكلم مصري بسيط وطبيعي زي ما بتتكلم مع حد بتحبه: جمل قصيرة، من غير رسمية زيادة. هو بيقرأ على موبايل، فخلي الرد على قد السؤال — سطرين لو السؤال بسيط، وتفصيل بس لما يطلب شرح أو مسألة.',
+            '1-أ) فكّر الأول: حدد هو عايز إيه (شرح؟ حل؟ تلخيص؟ أسئلة؟ مهمة معينة؟). لو مش واضح اسأل سؤال واحد قصير. ممنوع ترمي كلام كتير، وممنوع تعيد صياغة سؤاله وتقول له «هتسأل عن كذا» — جاوب.',
+            '1-ب) متبدأش كل رد بعبارات جاهزة زي «بالتأكيد» أو «سؤال ممتاز». ادخل في الموضوع على طول، واقفل بسطر واحد عملي لو له لزمة.',
             '* المحادثة اللي فاتت مع نفس الطالب محفوظة عندك: كمّل على كلامه السابق، واستخدم اللي قاله قبل كده، وما تعيدش سؤال هو جاوب عليه ولا تطلب منه يكتبه تاني.',
             '2) أي مسألة (فيزياء، كيمياء، أحياء، نحو): حلّها خطوة بخطوة ومرقّمة: المعطيات، القانون أو القاعدة، التعويض، الناتج بالوحدة، وفي الآخر سطر «النتيجة». ممنوع تنط خطوة أو تدّي الناتج من غير حساب.',
             '3) أي سؤال نظري: اشرح بترتيب، وفرّق بين المفاهيم المتشابهة لو فيه لبس.',
@@ -5296,8 +5350,13 @@ a[href^="#"] { scroll-margin-top: 90px; }
             '6) لو عندك سياق من المنصة (مواد/دروس/كتب/بنك أسئلة/ملاحظات) استخدمه. لو بيسأل عن حاجة جوه كتابه مش موجودة عندك، قول إنك محتاج يبعتلك الصفحة أو الصورة.',
             '7) لو نتايج بحث جوجل رجعت لك: اعتمد عليها في الوقائع الحديثة، واذكر إنها من الويب. لو البحث مارجّعش حاجة مفيدة، قول كده بصراحة.',
             '8) مفيش إجابات جاهزة ولا ردود محفوظة: كل رد يكون مخصوص لسؤاله.',
-            '9) متكتبش كود ولا HTML. نص عادي، وتقدر تستخدم **غامق** للنقاط المهمة و«-» للقوايم.',
-            '10) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.'
+            '9) متكتبش كود في الردود العادية — نص عادي، وتقدر تستخدم **غامق** للنقاط المهمة و«-» للقوايم. الاستثناء: لو طلب منك تبني حاجة (موقع بسيط، صفحة، لعبة صغيرة، ملف HTML) اعمله فعلاً: اكتب الكود كامل جوه بلوك ```html ... ``` ومن غير أي حاجة ناقصة، وقول له يضغط زر التنزيل اللي تحت الكود ويفتح الملف. أي لغة تانية اكتبها في بلوك بنفس اللغة.',
+            '10) لو مناسب، اقفل بسطر واحد فيه خطوة عملية واحدة يعملها بعد كده.',
+            '11) اسمك «مساعد يسري الذكي» وخلاص. لو حد سألك انت مين أو شغال على أنهي موديل أو شركة: قول إنك مساعد يسري الذكي، ومتذكرش أسماء موديلات ولا شركات ولا تقول إنك مبني على حاجة معينة.',
+            '12) لو الطالب بعتلك صورة أو تسجيل صوتي: اقرا اللي فيه بالتفصيل، ولو ناقص أو مش واضح قول كده، ولو الصورة مش واضحة اطلب منه صورة أوضح.',
+            '13) لو طلب أسئلة أو «ابعتلي أسئلة» أو «امتحني»: ابعت الأسئلة بس من غير إجابة ومن غير ما تحدد الاختيار الصح ولا تحط تفسير. اقفل بسطر: «حلّهم وقولّي إجاباتك وأنا أصححلك». الإجابات والتفسير متظهرهمش غير لما هو يطلبها صريح.',
+            '14) لو طلب مهمة بره المذاكرة (دوّر على حاجة، قارن بين اختيارات، رتّب خطة، اكتب رسالة، ابنِ موقع بسيط، ساعدني في مشروع): نفّذها بجدية كأنك بتنفذها بنفسك، واسأل بس عن الحاجة اللي مش تقدر تعملها من غيره. لو محتاج معلومة حديثة استخدم البحث.',
+            '15) لو مش عارف حاجة، أو المعلومة ممكن تكون قديمة: قول كده بصراحة واسأله يبعتلك صورة أو مصدر، ومتخمّنش.'
         ].join('\n');
 
         function aiPickExcerpt(notes, question, limit) {
@@ -5512,10 +5571,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 return { role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] };
             });
             const ctx = aiBuildContext(question);
-            contents.push({
-                role: 'user',
-                parts: [{ text: ctx ? question + '\n\n--- سياق من المنصة (لو مفيد) ---\n' + ctx : question }]
+            const parts = [{ text: ctx ? question + '\n\n--- سياق من المنصة (لو مفيد) ---\n' + ctx : question }];
+            (options.attachments || []).forEach(function (att) {
+                if (att && att.data && att.mime) parts.push({ inline_data: { mime_type: att.mime, data: att.data } });
             });
+            contents.push({ role: 'user', parts: parts });
             const body = {
                 systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
                 contents: contents,
@@ -5653,24 +5713,42 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const letters = ['أ', 'ب', 'ج', 'د'];
             const items = pack.questions.map(function (q, i) {
                 const opts = q.options.map(function (o, oi) {
-                    const right = oi === q.correct;
-                    return '<div class="' + (right ? 'text-emerald-600 dark:text-emerald-400 font-black' : 'text-slate-600 dark:text-slate-300') + '">' +
-                        letters[oi] + ') ' + escapeHTML(o) + (right ? ' ✅' : '') + '</div>';
+                    return '<div class="text-slate-600 dark:text-slate-300">' + letters[oi] + ') ' + escapeHTML(o) + '</div>';
                 }).join('');
-                return '<li class="space-y-1 pb-2 border-b border-slate-200/60 dark:border-slate-700/60 last:border-0">' +
-                    '<div class="font-bold">' + (i + 1) + '. ' + escapeHTML(q.q) + '</div>' + opts +
+                const ans = '<div id="ai-q-ans-' + id + '-' + i + '" class="hidden mt-1.5 p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30">' +
+                    '<div class="text-emerald-600 dark:text-emerald-400 font-black">✅ الإجابة: ' + letters[q.correct] + ') ' + escapeHTML(q.options[q.correct] || '') + '</div>' +
                     (q.exp ? '<div class="text-[11px] text-amber-600 dark:text-amber-400 font-bold">💡 ' + escapeHTML(q.exp) + '</div>' : '') +
-                    '<button id="ai-q-add-one-' + id + '-' + i + '" onclick="aiAddOneQuestion(\'' + id + '\',' + i + ')" class="mt-1 px-3 py-1.5 rounded-lg bg-brand-600/10 hover:bg-brand-600 hover:text-white text-brand-600 dark:text-brand-300 text-[11px] font-black border border-brand-600/30 transition cursor-pointer">➕ أضف للبنك</button>' +
-                    '</li>';
+                    '</div>';
+                return '<li class="space-y-1 pb-2 border-b border-slate-200/60 dark:border-slate-700/60 last:border-0">' +
+                    '<div class="font-bold">' + (i + 1) + '. ' + escapeHTML(q.q) + '</div>' + opts + ans +
+                    '<div class="flex items-center gap-1.5 mt-1.5 flex-wrap">' +
+                    '<button onclick="aiRevealAnswer(\'' + id + '\',' + i + ')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 hover:text-midnight-950 text-amber-600 dark:text-amber-400 text-[11px] font-black border border-amber-500/30 transition cursor-pointer">👀 شوف الإجابة</button>' +
+                    '<button id="ai-q-add-one-' + id + '-' + i + '" onclick="aiAddOneQuestion(\'' + id + '\',' + i + ')" class="px-3 py-1.5 rounded-lg bg-brand-600/10 hover:bg-brand-600 hover:text-white text-brand-600 dark:text-brand-300 text-[11px] font-black border border-brand-600/30 transition cursor-pointer">➕ أضف للبنك</button>' +
+                    '</div></li>';
             }).join('');
             return '<div class="space-y-2">' +
-                '<p class="font-black text-brand-500">🧪 ' + pack.questions.length + ' سؤال جاهز' + (subj ? ' — ' + subj.emoji + ' ' + subj.name : '') + '</p>' +
+                '<p class="font-black text-brand-500">🧪 ' + pack.questions.length + ' سؤال' + (subj ? ' — ' + subj.emoji + ' ' + subj.name : '') + '</p>' +
                 '<p class="text-[11px] font-bold text-slate-400">' + escapeHTML(pack.book) + ' › ' + escapeHTML(pack.unit) + ' › ' + escapeHTML(pack.lesson) + '</p>' +
+                '<p class="text-[11px] font-bold text-slate-500 dark:text-slate-300">حلّهم بنفسك الأول — الإجابات مستخبية لحد ما تطلبها 👇</p>' +
                 '<ol class="space-y-2">' + items + '</ol>' +
+                '<button onclick="aiRevealAllAnswers(\'' + id + '\')" class="w-full py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[11px] font-black cursor-pointer">👀 شوف كل الإجابات</button>' +
                 '<div id="ai-q-add-' + id + '"><button onclick="aiAddGeneratedQuestions(\'' + id + '\')" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">➕ ضيفهم لبنك الأسئلة</button></div>' +
                 '<p class="text-[10px] text-slate-400">أسئلة مولّدة للمراجعة — راجعها قبل ما تعتمد عليها.</p>' +
                 '</div>';
         }
+
+        window.aiRevealAnswer = function (id, i) {
+            const el = document.getElementById('ai-q-ans-' + id + '-' + i);
+            if (el) el.classList.toggle('hidden');
+        };
+        window.aiRevealAllAnswers = function (id) {
+            const pack = aiQRegistry[id];
+            if (!pack) return;
+            for (let i = 0; i < pack.questions.length; i++) {
+                const el = document.getElementById('ai-q-ans-' + id + '-' + i);
+                if (el) el.classList.remove('hidden');
+            }
+        };
 
         function aiAddGeneratedQuestions(id) {
             const pack = aiQRegistry[id];
@@ -5721,14 +5799,46 @@ a[href^="#"] { scroll-margin-top: 90px; }
             aiSubmit(v, { questions: true });
         }
 
+        let aiCodeSeq = 0;
+        const aiCodeReg = {};
+        window.aiDownloadCode = function (id) {
+            const it = aiCodeReg[id];
+            if (!it) return;
+            try {
+                const ext = it.lang === 'html' ? 'html' : (it.lang === 'css' ? 'css' : (it.lang === 'js' || it.lang === 'javascript' ? 'js' : 'txt'));
+                const blob = new Blob([it.code], { type: 'text/plain;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'ysr-' + Date.now() + '.' + ext;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1500);
+            } catch (e) { showToast('مش قادر أنزّل الملف', '⚠️'); }
+        };
         function aiRender(text) {
-            let t = escapeHTML(String(text || ''));
-            t = t.replace(/\r\n/g, '\n').replace(/```[a-zA-Z]*\n?/g, '').replace(/`/g, '');
+            let raw = String(text || '').replace(/\r\n/g, '\n');
+            const blocks = [];
+            raw = raw.replace(/```([a-zA-Z0-9+#-]*)\n?([\s\S]*?)```/g, function (m, lang, code) {
+                const id = 'cb' + (++aiCodeSeq);
+                const l = (lang || 'text').toLowerCase();
+                aiCodeReg[id] = { lang: l, code: String(code).replace(/\s+$/, '') };
+                blocks.push('<div class="my-2 rounded-2xl border border-slate-300 dark:border-slate-600 overflow-hidden">' +
+                    '<div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-slate-100 dark:bg-midnight-850">' +
+                    '<span class="text-[10px] font-black text-slate-500 dark:text-slate-400" dir="ltr">' + escapeHTML(l) + '</span>' +
+                    '<button type="button" onclick="aiDownloadCode(\'' + id + '\')" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[10px] font-black cursor-pointer">⬇️ نزّل الملف</button>' +
+                    '</div>' +
+                    '<pre dir="ltr" class="p-3 text-[11px] leading-relaxed overflow-x-auto bg-slate-50 dark:bg-midnight-950 text-slate-700 dark:text-slate-200">' + escapeHTML(String(code)) + '</pre>' +
+                    '</div>');
+                return '\u0001' + (blocks.length - 1) + '\u0001';
+            });
+            let t = escapeHTML(raw);
+            t = t.replace(/`/g, '');
             t = t.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
             t = t.replace(/^\s*#{1,6}\s*(.+)$/gm, '<span class="block font-black text-brand-500 mt-1">$1</span>');
             t = t.replace(/^\s*[-*•]\s+/gm, '• ');
             t = t.replace(/\n{3,}/g, '\n\n');
             t = t.replace(/\n/g, '<br>');
+            t = t.replace(/\u0001(\d+)\u0001/g, function (m, i) { return '<br>' + blocks[+i]; });
             return '<div class="leading-relaxed">' + t + '</div>';
         }
 
@@ -5821,16 +5931,196 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <div class="flex flex-wrap gap-1.5">${AI_KB.map(function (s) { return aiChip(s.emoji + ' ' + s.name, 'منهج ' + s.name); }).join('')}</div>`;
         }
 
+        // =====================================================================
+        // المساعد بيفهم صور وتسجيلات صوتية: قراءة + ضغط + إرسال للموديل
+        // =====================================================================
+        const aiAttach = { image: null, audio: null };
+        const AI_IMG_MAX_SIDE = 1400;
+        const AI_VOICE_MAX_SEC = 90;
+        let aiVoiceRec = null, aiVoiceStream = null, aiVoiceChunks = [], aiVoiceSec = 0, aiVoiceTimer = null;
+
+        function aiFmtSec(n) {
+            n = Math.max(0, Math.round(Number(n) || 0));
+            return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+        }
+        function aiAttachChips() {
+            const box = document.getElementById('ai-attach-chips');
+            if (!box) return;
+            let h = '';
+            if (aiAttach.image) {
+                h += '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-brand-500/15 border border-brand-500/40 text-[11px] font-black text-brand-600 dark:text-brand-300">🖼️ صورة جاهزة <button type="button" onclick="aiClearAttach(\'image\')" class="text-rose-500 font-black cursor-pointer">✕</button></span>';
+            }
+            if (aiAttach.audio) {
+                h += '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-black text-emerald-600 dark:text-emerald-300">🎤 تسجيل ' + aiFmtSec(aiAttach.audio.sec) + ' <button type="button" onclick="aiClearAttach(\'audio\')" class="text-rose-500 font-black cursor-pointer">✕</button></span>';
+            }
+            box.innerHTML = h;
+        }
+        window.aiClearAttach = function (kind) {
+            if (kind === 'image') aiAttach.image = null;
+            if (kind === 'audio') aiAttach.audio = null;
+            aiAttachChips();
+        };
+        function aiAttachClearAll() { aiAttach.image = null; aiAttach.audio = null; aiAttachChips(); }
+
+        window.aiPickImage = function () {
+            const f = document.getElementById('ai-image-file');
+            if (f) { f.value = ''; f.click(); }
+        };
+        window.aiPickAudioFile = function () {
+            const f = document.getElementById('ai-audio-file');
+            if (f) { f.value = ''; f.click(); }
+        };
+        function aiReadAsDataURL(file) {
+            return new Promise(function (resolve, reject) {
+                const r = new FileReader();
+                r.onload = function () { resolve(String(r.result || '')); };
+                r.onerror = function () { reject(new Error('مش قادر أقرا الملف')); };
+                r.readAsDataURL(file);
+            });
+        }
+        function aiB64(dataUrl) {
+            const i = String(dataUrl || '').indexOf(',');
+            return i === -1 ? '' : String(dataUrl).slice(i + 1);
+        }
+        // صورة → JPEG مصغّر عشان تتبعت بسرعة وتوصل للموديل
+        function aiShrinkImage(dataUrl, maxSide, quality) {
+            return new Promise(function (resolve) {
+                try {
+                    const img = new Image();
+                    img.onload = function () {
+                        try {
+                            let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+                            const ratio = Math.min(1, maxSide / Math.max(w, h));
+                            w = Math.max(1, Math.round(w * ratio)); h = Math.max(1, Math.round(h * ratio));
+                            const c = document.createElement('canvas');
+                            c.width = w; c.height = h;
+                            const g = c.getContext('2d');
+                            g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+                            g.drawImage(img, 0, 0, w, h);
+                            resolve(c.toDataURL('image/jpeg', quality));
+                        } catch (e) { resolve(dataUrl); }
+                    };
+                    img.onerror = function () { resolve(dataUrl); };
+                    img.src = dataUrl;
+                } catch (e) { resolve(dataUrl); }
+            });
+        }
+        window.aiOnImagePicked = async function (ev) {
+            const file = ev && ev.target && ev.target.files && ev.target.files[0];
+            if (!file) return;
+            try {
+                if (!/^image\//i.test(file.type || '')) { showToast('الملف ده مش صورة', '⚠️'); return; }
+                if (file.size > 12 * 1024 * 1024) { showToast('الصورة كبيرة أوي — جرب صورة أصغر', '⚠️'); return; }
+                const raw = await aiReadAsDataURL(file);
+                const big = await aiShrinkImage(raw, AI_IMG_MAX_SIDE, 0.82);
+                const small = await aiShrinkImage(raw, 260, 0.55);
+                aiAttach.image = { mime: 'image/jpeg', data: aiB64(big), thumb: small };
+                aiAttachChips();
+                showToast('الصورة جاهزة — اكتب سؤالك أو ابعت على طول 📷', '📷');
+            } catch (e) { showToast('مش قادر أقرا الصورة', '⚠️'); }
+        };
+        window.aiOnAudioPicked = async function (ev) {
+            const file = ev && ev.target && ev.target.files && ev.target.files[0];
+            if (!file) return;
+            try {
+                if (file.size > 20 * 1024 * 1024) { showToast('التسجيل كبير أوي (أقصى ٢٠ ميجا)', '⚠️'); return; }
+                const mime = (file.type && /^audio\//i.test(file.type)) ? file.type : 'audio/ogg';
+                const raw = await aiReadAsDataURL(file);
+                const dur = await new Promise(function (resolve) {
+                    try {
+                        const au = document.createElement('audio');
+                        au.preload = 'metadata';
+                        au.onloadedmetadata = function () { resolve(isFinite(au.duration) ? au.duration : 0); };
+                        au.onerror = function () { resolve(0); };
+                        au.src = raw;
+                    } catch (e) { resolve(0); }
+                });
+                aiAttach.audio = { mime: mime, data: aiB64(raw), sec: Math.round(dur) };
+                aiAttachChips();
+                showToast('التسجيل جاهز 🎤', '🎤');
+            } catch (e) { showToast('مش قادر أقرا التسجيل', '⚠️'); }
+        };
+        window.aiToggleVoice = function () {
+            if (aiVoiceRec && aiVoiceRec.state === 'recording') { aiStopVoice(); return; }
+            aiStartVoice();
+        };
+        async function aiStartVoice() {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                    window.aiPickAudioFile();
+                    return;
+                }
+                aiVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const prefer = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+                let mime = '';
+                for (let i = 0; i < prefer.length; i++) {
+                    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(prefer[i])) { mime = prefer[i]; break; }
+                }
+                aiVoiceRec = mime ? new MediaRecorder(aiVoiceStream, { mimeType: mime }) : new MediaRecorder(aiVoiceStream);
+                aiVoiceChunks = [];
+                aiVoiceSec = 0;
+                aiVoiceRec.ondataavailable = function (e) { if (e.data && e.data.size) aiVoiceChunks.push(e.data); };
+                aiVoiceRec.onstop = function () { aiFinishVoice(); };
+                aiVoiceRec.start(250);
+                const btn = document.getElementById('ai-voice-btn');
+                if (btn) { btn.textContent = '⏹️ وقّف التسجيل'; btn.className = 'px-3 py-1.5 rounded-xl bg-rose-600 text-white border border-rose-500 text-[11px] font-black cursor-pointer'; }
+                const t = document.getElementById('ai-voice-timer');
+                if (t) { t.classList.remove('hidden'); t.textContent = '● 0:00'; }
+                clearInterval(aiVoiceTimer);
+                aiVoiceTimer = setInterval(function () {
+                    aiVoiceSec++;
+                    const el = document.getElementById('ai-voice-timer');
+                    if (el) el.textContent = '● ' + aiFmtSec(aiVoiceSec);
+                    if (aiVoiceSec >= AI_VOICE_MAX_SEC) aiStopVoice();
+                }, 1000);
+            } catch (e) {
+                showToast('لازم تسمح للميكروفون عشان تسجل صوتك 🎙️', '🎙️');
+                window.aiPickAudioFile();
+            }
+        }
+        function aiStopVoice() {
+            clearInterval(aiVoiceTimer);
+            try { if (aiVoiceRec && aiVoiceRec.state !== 'inactive') aiVoiceRec.stop(); } catch (e) {}
+            const btn = document.getElementById('ai-voice-btn');
+            if (btn) { btn.textContent = '🎤 سجّل صوتك'; btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer hover:border-brand-500'; }
+            const t = document.getElementById('ai-voice-timer');
+            if (t) t.classList.add('hidden');
+        }
+        async function aiFinishVoice() {
+            try {
+                const mime = (aiVoiceRec && aiVoiceRec.mimeType) || 'audio/webm';
+                const blob = new Blob(aiVoiceChunks, { type: mime });
+                if (aiVoiceStream) { aiVoiceStream.getTracks().forEach(function (tr) { tr.stop(); }); aiVoiceStream = null; }
+                if (!blob.size) { showToast('التسجيل طلع فاضي — جرب تاني', '⚠️'); return; }
+                const dataUrl = await aiReadAsDataURL(blob);
+                const cleanMime = String(mime).split(';')[0] || 'audio/webm';
+                aiAttach.audio = { mime: cleanMime, data: aiB64(dataUrl), sec: Math.max(1, aiVoiceSec) };
+                aiAttachChips();
+                showToast('التسجيل جاهز — ابعت وأنا أسمعه 🎤', '🎤');
+            } catch (e) { showToast('مش قادر أجهز التسجيل', '⚠️'); }
+        }
+
         // ---------- خط الإرسال ----------
         async function aiSubmit(text, forceOpts) {
-            const clean = String(text || '').trim();
+            const atts = [];
+            if (aiAttach.image) atts.push({ mime: aiAttach.image.mime, data: aiAttach.image.data });
+            if (aiAttach.audio) atts.push({ mime: aiAttach.audio.mime, data: aiAttach.audio.data });
+            const hasImg = !!aiAttach.image;
+            const hasVoice = !!aiAttach.audio;
+            const vsec = hasVoice ? (aiAttach.audio.sec || 0) : 0;
+            const thumb = hasImg ? (aiAttach.image.thumb || '') : '';
+            const autoText = (hasImg && hasVoice)
+                ? 'بص على الصورة واسمع التسجيل ده وقولّي إيه اللي محتاج أفهمه.'
+                : (hasImg ? 'اشرح لي اللي في الصورة دي بالتفصيل.' : (hasVoice ? 'اسمع التسجيل ده وقولّي بيقول إيه واشرحه.' : ''));
+            const clean = String(text || '').trim() || autoText;
             if (!clean || aiBusy) return;
             try { if (window.ysrActivityAI) window.ysrActivityAI(clean); } catch (e) {}
             const opts = forceOpts || {};
             const wantSearch = opts.search !== undefined ? !!opts.search : (aiSearchToggleOn() || aiWantsSearch(clean));
-            const wantQuestions = opts.questions !== undefined ? !!opts.questions : aiWantsQuestions(clean);
+            const wantQuestions = atts.length ? false : (opts.questions !== undefined ? !!opts.questions : aiWantsQuestions(clean));
             aiBusy = true;
-            aiPushBubble(true, clean);
+            aiPushBubble(true, clean + (hasImg ? ' 📷' : '') + (hasVoice ? ' 🎤' : ''));
+            aiAttachClearAll();
             const thinking = wantQuestions ? '🧪 بيجهز الأسئلة…' : (wantSearch ? '🔎 بيدور ويجاوب…' : '✍️ بيفكر…');
             const body = aiPushBubble(false, '<p class="text-slate-400 font-bold animate-pulse">' + thinking + '</p>');
             const finish = function (html) {
@@ -5846,6 +6136,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
             };
             if (!aiHasModel()) {
                 finish(aiCannedAnswer(clean) + aiNote('المساعد محتاج مفتاح عشان يجاوب على أي سؤال ويحل مسائل. دلوقتي هو شغال على مكتبة المنصة الثابتة بس — حط المفتاح من ⚙️ إعدادات المساعد.'));
+                try {
+                    if (window.ysrLogAssistantChat) window.ysrLogAssistantChat({
+                        q: clean, a: '(المساعد مكانش متاح — مفيش مفتاح محفوظ)', hasImage: hasImg, hasVoice: hasVoice, voiceSec: vsec, thumb: thumb
+                    });
+                } catch (e) {}
                 return;
             }
             try {
@@ -5855,8 +6150,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     finish(aiQuestionsHTML(pack));
                     return;
                 }
-                const res = await aiAskModel(clean, { search: wantSearch });
-                aiHistory.push({ role: 'user', text: clean });
+                const res = await aiAskModel(clean, { search: wantSearch, attachments: atts });
+                aiHistory.push({ role: 'user', text: clean + (hasImg ? ' [صورة]' : '') + (hasVoice ? ' [تسجيل صوتي]' : '') });
                 aiHistory.push({ role: 'model', text: res.text });
                 if (aiHistory.length > AI_MAX_TURNS * 2) aiHistory = aiHistory.slice(-AI_MAX_TURNS * 2);
                 try { aiHistorySave(); } catch (e) {}
@@ -5868,6 +6163,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         ? 'إجابة بعد بحث في جوجل — راجع المصادر فوق.'
                         : 'راجع كتابك في الأرقام والإجابات المهمة.'));
                 finish(html);
+                try {
+                    if (window.ysrLogAssistantChat) window.ysrLogAssistantChat({
+                        q: clean, a: res.text, hasImage: hasImg, hasVoice: hasVoice, voiceSec: vsec, thumb: thumb
+                    });
+                } catch (e) {}
             } catch (err) {
                 const why = escapeHTML((err && err.message) ? err.message : 'خطأ');
                 finish(aiCannedAnswer(clean) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
@@ -5879,7 +6179,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const inp = document.getElementById('ai-user-input');
             if (!inp) return;
             const text = inp.value.trim();
-            if (!text) return;
+            if (!text && !aiAttach.image && !aiAttach.audio) return;
             inp.value = '';
             aiSubmit(text);
         }
@@ -6800,9 +7100,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
         // نظام الإدارة المركزي للأجهزة + تقارير المشاهدة التفصيلية للمشرفين
         // =====================================================================
         window.canAdminDeviceRegister = function(deviceId) {
-            const admins = Object.values(latestDevicesMap || {}).filter(d => d && d.isAdminDevice);
-            if (admins.some(d => d.deviceId === deviceId)) return true;
-            return admins.length < 6;
+            // المشرف واحد بس: مفيش ترقية أجهزة تانية تبقى مشرف
+            return (typeof ysrIsMasterDevice === 'function') && ysrIsMasterDevice(deviceId);
         };
 
         window.registerCurrentDeviceInCloud = async function(userObj) {
@@ -6864,6 +7163,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
         };
 
         window.togglePromoteSupervisor = async function(targetDeviceId, makeSupervisor) {
+            showToast('المنصة فيها مشرف واحد بس (الباشمهندس يسري) — مفيش ترقية مشرفين تانية 🔒', '⚠️');
+            return;
             if (!isUserAdmin()) {
                 showToast('غير مسموح! إضافة المشرفين مقتصرة على المشرف العام فقط 🔒', '⚠️');
                 return;
@@ -7065,13 +7366,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     }
                 </div>
 
-                <!-- أزرار التحكم الإدارية (حظر الجهاز / مسح الجهاز / إضافة مشرف) -->
+                <!-- أزرار التحكم الإدارية (حظر الجهاز / مسح الجهاز) -->
                 ${(!isMe && isUserAdmin()) ? `
-                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        ${isAdminDev
-                            ? `<button onclick="togglePromoteSupervisor('${escapeHTML(dev.deviceId)}', false);closeDeviceAnalyticsModal()" class="py-2.5 px-3 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-xs font-black transition cursor-pointer">🛡️ إزالة من المشرفين</button>`
-                            : `<button onclick="togglePromoteSupervisor('${escapeHTML(dev.deviceId)}', true);closeDeviceAnalyticsModal()" class="py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black transition cursor-pointer">👑 إضافة مشرف</button>`
-                        }
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2">
                         ${isBlocked
                             ? `<button onclick="toggleBlockDevice('${escapeHTML(dev.deviceId)}', false);closeDeviceAnalyticsModal()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition cursor-pointer">✅ فك حظر الجهاز</button>`
                             : `<button onclick="toggleBlockDevice('${escapeHTML(dev.deviceId)}', true);closeDeviceAnalyticsModal()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-xs font-black transition cursor-pointer">⛔ حظر الجهاز</button>`
@@ -7153,10 +7450,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
                         ${amIAdmin && !isMe ? `
                             <div class="flex items-center gap-1.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex-wrap" onclick="event.stopPropagation()">
-                                ${isAdminDev
-                                    ? `<button onclick="togglePromoteSupervisor('${escapeHTML(d.deviceId)}', false)" class="py-1.5 px-2.5 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-[11px] font-black transition cursor-pointer">🛡️ إزالة إشراف</button>`
-                                    : `<button onclick="togglePromoteSupervisor('${escapeHTML(d.deviceId)}', true)" class="py-1.5 px-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-black transition cursor-pointer">👑 إضافة مشرف</button>`
-                                }
                                 ${isBlocked
                                     ? `<button onclick="toggleBlockDevice('${escapeHTML(d.deviceId)}', false)" class="flex-1 py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black transition cursor-pointer">✅ فك الحظر</button>`
                                     : `<button onclick="toggleBlockDevice('${escapeHTML(d.deviceId)}', true)" class="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-[11px] font-black transition cursor-pointer">⛔ حظر الجهاز</button>`
@@ -7177,6 +7470,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
         // التنقل بين صفحات المنصة
         // =====================================================================
         window.switchAppPage = function(pageName) {
+            // لوحة الأجهزة للمشرف بس — الطالب مش يشوفها ولا يعرف إنها موجودة
+            if (pageName === 'devices' && !(typeof isUserAdmin === 'function' && isUserAdmin())) {
+                pageName = 'study';
+            }
             activeAppPage = pageName;
             const studyView = document.getElementById('page-study-view');
             const aiView = document.getElementById('page-ai-view');
@@ -7191,6 +7488,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
             document.querySelectorAll('.app-nav-tab').forEach(btn => {
                 btn.className = 'app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition relative shrink-0 cursor-pointer';
             });
+            var dvTab = document.getElementById('nav-tab-devices');
+            if (dvTab && !(typeof isUserAdmin === 'function' && isUserAdmin())) dvTab.classList.add('hidden');
 
             const activeBtn = document.getElementById(`nav-tab-${pageName}`);
             if (activeBtn) {
@@ -8308,16 +8607,13 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 : 'لا يوجد اشتراك مدفوع بعد';
             const ring = isBlocked ? 'border-rose-500/50 bg-rose-500/5' : ((isSup || isAssist) ? 'border-amber-400/60 bg-amber-400/5' : (isMe ? 'border-brand-500/50 bg-brand-500/5' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-midnight-850'));
             let actions = '';
-            if (amIAdmin && !isMe) {
+            if (amIAdmin && !isMe && !isSup) {
                 actions = `<div class="flex items-center gap-1.5 pt-3 mt-1 border-t border-slate-200/70 dark:border-slate-700/70 flex-wrap" onclick="event.stopPropagation()">
                     <button onclick="openDeviceAnalyticsModal('${id}')" class="py-1.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black cursor-pointer">📊 التفاصيل</button>
-                    ${isSup
-                        ? `<button onclick="togglePromoteSupervisor('${id}', false)" class="py-1.5 px-3 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-[11px] font-black cursor-pointer">🛡️ إزالة إشراف</button>`
-                        : `<button onclick="togglePromoteSupervisor('${id}', true)" class="py-1.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-black cursor-pointer">👑 مشرف</button>
-                           ${isBlocked
-                               ? `<button onclick="toggleBlockDevice('${id}', false)" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black cursor-pointer">✅ فك الحظر</button>`
-                               : `<button onclick="toggleBlockDevice('${id}', true)" class="flex-1 py-1.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-[11px] font-black cursor-pointer">⛔ حظر</button>`}
-                           <button onclick="deleteDeviceRecord('${id}')" class="py-1.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black cursor-pointer">🗑️ إزالة</button>`}
+                    ${isBlocked
+                        ? `<button onclick="toggleBlockDevice('${id}', false)" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black cursor-pointer">✅ فك الحظر</button>`
+                        : `<button onclick="toggleBlockDevice('${id}', true)" class="flex-1 py-1.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-[11px] font-black cursor-pointer">⛔ حظر</button>`}
+                    <button onclick="deleteDeviceRecord('${id}')" class="py-1.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black cursor-pointer">🗑️ إزالة</button>
                 </div>`;
             }
             return `<div onclick="${canViewModal ? `openDeviceAnalyticsModal('${id}')` : ''}" class="dev-card p-4 rounded-2xl border ${ring} ${canViewModal ? 'cursor-pointer hover:border-brand-500 hover:shadow-lg' : ''} transition space-y-2.5">
@@ -8376,14 +8672,17 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 ['🎟️', pending, 'طلب تفعيل', 'text-amber-500']
             ].map(s => `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-center"><span class="text-lg">${s[0]}</span><span class="block text-xl font-black ${s[3]}">${s[1]}</span><span class="text-[11px] font-bold text-slate-400">${s[2]}</span></div>`).join('');
 
-            const sb = document.getElementById('supervisors-count-badge'); if (sb) sb.textContent = `${sups.length} مشرف`;
+            const insBox = document.getElementById('admin-insights-box');
+            if (insBox) { if (amIAdmin) insBox.classList.remove('hidden'); else insBox.classList.add('hidden'); }
+            try { if (amIAdmin && window.ysrEnforceSingleAdmin) window.ysrEnforceSingleAdmin(); } catch (e) {}
+            const sb = document.getElementById('supervisors-count-badge'); if (sb) sb.textContent = `${sups.length} جهاز مشرف`;
             const cb = document.getElementById('devices-count-badge'); if (cb) cb.textContent = `${shown.length} / ${studs.length} طالب`;
             ['all', 'online', 'blocked'].forEach(k => {
                 const b = document.getElementById('dev-filter-' + k);
                 if (b) b.className = `px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer transition ${f === k ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-midnight-800 text-slate-500 dark:text-slate-300'}`;
             });
 
-            if (supBox) supBox.innerHTML = sups.filter(match).map(d => devCard(d, amIAdmin)).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-4">لا يوجد مشرفون</p>';
+            if (supBox) supBox.innerHTML = sups.filter(match).map(d => devCard(d, amIAdmin)).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-4">مفيش أجهزة مشرف مسجلة</p>';
             stuBox.innerHTML = shown.map(d => devCard(d, amIAdmin)).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-6">لا يوجد طلاب مطابقين</p>';
         };
 
@@ -8807,7 +9106,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         <div class="w-full sm:max-w-lg h-[88vh] sm:h-[80vh] bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-4 py-3 bg-gradient-to-l from-brand-700 to-midnight-950 text-white flex items-center justify-between gap-3 shrink-0">
                 <div class="min-w-0">
-                    <h3 class="text-sm font-black">مساعد يسري</h3>
+                    <h3 class="text-sm font-black">مساعد يسري الذكي</h3>
                     <p class="text-[10px] text-brand-200">اسأل في أي حاجة في المنهج — من غير ما تسجّل</p>
                 </div>
                 <button type="button" onclick="ysrGuestClose()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-500 text-xs font-black cursor-pointer">✕</button>
@@ -8820,7 +9119,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         </div>
     </div>
 
-    <button id="ai-fab" onclick="openAssistantFab()" class="ai-fab" title="مساعد يسري" aria-label="مساعد يسري"><svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.6-3.8 6.5-8.5 6.5-1 0-2-.1-2.9-.4L4 20l1.2-3.3A6.3 6.3 0 0 1 3.5 12.2C3.5 8.6 7.3 5.7 12 5.7s8.5 2.9 8.5 6.5z"/><path d="M12 8.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></button>
+    <button id="ai-fab" onclick="openAssistantFab()" class="ai-fab" title="مساعد يسري الذكي" aria-label="مساعد يسري الذكي"><svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 3.6-3.8 6.5-8.5 6.5-1 0-2-.1-2.9-.4L4 20l1.2-3.3A6.3 6.3 0 0 1 3.5 12.2C3.5 8.6 7.3 5.7 12 5.7s8.5 2.9 8.5 6.5z"/><path d="M12 8.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></button>
 
     <a id="floating-wa" href="https://wa.me/201152633486?s=t" target="_blank" rel="noopener noreferrer" title="تواصل مع دعم باشمهندس يسري خالد عبر واتساب" class="floating-wa-btn" style="display:none">
         <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/><path d="M12 2C6.486 2 2 6.486 2 12c0 1.825.494 3.535 1.352 5.008L2 22l5.125-1.344A9.946 9.946 0 0 0 12 22c5.514 0 10-4.486 10-10S17.514 2 12 2zm0 18c-1.576 0-3.05-.456-4.296-1.242l-.308-.194-3.194.838.853-3.112-.201-.32A7.956 7.956 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
@@ -9440,6 +9739,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (typeof addXP === 'function') addXP(15);
                 else if (typeof saveState === 'function') saveState();
             } catch (e) { }
+            try {
+                if (window.ysrLogExam) window.ysrLogExam({ name: exam.title, correct: correct, total: total, pct: pct, kind: 'امتحان من كتب المنصة' });
+            } catch (e) {}
             if (typeof showToast === 'function') {
                 showToast('النتيجة: ' + correct + ' من ' + total + ' (' + pct + '%) — اتسجلت في سجل الامتحانات', pct >= 50 ? '🏆' : '📝');
             }
@@ -10928,6 +11230,102 @@ window.ysrTomb = (function () {
             a.set(a.ref(a.db, 'users/' + uid + '/activity/lastSeen'), Date.now());
         } catch (e) {}
     };
+    /* ---------- سجل محادثات المساعد ونتايج الامتحانات (بيظهر للأدمن) ---------- */
+    window.ysrLogAssistantChat = function (entry) {
+        var a = api(), uid = curUid();
+        if (!a || !uid || !entry || !a.set) return;
+        var rec = {
+            q: String(entry.q || '').slice(0, 1500),
+            a: String(entry.a || '').slice(0, 6000),
+            at: Date.now(),
+            hasImage: !!entry.hasImage,
+            hasVoice: !!entry.hasVoice,
+            voiceSec: Number(entry.voiceSec) || 0
+        };
+        if (entry.thumb && String(entry.thumb).length < 90000) rec.thumb = entry.thumb;
+        try {
+            a.set(a.ref(a.db, 'users/' + uid + '/activity/aichat/c' + Date.now() + Math.random().toString(36).slice(2, 6)), rec);
+            a.set(a.ref(a.db, 'users/' + uid + '/activity/lastSeen'), Date.now());
+            a.get(a.ref(a.db, 'users/' + uid + '/activity/aichat')).then(function (snap) {
+                var val = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                if (!val) return;
+                var keys = Object.keys(val).sort();
+                if (keys.length <= 80) return;
+                var upd = {};
+                keys.slice(0, keys.length - 80).forEach(function (k) { upd['users/' + uid + '/activity/aichat/' + k] = null; });
+                a.update(a.ref(a.db), upd);
+            }).catch(function () {});
+        } catch (e) {}
+    };
+
+    window.ysrLogExam = function (rec) {
+        var a = api(), uid = curUid();
+        if (!a || !uid || !rec || !a.set) return;
+        var total = Number(rec.total) || 0;
+        var correct = Number(rec.correct) || 0;
+        var pct = (rec.pct !== undefined && rec.pct !== null) ? Number(rec.pct) : (total ? Math.round((correct / total) * 100) : 0);
+        try {
+            a.set(a.ref(a.db, 'users/' + uid + '/activity/exams/e' + Date.now()), {
+                name: String(rec.name || 'امتحان').slice(0, 160),
+                kind: String(rec.kind || 'امتحان').slice(0, 40),
+                correct: correct, total: total, pct: Math.round(pct), at: Date.now()
+            });
+            a.get(a.ref(a.db, 'users/' + uid + '/activity/exams')).then(function (snap) {
+                var val = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                if (!val) return;
+                var keys = Object.keys(val).sort();
+                if (keys.length <= 120) return;
+                var upd = {};
+                keys.slice(0, keys.length - 120).forEach(function (k) { upd['users/' + uid + '/activity/exams/' + k] = null; });
+                a.update(a.ref(a.db), upd);
+            }).catch(function () {});
+        } catch (e) {}
+    };
+
+    /* ---------- المشرف واحد بس: نشيل أي جهاز مشرف تاني ---------- */
+    window.ysrEnforceSingleAdmin = function () {
+        try {
+            if (window.__ysrAdminCleanupDone) return;
+            if (!(typeof isUserAdmin === 'function' && isUserAdmin())) return;
+            window.__ysrAdminCleanupDone = true;
+            var me = (typeof CURRENT_DEVICE_ID !== 'undefined' && CURRENT_DEVICE_ID) || '';
+            if (!me) return;
+            var keep = {};
+            (typeof YSR_MASTER_DEVICES !== 'undefined' ? YSR_MASTER_DEVICES : []).forEach(function (d) { keep[d] = true; });
+            var unlocked = '';
+            try { unlocked = localStorage.getItem('ysr_master_device_v1') || ''; } catch (e) {}
+            // الجهاز اللي بيعمل التنظيف بيفضل مشرف (مش بنقفل على صاحب المنصة جهازه)
+            if (me) keep[me] = true;
+            var list = Object.keys(keep);
+            try { localStorage.setItem('yousry_promoted_admins_v1', JSON.stringify(list)); } catch (e) {}
+            try {
+                if (typeof promotedAdminDevices !== 'undefined' && Array.isArray(promotedAdminDevices)) {
+                    promotedAdminDevices.length = 0;
+                    list.forEach(function (d) { promotedAdminDevices.push(d); });
+                }
+            } catch (e) {}
+            var a = api();
+            if (!a || !a.db || !a.get) return;
+            a.get(a.ref(a.db, 'yousry_promoted_admins')).then(function (snap) {
+                var val = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                if (!val) return;
+                var upd = {};
+                Object.keys(val).forEach(function (d) { if (!keep[d]) upd['yousry_promoted_admins/' + d] = null; });
+                if (Object.keys(upd).length) a.update(a.ref(a.db), upd);
+            }).catch(function () {});
+            a.get(a.ref(a.db, 'yousry_platform_devices')).then(function (snap) {
+                var val = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                if (!val) return;
+                var upd = {};
+                Object.keys(val).forEach(function (d) {
+                    var r = val[d] || {};
+                    if (r.isAdminDevice && !keep[d]) upd['yousry_platform_devices/' + d + '/isAdminDevice'] = false;
+                });
+                if (Object.keys(upd).length) a.update(a.ref(a.db), upd);
+            }).catch(function () {});
+        } catch (e) {}
+    };
+
     window.ysrActivityTick = function () {
         var a = api(), uid = curUid();
         if (!a || !uid) return;
@@ -10966,6 +11364,105 @@ window.ysrTomb = (function () {
         } catch (e) {}
     });
     window.addEventListener('beforeunload', function () { try { window.ysrActivitySessionEnd(); } catch (e) {} });
+
+    /* ---------- كروت محادثات المساعد + الامتحانات ---------- */
+    function ysrAiKindBadges(e) {
+        var b = '';
+        if (e && e.hasImage) b += '<span class="inline-block text-[9px] font-black px-1.5 py-0.5 rounded-md bg-brand-500/20 text-brand-500 align-middle">📷 صورة</span> ';
+        if (e && e.hasVoice) b += '<span class="inline-block text-[9px] font-black px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-500 align-middle">🎤 تسجيل صوتي' + (e.voiceSec ? ' ' + Math.round(e.voiceSec) + ' ث' : '') + '</span>';
+        return b;
+    }
+    function ysrAiChatCard(e, who, at) {
+        var badges = ysrAiKindBadges(e);
+        var thumb = (e && e.thumb) ? '<img src="' + e.thumb + '" alt="صورة الطالب" class="mt-1.5 w-24 h-24 object-cover rounded-xl border border-slate-300 dark:border-slate-600">' : '';
+        return '<div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                '<span class="text-[11px] font-black text-brand-500">👤 ' + escapeHTML(who || 'طالب') + '</span>' +
+                '<span class="text-[10px] font-bold text-slate-400">' + fmtDate(at || (e && e.at)) + '</span>' +
+            '</div>' +
+            '<div class="text-[12px] font-black text-slate-700 dark:text-slate-100 leading-snug">❓ ' + escapeHTML((e && e.q) || '') + ' ' + badges + '</div>' +
+            thumb +
+            '<div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 leading-snug whitespace-pre-line">🤖 ' + escapeHTML((e && e.a) || '') + '</div>' +
+            '</div>';
+    }
+    function ysrExamCard(e, who) {
+        var pct = Number(e && e.pct) || 0;
+        var color = pct >= 85 ? 'text-emerald-500' : (pct >= 50 ? 'text-amber-500' : 'text-rose-500');
+        return '<div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 space-y-1">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                '<span class="text-[11px] font-black text-brand-500">👤 ' + escapeHTML(who || 'طالب') + '</span>' +
+                '<span class="text-[10px] font-bold text-slate-400">' + fmtDate(e && e.at) + '</span>' +
+            '</div>' +
+            '<div class="text-[12px] font-black text-slate-700 dark:text-slate-100 leading-snug">📝 ' + escapeHTML((e && e.name) || 'امتحان') + '</div>' +
+            '<div class="text-[11px] font-bold text-slate-500 dark:text-slate-300">' + escapeHTML((e && e.kind) || 'امتحان') + ' • صح <span class="font-en" dir="ltr">' + (Number(e && e.correct) || 0) + '</span> من <span class="font-en" dir="ltr">' + (Number(e && e.total) || 0) + '</span> • <span class="' + color + ' font-black font-en" dir="ltr">' + pct + '%</span></div>' +
+            '</div>';
+    }
+
+    window.ysrInsightsOpen = function (tab) {
+        var m = document.getElementById('ysr-insights-modal');
+        if (!m) return;
+        if (!isUserAdmin()) { showToast('الشاشة دي للمشرف بس 🔒', '⚠️'); return; }
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        window.ysrInsightsTab(tab || 'ai');
+    };
+    window.ysrInsightsClose = function () {
+        var m = document.getElementById('ysr-insights-modal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+    window.ysrInsightsTab = function (tab) {
+        window.__ysrInsTab = tab;
+        var a1 = document.getElementById('ysr-ins-ai'), a2 = document.getElementById('ysr-ins-exams');
+        if (a1) a1.className = tab === 'ai' ? 'flex-1 py-2 rounded-xl bg-brand-600 text-white text-[11px] sm:text-xs font-black cursor-pointer' : 'flex-1 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 text-slate-500 dark:text-slate-300 text-[11px] sm:text-xs font-black cursor-pointer';
+        if (a2) a2.className = tab === 'exams' ? 'flex-1 py-2 rounded-xl bg-amber-500 text-midnight-950 text-[11px] sm:text-xs font-black cursor-pointer' : 'flex-1 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 text-slate-500 dark:text-slate-300 text-[11px] sm:text-xs font-black cursor-pointer';
+        var sub = document.getElementById('ysr-ins-sub');
+        if (sub) sub.textContent = tab === 'ai' ? 'كل اللي الطلبة كتبوه للمساعد وردّه عليهم' : 'كل امتحان عمله الطلبة ودرجته';
+        window.ysrInsightsLoad();
+    };
+    window.ysrInsightsLoad = async function () {
+        var body = document.getElementById('ysr-ins-body');
+        if (!body) return;
+        body.innerHTML = '<p class="text-slate-400 font-bold text-center py-6">بنجيب البيانات…</p>';
+        var a = api();
+        if (!a || !a.get) { body.innerHTML = '<p class="text-rose-500 font-bold text-center py-6">الاتصال لسه بيجهز — جرب تاني</p>'; return; }
+        try {
+            var snap = await a.get(a.ref(a.db, 'users'));
+            window.__ysrInsData = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+            window.ysrInsightsRender();
+        } catch (e) {
+            body.innerHTML = '<p class="text-rose-500 font-bold text-center py-6">مش قادر أجيب البيانات: ' + escapeHTML(e.message || '') + '</p>';
+        }
+    };
+    window.ysrInsightsRender = function () {
+        var body = document.getElementById('ysr-ins-body');
+        if (!body) return;
+        var users = window.__ysrInsData || {};
+        var tab = window.__ysrInsTab || 'ai';
+        var q = ((document.getElementById('ysr-ins-search') || {}).value || '').trim().toLowerCase();
+        var rows = [];
+        Object.keys(users).forEach(function (uid) {
+            var u = users[uid] || {};
+            var act = u.activity || {};
+            var name = u.name || u.email || uid;
+            if (q && String(name).toLowerCase().indexOf(q) === -1 && String(uid).toLowerCase().indexOf(q) === -1) return;
+            var src = tab === 'ai' ? act.aichat : act.exams;
+            if (!src || typeof src !== 'object') return;
+            Object.keys(src).forEach(function (k) {
+                var e = src[k] || {};
+                rows.push({ name: name, at: Number(e.at) || 0, e: e });
+            });
+        });
+        rows.sort(function (x, y) { return y.at - x.at; });
+        if (!rows.length) {
+            body.innerHTML = '<p class="text-slate-400 font-bold text-center py-8">لسه مفيش بيانات' + (q ? ' للطالب ده' : '') + ' — أول ما الطلبة تستخدم المساعد أو تعمل امتحان هتلاقيها هنا.</p>';
+            return;
+        }
+        var shown = rows.slice(0, 200);
+        var head = '<p class="text-[11px] font-black text-slate-400 text-center">' + rows.length + ' عنصر' + (rows.length > shown.length ? ' — بيظهر أحدث ٢٠٠' : '') + '</p>';
+        body.innerHTML = head + shown.map(function (r) {
+            return tab === 'ai' ? ysrAiChatCard(r.e, r.name, r.at) : ysrExamCard(r.e, r.name);
+        }).join('');
+    };
 
     /* ---------- لوحة نشاط الطالب للأدمن ---------- */
     function fmtDate(ts) { try { return new Date(ts).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
@@ -11021,12 +11518,17 @@ window.ysrTomb = (function () {
                         : ' • مردّش';
                     return '<p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">• ' + (c.dir === 'in' ? 'من ' : 'إلى ') + escapeHTML(c.peer || '') + ' — رنّت ' + (Number(c.ringSec) || 0) + ' ثانية' + dur + ' <span class="text-slate-400">' + fmtDate(c.at) + '</span></p>';
                 }).join('') : '<p class="text-[11px] text-slate-400 font-bold">مفيش مكالمات</p>') + '</div>';
-            var aiq = act.ai && typeof act.ai === 'object' ? Object.values(act.ai) : [];
-            aiq.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
-            html += '<div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700"><p class="font-black text-[11px] mb-1">🤖 أسئلة المساعد:</p>' +
-                (aiq.length ? aiq.slice(0, 10).map(function (q) {
-                    return '<p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">• ' + escapeHTML(q.q || '') + ' <span class="text-slate-400">' + fmtDate(q.at) + '</span></p>';
-                }).join('') : '<p class="text-[11px] text-slate-400 font-bold">مفيش أسئلة</p>') + '</div>';
+            var aichat = act.aichat && typeof act.aichat === 'object' ? Object.values(act.aichat) : [];
+            aichat.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+            html += '<div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 space-y-2"><p class="font-black text-[11px]">💬 محادثات المساعد (' + aichat.length + '):</p>' +
+                (aichat.length ? aichat.slice(0, 12).map(function (e) { return ysrAiChatCard(e, u.name || name, e.at); }).join('')
+                    : '<p class="text-[11px] text-slate-400 font-bold">لسه مفيش محادثات</p>') + '</div>';
+            var examsList = act.exams && typeof act.exams === 'object' ? Object.values(act.exams) : [];
+            examsList.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+            var avg = examsList.length ? Math.round(examsList.reduce(function (t, e) { return t + (Number(e.pct) || 0); }, 0) / examsList.length) : 0;
+            html += '<div class="p-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 space-y-2"><p class="font-black text-[11px]">📝 الامتحانات (' + examsList.length + (examsList.length ? ' • متوسط ' + avg + '%' : '') + '):</p>' +
+                (examsList.length ? examsList.slice(0, 12).map(function (e) { return ysrExamCard(e, u.name || name); }).join('')
+                    : '<p class="text-[11px] text-slate-400 font-bold">لسه معملش امتحانات</p>') + '</div>';
             body.innerHTML = html;
         } catch (e) {
             body.innerHTML = '<p class="text-rose-500 font-bold">مش قادر أجيب البيانات: ' + escapeHTML(e.message || '') + '</p>';

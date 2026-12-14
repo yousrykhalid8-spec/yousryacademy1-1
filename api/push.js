@@ -149,14 +149,25 @@ async function chatPush(body, at) {
     await dbPatch(`yousry_rooms/${room}/messages/${msgId}`, { pushedAt: Date.now() }, at);
 
     const users = (await dbGet('users', at)) || {};
+
+    // أعضاء الغرفة: اللي حاضرين فيها دلوقتي + أي توكن مسجل على نفس الغرفة
+    const memberDevices = new Set();
+    try {
+        const presence = (await dbGet(`yousry_rooms/${room}/presence`, at)) || {};
+        Object.keys(presence).forEach((k) => memberDevices.add(k));
+    } catch (e) {}
+
     const title = `رسالة جديدة في غرفة ${room}`;
     const text = `${msg.sender || 'زميلك'}: ${summaryOf(msg)}`;
-    let sent = 0, failed = 0, dead = [];
+    let sent = 0, failed = 0, dead = [], skipped = 0;
 
     for (const uid of Object.keys(users)) {
         for (const tk of tokensOf(users[uid])) {
-            if (tk.device && msg.deviceId && tk.device === msg.deviceId) continue;
-            if (tk.room && tk.room !== room) continue;
+            // صاحب الرسالة نفسه مايجيلوش إشعار
+            if (tk.device && msg.deviceId && tk.device === msg.deviceId) { skipped++; continue; }
+            // لازم يكون عضو في الغرفة دي تحديدًا
+            const inRoom = (tk.room && tk.room === room) || (tk.device && memberDevices.has(tk.device));
+            if (!inRoom) { skipped++; continue; }
             const r = await sendPush(tk.token, title, text, at);
             if (r.ok) sent++;
             else {
@@ -166,7 +177,7 @@ async function chatPush(body, at) {
         }
     }
     for (const d of dead) { try { await dbPut(`users/${d.uid}/pushTokens/${d.key}`, null, at); } catch (e) {} }
-    return { ok: true, sent, failed };
+    return { ok: true, room, members: memberDevices.size, sent, failed, skipped };
 }
 
 /* ---------- التذكيرات المجدولة + الإشعار العام ---------- */

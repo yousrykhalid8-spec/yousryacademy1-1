@@ -482,6 +482,37 @@ a[href^="#"] { scroll-margin-top: 90px; }
 /* اسم «منظم» بخط عريض واضح (خط الروقعة القديم كان بيكسر شكل الاسم) */
 #ysr-splash .sp-name, .ysr-word { font-family: 'Cairo', sans-serif !important; font-weight: 900 !important; }
 </style>
+
+<style id="ysr-ui-unify">
+  /* توحيد الزوايا والظلال لكل الكروت */
+  :root { --ysr-r-card: 20px; --ysr-r-md: 14px; --ysr-r-sm: 10px; }
+  [class~="rounded-3xl"] { border-radius: var(--ysr-r-card); }
+  [class~="rounded-2xl"] { border-radius: var(--ysr-r-md); }
+  [class~="rounded-xl"] { border-radius: var(--ysr-r-sm); }
+  [class~="shadow-xl"] { box-shadow: 0 16px 36px -20px rgba(2,6,23,.45); }
+  [class~="shadow-sm"] { box-shadow: 0 1px 2px rgba(2,6,23,.06); }
+  /* توحيد العناوين والأيقونات */
+  section h2 { font-weight: 900 !important; letter-spacing: -.01em; }
+  section h2 + p { font-weight: 700; }
+  section .w-10.h-10 { border-radius: 14px; }
+  /* رسايل «فاضي» أنيقة */
+  .ysr-empty { display:flex; flex-direction:column; align-items:center; gap:.4rem; padding:2rem 1rem; text-align:center; }
+  .ysr-empty .ico { width:3rem; height:3rem; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.4rem;
+                    background: color-mix(in srgb, currentColor 10%, transparent); border:1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  .ysr-empty .t { font-weight:900; font-size:.8rem; }
+  .ysr-empty .s { font-weight:700; font-size:.7rem; opacity:.6; max-width:22rem; line-height:1.6; }
+  /* هيدر الموبايل: شريط أيقونات مضغوط */
+  @media (max-width:640px) {
+    #top-header .max-w-7xl { padding-left:.6rem; padding-right:.6rem; }
+    #top-header .max-w-7xl > div:last-child { gap:.3rem; flex-wrap:nowrap; overflow-x:auto; padding-bottom:.15rem; scrollbar-width:none; }
+    #top-header .max-w-7xl > div:last-child::-webkit-scrollbar { display:none; }
+    #top-header .max-w-7xl > div:last-child > * { padding:.45rem .5rem !important; border-radius:12px !important; flex:0 0 auto; }
+    #top-header #user-xp-next, #top-header #user-xp-bar { display:none !important; }
+    #top-header #accent-dots { display:none !important; }
+    #top-header #ysr-bell-label { display:none !important; }
+    #top-header .ysr-logo-sm .ysr-word-sub { font-size:.5rem; }
+  }
+</style>
 </head>
 <body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
 <div id="ysr-splash">
@@ -1736,7 +1767,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             </div>
                             <div class="flex items-center gap-2">
                                 <a id="workspace-pdf-open-btn" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">👁️ فتح الملزمة</a>
-                                <a id="workspace-pdf-download-btn" href="#" download class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-xs font-black cursor-pointer">⬇️ تحميل PDF</a>
+                                <a id="workspace-pdf-download-btn" href="#" download class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-xs font-black cursor-pointer">⬇️ تحميل PDF</a>
                             </div>
                         </div>
                     </div>
@@ -2705,8 +2736,16 @@ a[href^="#"] { scroll-margin-top: 90px; }
         let currentUser = null;
 
         function checkIsAssistantAdmin(name, email) {
-            // اتشالت: مفيش مشرف مساعد — المشرف الوحيد هو صاحب المنصة
-            return false;
+            try {
+                var m = window.__ysrAssistants || {};
+                var n = String(name || '').trim();
+                var e2 = String(email || '').trim().toLowerCase();
+                return Object.keys(m).some(function (k) {
+                    var v = m[k] || {};
+                    if (e2 && String(v.email || '').trim().toLowerCase() === e2) return true;
+                    return !!n && String(v.name || '').trim() === n;
+                });
+            } catch (e) { return false; }
         }
 
         function isUserAssistantAdmin() {
@@ -3102,17 +3141,83 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 }, 300);
             } catch (e) {}
         };
-        function admPinStored() { return ''; }
-        function admOpenModal() {
-            const m = document.getElementById('adm-modal');
-            if (!m) return;
-            m.classList.remove('hidden');
+        function admPinStored() { return (YSR_SETTINGS && YSR_SETTINGS.admPinHash) ? String(YSR_SETTINGS.admPinHash) : ''; }
+        async function ysrPinHash(v) {
+            try {
+                var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ysr::' + String(v || '')));
+                return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+            } catch (e) { return ''; }
+        }
+        function admPinNeeded() {
+            try {
+                if (!admPinStored()) return false;
+                return localStorage.getItem('ysr_adm_pin_ok') !== '1';
+            } catch (e) { return false; }
+        }
+        window.admPinSubmit = async function () {
+            var inp = document.getElementById('adm-pin-input');
+            var msg = document.getElementById('adm-pin-msg');
+            var h = await ysrPinHash((inp && inp.value) || '');
+            if (h && h === admPinStored()) {
+                try { localStorage.setItem('ysr_adm_pin_ok', '1'); } catch (e) {}
+                if (msg) msg.classList.add('hidden');
+                if (inp) inp.value = '';
+                admOpenPanel();
+            } else if (msg) {
+                msg.textContent = 'الرمز غلط — جرّب تاني';
+                msg.classList.remove('hidden');
+            }
+        };
+        window.ysrSetAdminPin = async function () {
+            if (!isUserAdmin()) return;
+            var inp = document.getElementById('adm-set-pin');
+            var val = String((inp && inp.value) || '').trim();
+            if (val.length < 4) { showToast('الرمز لازم 4 أرقام على الأقل', '⚠️'); return; }
+            var h = await ysrPinHash(val);
+            if (!h) { showToast('مش قادر أشفّر الرمز على المتصفح ده', '⚠️'); return; }
+            try {
+                var api = window.__ysrApi;
+                await api.update(api.ref(api.db, 'settings/platform'), { admPinHash: h });
+                YSR_SETTINGS.admPinHash = h;
+                try { localStorage.setItem('ysr_adm_pin_ok', '1'); } catch (e) {}
+                if (inp) inp.value = '';
+                showToast('رمز لوحة الأدمن اتحفظ ✅', '🔐');
+            } catch (e) { showToast('مش قادر أحفظ الرمز', '⚠️'); }
+        };
+        window.ysrClearAdminPin = async function () {
+            if (!isUserAdmin()) return;
+            if (!confirm('تشيل رمز لوحة الأدمن؟ أي حد يعرف يدوس 5 مرات على اللوجو هيدخل.')) return;
+            try {
+                var api = window.__ysrApi;
+                await api.update(api.ref(api.db, 'settings/platform'), { admPinHash: null });
+                YSR_SETTINGS.admPinHash = '';
+                showToast('الرمز اتشال', '🔓');
+            } catch (e) { showToast('مش قادر أشيل الرمز', '⚠️'); }
+        };
+        function admOpenPanel() {
             const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
             if (pv) pv.classList.add('hidden');
             if (qv) qv.classList.remove('hidden');
             try { if (typeof window.admAccToggle === 'function') window.admAccToggle('key'); } catch (e) {}
             try { admLoadUsers(); } catch (e) {}
             try { admFillSettings(); } catch (e) {}
+        }
+        function admOpenModal() {
+            const m = document.getElementById('adm-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            if (admPinNeeded()) {
+                const qv = document.getElementById('adm-panel-view');
+                if (qv) qv.classList.add('hidden');
+                const pv = document.getElementById('adm-pin-view');
+                if (pv) pv.classList.remove('hidden');
+                const inp = document.getElementById('adm-pin-input');
+                const msg = document.getElementById('adm-pin-msg');
+                if (msg) msg.classList.add('hidden');
+                if (inp) { inp.value = ''; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 250); }
+                return;
+            }
+            admOpenPanel();
         }
         window.admAccToggle = function (id) {
             ['key', 'users', 'devices', 'settings'].forEach(function (k) {
@@ -3143,6 +3248,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (YSR_SETTINGS.name) {
                     document.title = YSR_SETTINGS.name + ' | منصة المذاكرة والامتحانات';
                     document.querySelectorAll('[data-platform-name]').forEach(function (el) { el.textContent = YSR_SETTINGS.name; });
+                }
+                if (YSR_SETTINGS.tagline) {
+                    document.querySelectorAll('.ysr-word-sub,[data-platform-tagline]').forEach(function (el) { el.textContent = YSR_SETTINGS.tagline; });
                 }
                 if (YSR_SETTINGS.accent && ACCENT_LIST.indexOf(YSR_SETTINGS.accent) !== -1) {
                     document.documentElement.setAttribute('data-accent', YSR_SETTINGS.accent);
@@ -3201,6 +3309,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
         function admFillSettings() {
             try {
                 var n = document.getElementById('adm-set-name'); if (n) n.value = YSR_SETTINGS.name || '';
+                var tg = document.getElementById('adm-set-tagline'); if (tg) tg.value = YSR_SETTINGS.tagline || '';
+                var rm = document.getElementById('adm-set-reminder'); if (rm) rm.value = YSR_SETTINGS.reminderText || '';
                 var g = document.getElementById('adm-set-greet'); if (g) g.value = YSR_SETTINGS.greet || '';
                 var a = document.getElementById('adm-set-accent'); if (a) a.value = YSR_SETTINGS.accent || 'emerald';
                 var p = document.getElementById('adm-set-photo'); if (p) p.value = YSR_SETTINGS.heroPhoto || '';
@@ -3215,6 +3325,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
         window.admSaveSettings = async function () {
             var st = {
                 name: (document.getElementById('adm-set-name') || {}).value || '',
+                tagline: (document.getElementById('adm-set-tagline') || {}).value || '',
+                reminderText: (document.getElementById('adm-set-reminder') || {}).value || '',
                 greet: (document.getElementById('adm-set-greet') || {}).value || '',
                 accent: (document.getElementById('adm-set-accent') || {}).value || 'emerald',
                 heroPhoto: '',
@@ -3240,6 +3352,15 @@ a[href^="#"] { scroll-margin-top: 90px; }
         };
 
         document.addEventListener('DOMContentLoaded', function () {
+            try {
+                var __api0 = window.__ysrApi;
+                if (__api0 && __api0.onValue) {
+                    __api0.onValue(__api0.ref(__api0.db, 'settings/platform/assistantAdmins'), function (snap) {
+                        window.__ysrAssistants = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+                        try { if (typeof window.refreshDevicesViewUI === 'function') window.refreshDevicesViewUI(); } catch (e) {}
+                    });
+                }
+            } catch (e) {}
             ysrLoadSettingsCache();
             setTimeout(function () { try { window.ysrLoadSettingsFromCloud(); } catch (e) {} }, 1500);
             setTimeout(function () { try { if (typeof admFillSettings === 'function') admFillSettings(); } catch (e) {} }, 2000);
@@ -3438,6 +3559,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             try { const w = document.getElementById('floating-wa'); if (w) w.style.display = 'flex'; } catch (e) {}
             try { ysrTimeGreeting(); ysrSyncOnlineBadge(); } catch (e) {}
             setTimeout(function () { try { window.ysrLoadProgress && window.ysrLoadProgress(); } catch (e) {} }, 1200);
+            setTimeout(function () { try { window.ysrCheckAdminResets && window.ysrCheckAdminResets(); } catch (e) {} }, 2600);
             try {
                 const isAdm = (typeof isUserAdmin === 'function' && isUserAdmin());
                 const ab = document.getElementById('accent-btn');
@@ -4223,7 +4345,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             }
 
             if (list.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-midnight-900 rounded-3xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">لا توجد كورسات متاحة في هذا القسم حالياً 🎓</div>`;
+                grid.innerHTML = `<div class="col-span-full bg-white dark:bg-midnight-900 rounded-3xl border border-slate-200 dark:border-slate-800 text-slate-400">${(window.ysrEmptyHTML ? window.ysrEmptyHTML('🎓', 'مفيش كورسات في القسم ده لسه', 'أول ما يتضاف كورس هنا هتلاقيه في المكان ده.') : 'لا توجد كورسات متاحة حالياً 🎓')}</div>`;
                 return;
             }
 
@@ -4571,14 +4693,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     const pdfUrl = await getLargeMediaBlobUrl(lesson.pdfBlobKey);
                     if (pdfUrl) {
                         document.getElementById('workspace-pdf-open-btn').href = pdfUrl;
-                        // زرار التحميل للأدمن بس
-                        const dlBtn = document.getElementById('workspace-pdf-download-btn');
-                        let _isAdm = false;
-                        try { _isAdm = (typeof isUserAdmin === 'function') && isUserAdmin(); } catch (e) {}
-                        if (dlBtn) {
-                            dlBtn.classList.toggle('hidden', !_isAdm);
-                            if (_isAdm) { dlBtn.href = pdfUrl; dlBtn.download = lesson.pdfName; }
-                        }
+                        document.getElementById('workspace-pdf-download-btn').href = pdfUrl;
+                        document.getElementById('workspace-pdf-download-btn').download = lesson.pdfName;
                     }
                 }
             } else {
@@ -6377,6 +6493,13 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     const pack = await aiGenerateQuestions(clean);
                     if (!pack || !pack.questions.length) throw new Error('الموديل مارجّعش أسئلة صالحة');
                     finish(aiQuestionsHTML(pack));
+                    try {
+                        if (window.ysrLogAssistantChat) window.ysrLogAssistantChat({
+                            q: clean,
+                            a: '(طلب أسئلة) اتولدت ' + pack.questions.length + ' سؤال: ' + pack.questions.slice(0, 5).map(function (x) { return x.q || x.question || ''; }).filter(Boolean).join(' | '),
+                            hasImage: hasImg, hasVoice: hasVoice, voiceSec: vsec, thumb: thumb
+                        });
+                    } catch (e) {}
                     return;
                 }
                 const res = await aiAskModel(clean, { search: wantSearch, attachments: atts });
@@ -6400,6 +6523,12 @@ a[href^="#"] { scroll-margin-top: 90px; }
             } catch (err) {
                 const why = escapeHTML((err && err.message) ? err.message : 'خطأ');
                 finish(aiCannedAnswer(clean) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
+                try {
+                    if (window.ysrLogAssistantChat) window.ysrLogAssistantChat({
+                        q: clean, a: '(المساعد مردّش: ' + String((err && err.message) || 'خطأ').slice(0, 300) + ') — اترد من مكتبة المنصة',
+                        hasImage: hasImg, hasVoice: hasVoice, voiceSec: vsec, thumb: thumb
+                    });
+                } catch (e) {}
             }
         }
 
@@ -6677,6 +6806,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 examsHistory: appState.exams || [],
                 weeklyActivity: (appState.weeklyActivity && appState.weeklyActivity.currentWeek) || []
             };
+        };
+
+        window.ysrEmptyHTML = function (icon, title, sub) {
+            return '<div class="ysr-empty"><div class="ico">' + icon + '</div><div class="t">' + title + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>';
         };
 
         function renderAll() {
@@ -7865,7 +7998,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 : messages;
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">لا توجد رسائل مطابقة حالياً.. ابدأ المحادثة مع زملائك! 👋</div>`;
+                container.innerHTML = `<div class="text-slate-400">${(window.ysrEmptyHTML ? window.ysrEmptyHTML('💬', 'مفيش رسائل مطابقة', 'ابدأ المحادثة مع زملائك، أو جرّب كلمة بحث تانية.') : 'لا توجد رسائل مطابقة')}</div>`;
                 return;
             }
 
@@ -8737,7 +8870,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const order = { pending: 0, unused: 1, active: 2, rejected: 3, revoked: 4 };
             const codes = Object.values(window.allCodes || {}).filter(Boolean)
                 .sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || (b.createdAt || 0) - (a.createdAt || 0));
-            if (!codes.length) { box.innerHTML = '<p class="text-center text-xs text-slate-400 py-6">لسه مفيش أكواد — ولّد أول كود من فوق 🎟️</p>'; return; }
+            if (!codes.length) { box.innerHTML = '<div class="text-slate-400">' + (window.ysrEmptyHTML ? window.ysrEmptyHTML('🎟️', 'لسه مفيش أكواد', 'ولّد أول كود من فوق وابعته للطالب.') : 'لسه مفيش أكواد') + '</div>'; return; }
             const pill = {
                 pending: ['⏳ في انتظار التفعيل', 'bg-amber-500/20 text-amber-500'],
                 unused: ['🟢 لم يُستخدم', 'bg-emerald-500/15 text-emerald-500'],
@@ -8969,7 +9102,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             });
 
             if (supBox) supBox.innerHTML = sups.filter(match).map(d => devCard(d, amIAdmin)).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-4">مفيش أجهزة مشرف مسجلة</p>';
-            stuBox.innerHTML = shown.map(d => devCard(d, amIAdmin)).join('') || '<p class="text-xs text-slate-400 col-span-full text-center py-6">لا يوجد طلاب مطابقين</p>';
+            stuBox.innerHTML = shown.map(d => devCard(d, amIAdmin)).join('') || '<div class="col-span-full text-slate-400">' + (window.ysrEmptyHTML ? window.ysrEmptyHTML('📱', 'مفيش طلاب مطابقين', 'جرّب تبحث باسم تاني، أو استنى أول طالب يدخل المنصة.') : 'لا يوجد طلاب مطابقين') + '</div>';
         };
 
 
@@ -10637,6 +10770,13 @@ window.ysrTomb = (function () {
                 <h3 class="text-sm font-black">👑 لوحة الأدمن</h3>
                 <button onclick="admCloseModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-black cursor-pointer">✕</button>
             </div>
+            <div id="adm-pin-view" class="hidden p-5 space-y-3 flex-1">
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 leading-relaxed">لوحة الأدمن محمية برمز. اكتب الرمز (PIN) عشان تدخل.</p>
+                <input id="adm-pin-input" type="password" inputmode="numeric" maxlength="10" dir="ltr" autocomplete="off" placeholder="••••" class="w-full px-3 py-3 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-center text-lg font-black tracking-[.4em] focus:outline-none focus:border-brand-500">
+                <button onclick="admPinSubmit()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">دخول</button>
+                <p id="adm-pin-msg" class="hidden text-[11px] font-black text-rose-500 text-center"></p>
+                <p class="text-[10px] text-slate-400 leading-relaxed text-center">نسيت الرمز؟ امسحه من Firebase تحت <span class="font-en" dir="ltr">settings/platform/admPinHash</span> وبعدها ادخل من جديد.</p>
+            </div>
             <div id="adm-panel-view" class="hidden p-4 space-y-3 flex-1 overflow-y-auto overscroll-contain" style="-webkit-overflow-scrolling: touch;">
                 <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
                     <button type="button" onclick="admAccToggle('key')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
@@ -10715,6 +10855,10 @@ window.ysrTomb = (function () {
                         <option value="royal">أزرق ملكي</option>
                         <option value="violet">بنفسجي</option>
                     </select>
+                    <label class="block text-[11px] font-black text-slate-500 dark:text-slate-400">الشعار النصي (اللي تحت الاسم)</label>
+                    <input id="adm-set-tagline" type="text" placeholder="إنجازك يبدأ من هنا" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
+                    <label class="block text-[11px] font-black text-slate-500 dark:text-slate-400">نص التذكير اليومي</label>
+                    <input id="adm-set-reminder" type="text" placeholder="منظم بيقولك: ذاكر النهاردة 💪" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
                     <label class="block text-[11px] font-black text-slate-500 dark:text-slate-400">رابط صورة الهيرو (صورة الكرسي لما تيجي)</label>
                     <input id="adm-set-photo" type="url" dir="ltr" disabled placeholder="(متوقف — صورة الهيرو اتشالت)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
                     <div class="pt-1">
@@ -10727,6 +10871,15 @@ window.ysrTomb = (function () {
                         </div>
                     </div>
                     <p id="adm-set-status" class="text-[10px] font-bold text-slate-400"></p>
+                </div>
+                <div class="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-3 space-y-2">
+                    <span class="text-[12px] font-black text-slate-700 dark:text-slate-200">🔐 رمز لوحة الأدمن (PIN)</span>
+                    <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">لو حطيت رمز، أي جهاز جديد لازم يكتبه قبل ما اللوحة تفتح. جهازك الحالي هيفضل داخل.</p>
+                    <input id="adm-set-pin" type="password" inputmode="numeric" maxlength="10" dir="ltr" autocomplete="off" placeholder="رمز جديد (4 أرقام على الأقل)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-black text-center tracking-widest focus:outline-none focus:border-brand-500">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button onclick="ysrSetAdminPin()" class="py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-black cursor-pointer">💾 حفظ الرمز</button>
+                        <button onclick="ysrClearAdminPin()" class="py-2 rounded-xl bg-slate-200 dark:bg-midnight-800 text-slate-700 dark:text-slate-200 text-[11px] font-black cursor-pointer">🔓 مسح الرمز</button>
+                    </div>
                 </div>
                 <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2.5">
                     <div class="flex items-center justify-between">
@@ -11003,7 +11156,9 @@ window.ysrTomb = (function () {
         var s = st();
         if (s && s.streak && s.streak.last === t) return;
         remState.lastFired = t; remSaveLocal(); remCloudSave();
-        var msg = 'منظم بيقولك: ذاكر النهاردة 💪';
+        var __rt = '';
+        try { __rt = (YSR_SETTINGS && YSR_SETTINGS.reminderText) ? String(YSR_SETTINGS.reminderText) : ''; } catch (e) {}
+        var msg = __rt || 'منظم بيقولك: ذاكر النهاردة 💪';
         if (typeof showToast === 'function') showToast(msg, '⏰');
         try {
             var __pushOn = false;
@@ -11027,6 +11182,7 @@ window.ysrTomb = (function () {
     function platformName() {
         try {
             var s = JSON.parse(localStorage.getItem('ysr_platform_settings_v1') || '{}');
+            if (s && s.name) return s.name;
             if (s && s.platformName) return s.platformName;
         } catch (e) {}
         return 'منظم';
@@ -11855,7 +12011,42 @@ window.ysrTomb = (function () {
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
     };
 
-    /* زرار النشاط في صف الحساب */
+    /* أدوات المشرف على الطالب */
+    window.ysrAdminResetXp = async function (uid, name) {
+        if (!isUserAdmin()) return;
+        if (!confirm('تصفير نقاط XP لـ "' + (name || 'الطالب') + '"؟')) return;
+        var a = window.__ysrApi; if (!a) return;
+        try {
+            var upd = {}; upd['users/' + uid + '/adminReset/xpAt'] = Date.now();
+            await a.update(a.ref(a.db), upd);
+            showToast('هتتصفّر أول ما يفتح المنصة ♻️', '♻️');
+        } catch (e) { showToast('فشل: ' + ((e && e.message) || ''), '⚠️'); }
+    };
+    window.ysrAdminResetProgress = async function (uid, name) {
+        if (!isUserAdmin()) return;
+        if (!confirm('إعادة تعيين تقدّم "' + (name || 'الطالب') + '" (المشاهدة والملازم)؟ مش هيتشال حسابه.')) return;
+        var a = window.__ysrApi; if (!a) return;
+        try {
+            var upd = {}; upd['users/' + uid + '/progress'] = null;
+            upd['users/' + uid + '/adminReset/progressAt'] = Date.now();
+            await a.update(a.ref(a.db), upd);
+            showToast('التقدّم اتصفّر 🧹', '🧹');
+        } catch (e) { showToast('فشل: ' + ((e && e.message) || ''), '⚠️'); }
+    };
+    window.ysrAdminToggleAssistant = async function (uid, name, email, isNow) {
+        if (!isUserAdmin()) return;
+        var txt = isNow ? ('تشيل صفة المشرف المساعد عن "' + (name || '') + '"؟') : ('تخلي "' + (name || '') + '" مشرف مساعد (يشوف الأجهزة والتقارير)؟');
+        if (!confirm(txt)) return;
+        var a = window.__ysrApi; if (!a) return;
+        try {
+            var upd = {};
+            upd['settings/platform/assistantAdmins/' + uid] = isNow ? null : { name: name || '', email: email || '', at: Date.now() };
+            await a.update(a.ref(a.db), upd);
+            showToast(isNow ? 'اتشالت الصفة' : 'بقى مشرف مساعد 🛡️', '🛡️');
+        } catch (e) { showToast('فشل: ' + ((e && e.message) || ''), '⚠️'); }
+    };
+
+    /* زرار النشاط + أدوات الطالب في صف الحساب */
     (function () {
         var orig = window.admUserRow;
         if (typeof orig !== 'function' || orig.__ysrWrapped) return;
@@ -11863,17 +12054,53 @@ window.ysrTomb = (function () {
             var row = orig.apply(this, arguments);
             try {
                 var btns = row.querySelector('div.flex.gap-2');
-                var b = document.createElement('button');
-                b.className = 'px-3 py-1.5 rounded-lg bg-brand-500/15 border border-brand-500/40 text-brand-500 text-[11px] font-black cursor-pointer';
-                b.textContent = '📊 النشاط';
-                b.onclick = function () { window.ysrOpenStudentActivity(u.uid, u.name); };
-                if (btns) btns.appendChild(b); else row.appendChild(b);
+                var mk = function (label, cls, fn) {
+                    var b = document.createElement('button');
+                    b.className = 'px-3 py-1.5 rounded-lg border text-[11px] font-black cursor-pointer ' + cls;
+                    b.textContent = label;
+                    b.onclick = fn;
+                    return b;
+                };
+                var list = [];
+                list.push(mk('📊 النشاط', 'bg-brand-500/15 border-brand-500/40 text-brand-500', function () { window.ysrOpenStudentActivity(u.uid, u.name); }));
+                if (kind !== 'rejected') {
+                    list.push(mk('♻️ تصفير XP', 'bg-amber-500/15 border-amber-500/40 text-amber-500', function () { window.ysrAdminResetXp(u.uid, u.name); }));
+                    list.push(mk('🧹 إعادة التقدم', 'bg-sky-500/15 border-sky-500/40 text-sky-500', function () { window.ysrAdminResetProgress(u.uid, u.name); }));
+                    var isAssist = !!(window.__ysrAssistants && window.__ysrAssistants[u.uid]);
+                    list.push(mk(isAssist ? '↩️ إلغاء المساعد' : '🛡️ مشرف مساعد', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500', function () { window.ysrAdminToggleAssistant(u.uid, u.name, u.email, isAssist); }));
+                }
+                if (btns) { list.forEach(function (b) { btns.appendChild(b); }); }
+                else { var wrap = document.createElement('div'); wrap.className = 'flex gap-2 pt-1 flex-wrap'; list.forEach(function (b) { wrap.appendChild(b); }); row.appendChild(wrap); }
             } catch (e) {}
             return row;
         };
         w.__ysrWrapped = true;
         window.admUserRow = w;
     })();
+
+    /* تنفيذ أوامر المشرف على الحساب (تصفير XP / التقدم) عند فتح المنصة */
+    window.ysrCheckAdminResets = async function () {
+        try {
+            var a = window.__ysrApi;
+            var u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+            var uid = u && (u.uid || u.email);
+            if (!a || !uid || !a.get) return;
+            var snap = await a.get(a.ref(a.db, 'users/' + uid + '/adminReset'));
+            var r = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+            var ackXp = Number(localStorage.getItem('ysr_ack_reset_xp') || 0);
+            if (r.xpAt && Number(r.xpAt) > ackXp) {
+                try { appState.xp = 0; saveState(); } catch (e) {}
+                try { localStorage.setItem('ysr_ack_reset_xp', String(r.xpAt)); } catch (e) {}
+                try { showToast('تم تصفير نقاطك بواسطة المشرف ♻️', '♻️'); } catch (e) {}
+            }
+            var ackPr = Number(localStorage.getItem('ysr_ack_reset_progress') || 0);
+            if (r.progressAt && Number(r.progressAt) > ackPr) {
+                try { appState.watchProgress = {}; saveState(); } catch (e) {}
+                try { localStorage.setItem('ysr_ack_reset_progress', String(r.progressAt)); } catch (e) {}
+                try { showToast('تم إعادة تعيين تقدّمك بواسطة المشرف 🧹', '🧹'); } catch (e) {}
+            }
+        } catch (e) {}
+    };
 
     function boot() {
         buildAdminCodeCard();

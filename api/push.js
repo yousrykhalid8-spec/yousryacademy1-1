@@ -205,7 +205,8 @@ async function tick(at) {
             const target = toMin(rem.time || '18:00');
             if (target >= 0 && now.min >= target && now.min < target + 30 && u.pushReminderSent !== now.date) {
                 let ok = false;
-                for (const tk of toks) ok = (await push(uid, tk, 'منظم', 'منظم بيقولك: ذاكر النهاردة 💪')) || ok;
+                const remText = String(settings.reminderText || '').trim() || 'منظم بيقولك: ذاكر النهاردة 💪';
+                for (const tk of toks) ok = (await push(uid, tk, String(settings.name || 'منظم'), remText)) || ok;
                 if (ok) await dbPatch(`users/${uid}`, { pushReminderSent: now.date }, at);
             }
         }

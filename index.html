@@ -1736,7 +1736,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             </div>
                             <div class="flex items-center gap-2">
                                 <a id="workspace-pdf-open-btn" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">👁️ فتح الملزمة</a>
-                                <a id="workspace-pdf-download-btn" href="#" download class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-xs font-black cursor-pointer">⬇️ تحميل PDF</a>
+                                <a id="workspace-pdf-download-btn" href="#" download class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-xs font-black cursor-pointer">⬇️ تحميل PDF</a>
                             </div>
                         </div>
                     </div>
@@ -2876,6 +2876,64 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (willShow) admLoadUsers();
         }
 
+        var __admUsersVal = null, __admRejVal = null, __admLiveStarted = false;
+
+        function admRenderAll() {
+            const pendingBox = document.getElementById('adm-users-pending');
+            const approvedBox = document.getElementById('adm-users-approved');
+            const rejectedBox = document.getElementById('adm-users-rejected');
+            if (!pendingBox || !approvedBox || !rejectedBox) return;
+            const val = __admUsersVal;
+            const all = val ? Object.keys(val).map(function (k) { const o = val[k] || {}; o.uid = k; return o; })
+                .filter(function (u) { return !/^DEV-/i.test(u.uid) && (u.name || u.email); }) : [];
+            // نفس الشخص مايتكررش: نفضّل الحساب اللي متوافق عليه
+            const seen = {}, uniq = [];
+            all.forEach(function (u) {
+                const key = String(u.email || u.name || u.uid).trim().toLowerCase();
+                const prev = seen[key];
+                if (!prev) { seen[key] = u; uniq.push(u); return; }
+                if (u.status === 'approved' && prev.status !== 'approved') {
+                    const i = uniq.indexOf(prev);
+                    if (i >= 0) uniq[i] = u;
+                    seen[key] = u;
+                }
+            });
+            const pending = [], approved = [];
+            uniq.forEach(function (u) {
+                const st = u.status || 'pending';
+                if (st === 'approved') approved.push(u);
+                else if (st !== 'rejected') pending.push(u);
+            });
+            pending.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+            approved.sort(function (a, b) { return (b.reviewedAt || b.createdAt || 0) - (a.reviewedAt || a.createdAt || 0); });
+            const rejected = (__admRejVal ? Object.keys(__admRejVal).map(function (k) { const o = __admRejVal[k] || {}; o.uid = k; return o; })
+                .filter(function (r) { return r.name || r.email; }) : [])
+                .sort(function (a, b) { return (b.rejectedAt || 0) - (a.rejectedAt || 0); });
+
+            admFillList(pendingBox, pending, 'pending');
+            admFillList(approvedBox, approved, 'approved');
+            admFillList(rejectedBox, rejected, 'rejected');
+            admSetCount('adm-count-pending', pending.length);
+            admSetCount('adm-count-approved', approved.length);
+            admSetCount('adm-count-rejected', rejected.length);
+        }
+
+        function admWatchUsers() {
+            const api = window.__ysrApi;
+            if (!api || !api.onValue || __admLiveStarted) return;
+            __admLiveStarted = true;
+            try {
+                api.onValue(api.ref(api.db, 'users'), function (snap) {
+                    __admUsersVal = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                    admRenderAll();
+                });
+                api.onValue(api.ref(api.db, 'yousry_rejected_users'), function (snap) {
+                    __admRejVal = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                    admRenderAll();
+                });
+            } catch (e) {}
+        }
+
         async function admLoadUsers() {
             const pendingBox = document.getElementById('adm-users-pending');
             const approvedBox = document.getElementById('adm-users-approved');
@@ -2886,36 +2944,19 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 pendingBox.innerHTML = '<p class="text-[11px] text-slate-400">الاتصال لسه بيجهز…</p>';
                 return;
             }
+            if (__admLiveStarted) { admRenderAll(); admWatchUsers(); return; }
             pendingBox.innerHTML = '<p class="text-[11px] text-slate-400">بنجيب الحسابات…</p>';
             approvedBox.innerHTML = '';
             rejectedBox.innerHTML = '';
             try {
                 const usersSnap = await api.get(api.ref(api.db, 'users'));
-                const val = (usersSnap && usersSnap.exists && usersSnap.exists()) ? usersSnap.val() : null;
-                const all = val ? Object.keys(val).map(function (k) { const o = val[k] || {}; o.uid = k; return o; }) : [];
-                const pending = [], approved = [];
-                all.forEach(function (u) {
-                    const st = u.status || 'pending';
-                    if (st === 'approved') approved.push(u);
-                    else if (st !== 'rejected') pending.push(u);
-                });
-                pending.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-                approved.sort(function (a, b) { return (b.reviewedAt || b.createdAt || 0) - (a.reviewedAt || a.createdAt || 0); });
-
-                let rejected = [];
+                __admUsersVal = (usersSnap && usersSnap.exists && usersSnap.exists()) ? usersSnap.val() : null;
                 try {
                     const rejSnap = await api.get(api.ref(api.db, 'yousry_rejected_users'));
-                    const rv = (rejSnap && rejSnap.exists && rejSnap.exists()) ? rejSnap.val() : null;
-                    if (rv) rejected = Object.keys(rv).map(function (k) { const o = rv[k] || {}; o.uid = k; return o; });
-                    rejected.sort(function (a, b) { return (b.rejectedAt || 0) - (a.rejectedAt || 0); });
-                } catch (e) {}
-
-                admFillList(pendingBox, pending, 'pending');
-                admFillList(approvedBox, approved, 'approved');
-                admFillList(rejectedBox, rejected, 'rejected');
-                admSetCount('adm-count-pending', pending.length);
-                admSetCount('adm-count-approved', approved.length);
-                admSetCount('adm-count-rejected', rejected.length);
+                    __admRejVal = (rejSnap && rejSnap.exists && rejSnap.exists()) ? rejSnap.val() : null;
+                } catch (e) { __admRejVal = __admRejVal || null; }
+                admRenderAll();
+                admWatchUsers();
             } catch (e) {
                 pendingBox.innerHTML = '<p class="text-[11px] text-rose-500">مش قادر أقرا الحسابات: ' + escapeHTML(acctErrMsg(e)) + '</p>';
             }
@@ -2939,7 +2980,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
         function admUserRow(u, kind) {
             const st = u.status || 'pending';
             const row = document.createElement('div');
-            row.className = 'rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 space-y-1.5';
+            row.className = 'rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 space-y-1.5 transition';
+            row.setAttribute('data-adm-uid', u.uid || '');
             const head = document.createElement('div');
             head.className = 'flex items-center justify-between gap-2';
             const info = document.createElement('div');
@@ -3009,9 +3051,16 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     admLoadUsers();
                     return;
                 }
+                // نشيل الصف من قايمة الانتظار فورًا (تحديث متفائل) وبعدين نعيد الرسم من الداتا
+                const rowEl = document.querySelector('[data-adm-uid="' + uid + '"]');
+                if (rowEl) { rowEl.style.opacity = '0.4'; rowEl.style.pointerEvents = 'none'; }
+                if (__admUsersVal && __admUsersVal[uid]) {
+                    __admUsersVal[uid] = Object.assign({}, __admUsersVal[uid], { status: status, reviewedAt: Date.now() });
+                    admRenderAll();
+                }
                 await api.update(api.ref(api.db, 'users/' + uid), { status: status, reviewedAt: Date.now() });
                 showToast('تمت الموافقة ✅', '✅');
-                admLoadUsers();
+                if (!__admLiveStarted) admLoadUsers();
             } catch (e) {
                 showToast('مش قادر أحدّث الحالة: ' + acctErrMsg(e), '⚠️');
             }
@@ -3678,14 +3727,22 @@ a[href^="#"] { scroll-margin-top: 90px; }
         function ysrProgressUid() {
             try { return (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser.uid : null; } catch (e) { return null; }
         }
+        var ysrProgLastPush = 0;
+        function ysrProgPushNow() {
+            var uid = ysrProgressUid();
+            var api = window.__ysrApi;
+            if (!uid || !api || !appState || !appState.watchProgress) return;
+            try { api.update(api.ref(api.db, 'users/' + uid + '/progress'), appState.watchProgress); } catch (e) {}
+            // نخزّن محليًا ونرفع تليمتري الجهاز (سجل المشاهدة/الدقايق) عشان الأدمن يشوفه صح
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            try { if (typeof window.syncDeviceTelemetryToCloud === 'function') window.syncDeviceTelemetryToCloud(); } catch (e) {}
+        }
         function ysrPushProgressSoon() {
+            var now = Date.now();
+            // أثناء التشغيل المستمر: دفع كل 20 ثانية على الأقل
+            if (now - ysrProgLastPush >= 20000) { ysrProgLastPush = now; ysrProgPushNow(); }
             if (ysrProgTimer) clearTimeout(ysrProgTimer);
-            ysrProgTimer = setTimeout(function () {
-                var uid = ysrProgressUid();
-                var api = window.__ysrApi;
-                if (!uid || !api || !appState || !appState.watchProgress) return;
-                try { api.update(api.ref(api.db, 'users/' + uid + '/progress'), appState.watchProgress); } catch (e) {}
-            }, 3500);
+            ysrProgTimer = setTimeout(function () { ysrProgLastPush = Date.now(); ysrProgPushNow(); }, 4000);
         }
         window.ysrPushProgressSoon = ysrPushProgressSoon;
         window.ysrLoadProgress = async function () {
@@ -4514,8 +4571,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     const pdfUrl = await getLargeMediaBlobUrl(lesson.pdfBlobKey);
                     if (pdfUrl) {
                         document.getElementById('workspace-pdf-open-btn').href = pdfUrl;
-                        document.getElementById('workspace-pdf-download-btn').href = pdfUrl;
-                        document.getElementById('workspace-pdf-download-btn').download = lesson.pdfName;
+                        // زرار التحميل للأدمن بس
+                        const dlBtn = document.getElementById('workspace-pdf-download-btn');
+                        let _isAdm = false;
+                        try { _isAdm = (typeof isUserAdmin === 'function') && isUserAdmin(); } catch (e) {}
+                        if (dlBtn) {
+                            dlBtn.classList.toggle('hidden', !_isAdm);
+                            if (_isAdm) { dlBtn.href = pdfUrl; dlBtn.download = lesson.pdfName; }
+                        }
                     }
                 }
             } else {
@@ -8847,13 +8910,20 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <div class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-midnight-900 border border-slate-200/70 dark:border-slate-800"><span class="text-slate-400 block text-[9px]">🟢 دخل المنصة إمتى</span><strong class="text-emerald-500">${opened}</strong></div>
                     <div class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-midnight-900 border border-slate-200/70 dark:border-slate-800"><span class="text-slate-400 block text-[9px]">🔴 خرج إمتى / الحالة</span><strong class="${online ? 'text-emerald-500' : 'text-rose-400'}">${closed}</strong></div>
                 </div>
-                ${(isSup || isAssist) ? '' : `<div class="px-2.5 py-2 rounded-xl bg-brand-500/10 border border-brand-500/20 text-[11px] space-y-1">
+                ${(isSup || isAssist) ? '' : `<div class="px-2.5 py-2 rounded-xl bg-brand-500/10 border border-brand-500/20 text-[11px] space-y-1.5">
                     <div class="flex items-center justify-between gap-1 flex-wrap">
                         <span class="font-black text-brand-500">🎧 سمع ${tel.totalMinutesWatched || 0} دقيقة</span>
                         ${subBadge}
                     </div>
+                    <div class="grid grid-cols-4 gap-1 text-center">
+                        <div class="py-1 rounded-lg bg-white dark:bg-midnight-900 border border-slate-200/70 dark:border-slate-800"><span class="block font-black text-[12px] text-brand-500">${tel.totalMinutesWatched || 0}</span><span class="text-[9px] text-slate-400 font-bold">دقيقة</span></div>
+                        <div class="py-1 rounded-lg bg-white dark:bg-midnight-900 border border-slate-200/70 dark:border-slate-800"><span class="block font-black text-[12px] text-emerald-500">${tel.completedLessonsCount || 0}</span><span class="text-[9px] text-slate-400 font-bold">محاضرة</span></div>
+                        <div class="py-1 rounded-lg bg-white dark:bg-midnight-900 border border-slate-200/70 dark:border-slate-800"><span class="block font-black text-[12px] text-amber-500">${tel.doneNotebookLessons || 0}</span><span class="text-[9px] text-slate-400 font-bold">ملزمة/كشكول</span></div>
+                        <div class="py-1 rounded-lg bg-white dark:bg-midnight-900 border border-slate-200/70 dark:border-slate-800"><span class="block font-black text-[12px] text-sky-500">${tel.pomoSessions || 0}</span><span class="text-[9px] text-slate-400 font-bold">جلسة تركيز</span></div>
+                    </div>
                     <p class="text-slate-600 dark:text-slate-300 truncate">💎 <strong>الاشتراك:</strong> ${escapeHTML(paidNamesText)}</p>
                     <p class="text-slate-500 dark:text-slate-400 truncate">📺 آخر محتوى: <strong>${escapeHTML(lastItem)}</strong></p>
+                    <p class="text-slate-500 dark:text-slate-400">🔥 ${tel.xp || 0} XP • آخر ظهور ${escapeHTML(closed)}</p>
                 </div>`}
                 ${actions}
             </div>`;

@@ -1,5 +1,5 @@
 /* =====================================================================
-   منصة يسري — دالة الإرسال (Vercel serverless)
+   منظم — دالة الإرسال (Vercel serverless)
    - POST /api/push  { room, msgId }  → إشعار فوري لرسالة جديدة في الغرفة
    - GET  /api/push?mode=tick         → التذكيرات المجدولة + الإشعار العام
    - GET  /api/push?mode=ping         → فحص إن الدالة شغالة
@@ -181,7 +181,7 @@ async function tick(at) {
     for (const id of Object.keys(queue)) {
         const item = queue[id] || {};
         if (!item || item.sentAt) continue;
-        const title = String(item.title || 'منصة يسري').slice(0, 120);
+        const title = String(item.title || 'منظم').slice(0, 120);
         const body = String(item.body || '').slice(0, 400);
         if (!body) { await dbPatch(`settings/platform/pushQueue/${id}`, { sentAt: Date.now() }, at); continue; }
         for (const uid of Object.keys(users)) {
@@ -200,7 +200,7 @@ async function tick(at) {
             const target = toMin(rem.time || '18:00');
             if (target >= 0 && now.min >= target && now.min < target + 30 && u.pushReminderSent !== now.date) {
                 let ok = false;
-                for (const tk of toks) ok = (await push(uid, tk, 'منصة يسري', 'الباشمهندس يسري بيقولك: ذاكر النهاردة 💪')) || ok;
+                for (const tk of toks) ok = (await push(uid, tk, 'منظم', 'الباشمهندس يسري بيقولك: ذاكر النهاردة 💪')) || ok;
                 if (ok) await dbPatch(`users/${uid}`, { pushReminderSent: now.date }, at);
             }
         }

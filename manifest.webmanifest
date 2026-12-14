@@ -1,7 +1,7 @@
 {
-  "name": "منصة يسري التعليمية",
-  "short_name": "يسري",
-  "description": "منصة يسري — مذاكرة، امتحانات، ومساعد ذكي",
+  "name": "منظم — منصة المذاكرة والامتحانات",
+  "short_name": "منظم",
+  "description": "منصة منظم — مذاكرة، امتحانات، ومساعد ذكي",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
@@ -11,8 +11,23 @@
   "background_color": "#052e16",
   "theme_color": "#15803d",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

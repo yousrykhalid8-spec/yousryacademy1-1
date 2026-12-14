@@ -1,5 +1,5 @@
 /* =====================================================================
-   منصة يسري — Service Worker
+   منظم — Service Worker
    وظيفته: تثبيت المنصة على الموبايل (PWA) + استقبال الإشعارات (Push)
    ملحوظة: بيجيب آخر نسخة من الشبكة الأول دايماً، فالتحديثات بتوصل فوراً.
    ===================================================================== */
@@ -54,12 +54,12 @@ self.addEventListener('push', function (event) {
     var payload = {};
     try { payload = event.data ? event.data.json() : {}; }
     catch (e) {
-        try { payload = { notification: { title: 'منصة يسري', body: event.data ? event.data.text() : '' } }; }
+        try { payload = { notification: { title: 'منظم', body: event.data ? event.data.text() : '' } }; }
         catch (e2) { payload = {}; }
     }
     var n = payload.notification || {};
     var d = payload.data || {};
-    var title = n.title || d.title || 'منصة يسري';
+    var title = n.title || d.title || 'منظم';
     var body = n.body || d.body || '';
     var url = d.url || d.link || './';
     var icon = d.icon || './icon-192.png';

@@ -12956,10 +12956,11 @@ window.ysrTomb = (function () {
             await a.set(a.ref(a.db, QUEUE_PATH + '/bc-' + Date.now()), {
                 title: title.slice(0, 120), body: body.slice(0, 400), at: Date.now(), by: (me() && me().name) || 'admin'
             });
-            try { fetch('/api/push?mode=tick', { cache: 'no-store' }); } catch (e) {}
+            var __r = null;
+            try { __r = await (await fetch('/api/push?mode=tick', { cache: 'no-store' })).json(); } catch (e) {}
             if (bIn) bIn.value = '';
             if (tIn) tIn.value = '';
-            if (st) st.textContent = 'الإشعار اتبعت ✅ — المفروض يوصل خلال ثواني.';
+            if (st) st.textContent = (__r && __r.ok) ? ('اتبعت دلوقتي ✅ — ' + (__r.sent || 0) + ' جهاز، فشل ' + (__r.failed || 0)) : 'الإشعار اتسجل — هيتبعت في الدقيقة الجاية.';
             toast('الإشعار في الطريق للطلبة', '📣');
         } catch (e) {
             if (st) st.textContent = 'مش قادر أبعت: ' + ((e && e.message) || 'خطأ');

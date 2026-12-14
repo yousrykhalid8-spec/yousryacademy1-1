@@ -1,0 +1,35 @@
+name: YSR Push
+
+# بيبعت إشعارات منصة يسري كل 5 دقايق:
+#   - تذكير المذاكرة اليومي لكل طالب في وقته
+#   - تنبيه قبل الدرس بربع ساعة
+#   - أي إشعار عام يكتبه المشرف من إعدادات المنصة
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ysr-push
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Send due notifications
+        env:
+          YSR_SA_JSON: ${{ secrets.YSR_SA_JSON }}
+        run: node push-sender.mjs

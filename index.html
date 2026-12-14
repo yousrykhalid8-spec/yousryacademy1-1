@@ -6798,8 +6798,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
             } catch (e) { return false; }
         };
         // activeAppPage معرّف في السكوب العام (اسكريبت الحسابات) — ممنوع نعرّفه هنا تاني
-        let fixedAccountName = 'يسري خالد عيد';
-        let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || 'يسري خالد عيد';
+        let fixedAccountName = '';
+        let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || '';
         let displayRoomCode = localStorage.getItem('yousry_room_code_display') || 'Yousry2026';
         let chatSoundEnabled = true;
         let lastKnownMessageCount = -1;
@@ -6843,7 +6843,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         }
 
         window.initChatIdentitySlots = function(accountName) {
-            fixedAccountName = accountName || 'يسري خالد عيد';
+            fixedAccountName = (accountName && String(accountName).trim()) ? String(accountName).trim() : 'طالب';
             const fixedDisp = document.getElementById('fixed-chat-name-display');
             if (fixedDisp) fixedDisp.textContent = fixedAccountName;
 
@@ -6853,8 +6853,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (inp) inp.value = savedSlot;
             }
 
-            if (!localStorage.getItem('yousry_chat_active_name')) {
+            const __storedChatName = (localStorage.getItem('yousry_chat_active_name') || '').trim();
+            const __isHisAccount = /يسري/.test(String(accountName || ''));
+            if (!__storedChatName || (!__isHisAccount && __storedChatName === 'يسري خالد عيد')) {
                 myChatDisplayName = fixedAccountName;
+                try { localStorage.setItem('yousry_chat_active_name', myChatDisplayName); } catch (e) {}
             }
             updateActiveChatIdentityUI();
         };
@@ -7968,7 +7971,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         }">
                             <div class="flex items-center justify-between gap-3 mb-1">
                                 <span class="text-[11px] font-black ${isMine ? 'text-brand-100' : 'text-brand-600 dark:text-brand-400'}">
-                                    ${escapeHTML(isMine ? myChatDisplayName : (m.sender || 'عضو'))}
+                                    ${escapeHTML(isMine ? myChatDisplayName : (m.sender || 'عضو'))}${(!isMine && m.accountName && m.accountName !== m.sender) ? `<span class="text-[9px] font-bold opacity-70"> (${escapeHTML(m.accountName)})</span>` : ''}
                                 </span>
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-[10px] opacity-75 tabular-nums">${timeStr}</span>
@@ -8091,6 +8094,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const msgObj = {
                 deviceId: myDeviceId,
                 sender: myChatDisplayName,
+                accountName: (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : myChatDisplayName,
+                accountUid: (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser.uid : '',
                 type: payload.type || 'text',
                 text: payload.text || '',
                 images: payload.images || null,

@@ -464,6 +464,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
     .chat-form .chat-send-row { width: 100%; }
     .chat-form #room-chat-input { font-size: 16px; line-height: 1.4; padding-top: 10px; padding-bottom: 10px; }
     #room-chat-card { padding-bottom: env(safe-area-inset-bottom); }
+    /* الزراير العايمة تغطي مربع الكتابة في الدردشة على الموبايل */
+    body.ysr-room-open #floating-wa,
+    body.ysr-room-open #ai-fab-bubble,
+    body.ysr-room-open #ai-fab-panel { display: none !important; }
 }
 </style>
 </head>
@@ -12631,8 +12635,10 @@ window.ysrTomb = (function () {
 
     setInterval(function () {
         var pg = el('page-room-view');
-        if (pg && !pg.classList.contains('hidden')) { bindChat(); fitChatCard(); }
-    }, 1200);
+        var open = !!(pg && !pg.classList.contains('hidden'));
+        try { document.body.classList.toggle('ysr-room-open', open); } catch (e) {}
+        if (open) { bindChat(); fitChatCard(); }
+    }, 900);
 
     /* إشعار فوري لكل رسالة جديدة (السيرفر هو اللي يبعت الـ push) */
     window.ysrNotifyChatPush = function (room, msgId) {

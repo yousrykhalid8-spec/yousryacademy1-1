@@ -2995,7 +2995,29 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (willShow) admLoadUsers();
         }
 
-        var __admUsersVal = null, __admRejVal = null, __admDevicesVal = null, __admLiveStarted = false;
+        var __admUsersVal = null, __admRejVal = null, __admDevicesVal = null, __admPresenceVal = null, __admLiveStarted = false;
+
+        async function admLoadPresence() {
+            const api = window.__ysrApi;
+            if (!api) return;
+            const out = {};
+            try {
+                const idxSnap = await api.get(api.ref(api.db, 'yousry_room_index'));
+                const rooms = Object.keys((idxSnap && idxSnap.exists && idxSnap.exists()) ? (idxSnap.val() || {}) : {}).slice(0, 12);
+                for (const room of rooms) {
+                    try {
+                        const pSnap = await api.get(api.ref(api.db, 'yousry_rooms/' + room + '/presence'));
+                        const val = (pSnap && pSnap.exists && pSnap.exists()) ? (pSnap.val() || {}) : {};
+                        Object.keys(val).forEach(function (dev) {
+                            const v = val[dev] || {};
+                            const prev = out[dev];
+                            if (!prev || (v.lastSeen || 0) > (prev.lastSeen || 0)) out[dev] = Object.assign({}, v, { deviceId: dev, room: room });
+                        });
+                    } catch (e) {}
+                }
+            } catch (e) {}
+            __admPresenceVal = out;
+        }
 
         function admRenderAll() {
             const pendingBox = document.getElementById('adm-users-pending');
@@ -3041,9 +3063,24 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (unregBox) {
                 const known = {};
                 all.forEach(function (u) { known[String(u.uid)] = true; });
+                const seenIds = {};
                 const devs = Object.values(__admDevicesVal || {}).filter(function (d) {
-                    return d && d.deviceId && !known[String(d.deviceId)];
-                }).sort(function (a, b) { return (b.lastSeen || 0) - (a.lastSeen || 0); });
+                    if (!d || !d.deviceId || known[String(d.deviceId)]) return false;
+                    seenIds[String(d.deviceId)] = true;
+                    return true;
+                });
+                const nowTs = Date.now();
+                Object.values(__admPresenceVal || {}).forEach(function (p) {
+                    if (!p || !p.deviceId || known[String(p.deviceId)]) return;
+                    if ((nowTs - (p.lastSeen || 0)) > 30 * 60 * 1000) return;
+                    if (seenIds[String(p.deviceId)]) {
+                        const ex = devs.filter(function (x) { return String(x.deviceId) === String(p.deviceId); })[0];
+                        if (ex) { ex.onlineNow = true; ex.room = p.room; ex.chatName = p.displayName || ''; }
+                        return;
+                    }
+                    devs.push({ deviceId: p.deviceId, studentName: String(p.displayName || '').split('(')[0].trim() || 'بدون اسم', lastSeen: p.lastSeen, onlineNow: true, room: p.room, chatName: p.displayName || '' });
+                });
+                devs.sort(function (a, b) { return (b.lastSeen || 0) - (a.lastSeen || 0); });
                 admSetCount('adm-count-unreg', devs.length);
                 if (!devs.length) {
                     unregBox.innerHTML = '<p class="text-[11px] text-slate-400">كل الأجهزة مسجلة حسابها.</p>';
@@ -3051,10 +3088,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     unregBox.innerHTML = devs.map(function (d) {
                         var seen = '';
                         try { seen = d.lastSeen ? new Date(d.lastSeen).toLocaleString('ar-EG') : ''; } catch (e) {}
-                        return '<div class="rounded-xl border border-sky-500/40 bg-sky-500/5 p-2.5 space-y-1">' +
+                        return '<div class="rounded-xl border ' + (d.onlineNow ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-sky-500/40 bg-sky-500/5') + ' p-2.5 space-y-1">' +
                             '<div class="flex items-center justify-between gap-2"><span class="text-[12px] font-black truncate">' + escapeHTML(d.studentName || 'بدون اسم') + '</span>' +
-                            '<span class="text-[10px] font-black text-sky-500">بدون حساب</span></div>' +
+                            '<span class="text-[10px] font-black ' + (d.onlineNow ? 'text-emerald-500' : 'text-sky-500') + '">' + (d.onlineNow ? '🟢 جوه دلوقتي' : 'بدون حساب') + '</span></div>' +
                             '<div class="text-[10px] text-slate-400 font-en" dir="ltr">' + escapeHTML(d.deviceId || '') + '</div>' +
+                            (d.room ? '<div class="text-[10px] text-slate-400">🚪 غرفة: ' + escapeHTML(String(d.room)) + '</div>' : '') +
                             '<div class="text-[10px] text-slate-400">آخر ظهور: ' + escapeHTML(seen) + '</div></div>';
                     }).join('');
                 }
@@ -3119,6 +3157,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     const devSnap = await api.get(api.ref(api.db, 'yousry_platform_devices'));
                     __admDevicesVal = (devSnap && devSnap.exists && devSnap.exists()) ? devSnap.val() : null;
                 } catch (e) { __admDevicesVal = __admDevicesVal || null; }
+                try { await admLoadPresence(); } catch (e) {}
                 admRenderAll();
                 admWatchUsers();
             } catch (e) {
@@ -8686,6 +8725,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 }
             });
 
+            try { set(ref(rtdb, 'yousry_room_index/' + roomKey), Date.now()).catch(function () {}); } catch (e) {}
             window.syncMyPresenceToCloud();
             subscribeToPendingReviews();
             // آخر غرفة دخلها الطالب (تظهر للمشرف في لوحة الحسابات)

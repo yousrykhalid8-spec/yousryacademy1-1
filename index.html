@@ -14250,12 +14250,17 @@ window.ysrTomb = (function () {
             var val = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
             Object.keys(val).forEach(function (k) {
                 var m = val[k] || {};
-                var uid = String(m.accountUid || '');
-                if (!uid || /^DEV-/i.test(uid) || uid === me) return;
+                var acc = String(m.accountUid || '').trim();
+                var dev = String(m.deviceId || '').trim();
+                var uid = '';
+                if (acc && !/^DEV-/i.test(acc)) uid = acc;
+                else if (dev && !/^DEV-/i.test(dev)) uid = dev;
+                if (uid && uid === me) return;
                 var nm = String(m.sender || m.accountName || '').trim();
-                if (!nm) return;
-                var prev = map[uid];
-                if (!prev || (m.timestamp || 0) > prev.at) map[uid] = { uid: uid, name: nm, at: m.timestamp || 0 };
+                if (!nm || nm === 'أنت') return;
+                var key = uid || ('name:' + nm);
+                var prev = map[key];
+                if (!prev || (m.timestamp || 0) > prev.at) map[key] = { uid: uid, name: nm, at: m.timestamp || 0, shareable: !!uid };
             });
         } catch (e) {}
         ysrContactsCache = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.at - a.at; });
@@ -14299,6 +14304,11 @@ window.ysrTomb = (function () {
             return !q || String(u.name || '').toLowerCase().indexOf(q) !== -1;
         }).slice(0, 12);
         box.innerHTML = rows.length ? rows.map(function (u) {
+            if (!u.shareable) {
+                return '<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-100 dark:bg-midnight-800 opacity-70">' +
+                    '<span class="text-[11px] font-black truncate">' + esc(u.name || '') + '</span>' +
+                    '<span class="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-slate-500/20 text-slate-400">مش مسجل</span></div>';
+            }
             return '<label class="flex items-center gap-2 p-2 rounded-lg bg-slate-100 dark:bg-midnight-800 cursor-pointer">' +
                 '<input type="checkbox" class="accent-brand-600" ' + (chosen[u.uid] ? 'checked' : '') + ' onchange="ysrNoteToggleShare(\'' + esc(u.uid) + '\',this.checked);window.ysrRenderSharePicker();">' +
                 '<span class="text-[11px] font-black truncate">' + esc(u.name || '') + '</span></label>';

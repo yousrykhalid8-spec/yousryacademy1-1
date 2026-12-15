@@ -11400,6 +11400,49 @@ window.ysrTomb = (function () {
             </div>
         </div>
     </div>
+    <!-- شاشة الترحيب أول ما التطبيق يفتح -->
+    <div id="ysr-welcome-screen" class="hidden fixed inset-0 z-[160] items-center justify-center p-4 overflow-y-auto" style="background:radial-gradient(120% 90% at 50% 0%, #065f46 0%, #052e16 45%, #041f10 100%);">
+        <div class="w-full max-w-md my-auto text-center space-y-5 animate-fade-up">
+            <div class="mx-auto w-16 h-16 rounded-3xl bg-white/10 border border-white/20 backdrop-blur flex items-center justify-center text-3xl shadow-2xl">📚</div>
+            <div class="space-y-1.5">
+                <h2 class="text-2xl font-black text-white">مرحبًا بك <span id="ysr-welcome-name" class="text-amber-300">يا بطل</span></h2>
+                <p class="text-xs font-bold text-emerald-100/80">منظم — كل حاجة محتاجها للمذاكرة في مكان واحد.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-right">
+                <div class="p-2.5 rounded-2xl bg-white/10 border border-white/15">
+                    <span class="text-base block mb-0.5">📚</span>
+                    <span class="text-[11px] font-black text-white block">مكتبي الدراسي</span>
+                    <span class="text-[9px] font-bold text-emerald-100/70">جدولك وكشكولك وتقدمك</span>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white/10 border border-white/15">
+                    <span class="text-base block mb-0.5">🎬</span>
+                    <span class="text-[11px] font-black text-white block">الكورسات والامتحانات</span>
+                    <span class="text-[9px] font-bold text-emerald-100/70">محاضرات وامتحانات تفاعلية</span>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white/10 border border-white/15">
+                    <span class="text-base block mb-0.5">🤖</span>
+                    <span class="text-[11px] font-black text-white block">مساعد منظم</span>
+                    <span class="text-[9px] font-bold text-emerald-100/70">يشرح ويحل خطوة بخطوة</span>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white/10 border border-white/15">
+                    <span class="text-base block mb-0.5">💬</span>
+                    <span class="text-[11px] font-black text-white block">غرفة الدردشة</span>
+                    <span class="text-[9px] font-bold text-emerald-100/70">ذاكر مع زمايلك</span>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white/10 border border-white/15">
+                    <span class="text-base block mb-0.5">📝</span>
+                    <span class="text-[11px] font-black text-white block">ملاحظاتي</span>
+                    <span class="text-[9px] font-bold text-emerald-100/70">صورك وملفاتك وملاحظاتك</span>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white/10 border border-white/15">
+                    <span class="text-base block mb-0.5">⚙️</span>
+                    <span class="text-[11px] font-black text-white block">إعداداتك</span>
+                    <span class="text-[9px] font-bold text-emerald-100/70">الخط والوضع والإشعارات</span>
+                </div>
+            </div>
+            <button onclick="ysrWelcomeClose()" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-midnight-950 text-sm font-black shadow-xl transition cursor-pointer">يلا نبدأ 🚀</button>
+        </div>
+    </div>
     <div id="ysr-note-modal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md items-center justify-center p-3">
         <div class="w-full max-w-xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl max-h-[92vh] flex flex-col">
             <div class="px-4 py-3 bg-gradient-to-l from-brand-700 to-brand-600 text-white flex items-center justify-between shrink-0">
@@ -14520,6 +14563,31 @@ window.ysrTomb = (function () {
             if (f) document.documentElement.style.fontSize = String(f) + '%';
         } catch (e) {}
     })();
+
+
+    /* شاشة الترحيب */
+    window.ysrWelcomeClose = function () {
+        var w = document.getElementById('ysr-welcome-screen');
+        if (w) { w.classList.add('hidden'); w.classList.remove('flex'); }
+        try { sessionStorage.setItem('ysr_welcome_seen', '1'); } catch (e) {}
+    };
+    function ysrWelcomeMaybe() {
+        try {
+            if (!window.currentUser) return;
+            if (sessionStorage.getItem('ysr_welcome_seen')) return;
+            var acad = document.getElementById('welcome-academic-modal');
+            if (acad && !acad.classList.contains('hidden')) return;
+            var w = document.getElementById('ysr-welcome-screen');
+            if (!w) return;
+            var nm = document.getElementById('ysr-welcome-name');
+            var who = String(window.currentUser.name || '').trim();
+            if (nm) nm.textContent = who ? ('يا ' + who.split(' ')[0]) : 'يا بطل';
+            w.classList.remove('hidden');
+            w.classList.add('flex');
+        } catch (e) {}
+    }
+    setTimeout(ysrWelcomeMaybe, 1600);
+    try { window.addEventListener('ysr-auth', function () { setTimeout(ysrWelcomeMaybe, 1200); }); } catch (e) {}
 
     /* شريط التنقل: يختفي لما تنزل ويرجع لما تطلع */
     (function () {

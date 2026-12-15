@@ -1108,6 +1108,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <span>غرفة الدردشة</span>
                     <span id="room-unread-dot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
                 </button>
+                <button id="nav-tab-notes" onclick="switchAppPage('notes')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H16l4 4v13.5A2.5 2.5 0 0 1 17.5 22h-11A2.5 2.5 0 0 1 4 19.5z"/><path d="M15 2v5h5"/><path d="M8 13h8M8 17h5"/></svg>
+                    <span>ملاحظاتي</span>
+                </button>
+                <button id="nav-tab-settings" onclick="switchAppPage('settings')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                    <span>إعدادات</span>
+                </button>
                 <button id="nav-tab-devices" onclick="switchAppPage('devices')" class="hidden app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v6.2c0 4.3-2.9 7.5-7 8.8-4.1-1.3-7-4.5-7-8.8V6l7-2.5Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
                     <span>إدارة الأجهزة</span>
@@ -2246,6 +2254,82 @@ a[href^="#"] { scroll-margin-top: 90px; }
         <!-- ================================================================= -->
         <!-- الصفحة 5: لوحة التحكم في الأجهزة وتقارير السماع والنشاط (المشرفين) -->
         <!-- ================================================================= -->
+        <!-- ================================================================= -->
+        <!-- صفحة ملاحظاتي: صور و PDF + ملاحظة نصية، بالمادة، بحث، حفظ صريح    -->
+        <!-- ================================================================= -->
+        <main id="page-notes-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-5">
+            <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-2xl text-white shadow-lg shrink-0">📝</div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black">ملاحظاتي</h2>
+                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold">صوّر اللي كتبته أو ارفع الـPDF، واكتب ملاحظتك، ورتّبها بالمادة.</p>
+                        </div>
+                    </div>
+                    <button onclick="ysrNoteNew()" class="px-4 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-black shadow cursor-pointer">➕ ملاحظة جديدة</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="ysr-notes-tab-mine" onclick="ysrNotesTab('mine')" class="px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-black cursor-pointer">📒 ملاحظاتي</button>
+                    <button id="ysr-notes-tab-shared" onclick="ysrNotesTab('shared')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-slate-500 dark:text-slate-300 text-[11px] font-black cursor-pointer">🤝 مشترك معايا</button>
+                    <div class="flex-1"></div>
+                    <div class="relative">
+                        <input id="ysr-notes-search" oninput="ysrRenderNotes()" type="text" placeholder="🔍 ابحث في الملاحظات..." class="w-56 px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold focus:outline-none focus:border-brand-500">
+                    </div>
+                    <select id="ysr-notes-subject-filter" onchange="ysrRenderNotes()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold focus:outline-none focus:border-brand-500">
+                        <option value="">كل المواد</option>
+                    </select>
+                </div>
+                <div id="ysr-notes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- صفحة الإعدادات: حجم الخط + الوضع الليلي + الإشعارات              -->
+        <!-- ================================================================= -->
+        <main id="page-settings-view" class="hidden max-w-3xl mx-auto px-4 sm:px-6 pt-6 space-y-5">
+            <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-2xl text-white shadow-lg shrink-0">⚙️</div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black">إعداداتي</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold">ظبط المنصة على مزاجك.</p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5">
+                    <p class="text-[12px] font-black">🔠 حجم الخط</p>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="ysrSetFont('90')" data-font-btn="90" class="py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-[11px] font-black cursor-pointer">صغير</button>
+                        <button onclick="ysrSetFont('100')" data-font-btn="100" class="py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-[11px] font-black cursor-pointer">عادي</button>
+                        <button onclick="ysrSetFont('112')" data-font-btn="112" class="py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-[11px] font-black cursor-pointer">كبير</button>
+                        <button onclick="ysrSetFont('125')" data-font-btn="125" class="py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-[11px] font-black cursor-pointer">كبير جدًا</button>
+                    </div>
+                    <p class="text-[10px] font-bold text-slate-400">بيتطبق على المنصة كلها على الجهاز ده.</p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5">
+                    <p class="text-[12px] font-black">🌗 الوضع</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="ysrSetTheme('light')" data-theme-btn="light" class="py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-[11px] font-black cursor-pointer">☀️ نهاري</button>
+                        <button onclick="ysrSetTheme('dark')" data-theme-btn="dark" class="py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-[11px] font-black cursor-pointer">🌙 ليلي</button>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5">
+                    <p class="text-[12px] font-black">🔔 الإشعارات</p>
+                    <p id="ysr-set-notif-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">—</p>
+                    <button onclick="ysrSettingsEnablePush()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black cursor-pointer">تفعيل الإشعارات على الجهاز ده</button>
+                    <p class="text-[10px] font-bold text-slate-400">هيطلب منك السماح مرة واحدة. بعدها هتوصلك رسايل الغرفة والتذكيرات.</p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-1">
+                    <p class="text-[12px] font-black">👤 حسابي</p>
+                    <p id="ysr-set-account" class="text-[11px] font-bold text-slate-500 dark:text-slate-300">—</p>
+                </div>
+            </div>
+        </main>
+
         <section id="page-devices-view" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
             <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
@@ -2800,7 +2884,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
             { k: 'viewProgress', label: 'يشوف مين خلّص وإيه اللي فاضل', icon: '✅' },
             { k: 'viewStudentDetails', label: 'يشوف تفاصيل كل طالب (كتبه وكشكوله)', icon: '📚' },
             { k: 'sendNotifs', label: 'يبعت إشعارات للطلبة', icon: '🔔' },
-            { k: 'replyMessages', label: 'يوافق على رسايل الطلاب ويرد عليها', icon: '💬' }
+            { k: 'replyMessages', label: 'يوافق على رسايل الطلاب ويرد عليها', icon: '💬' },
+            { k: 'viewNotes', label: 'يشوف ملاحظات أي طالب (صوره وملفاته)', icon: '📝' }
         ];
         function ysrOwnerAdmin() {
             try { return !!(currentUser && checkIsAdminAccount(currentUser.name, currentUser.email)); } catch (e) { return false; }
@@ -8113,8 +8198,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const coursesView = document.getElementById('page-courses-view');
             const roomView = document.getElementById('page-room-view');
             const devicesView = document.getElementById('page-devices-view');
+            const notesView = document.getElementById('page-notes-view');
+            const settingsView = document.getElementById('page-settings-view');
 
-            [studyView, aiView, coursesView, roomView, devicesView].forEach(el => {
+            [studyView, aiView, coursesView, roomView, devicesView, notesView, settingsView].forEach(el => {
                 if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
             });
 
@@ -8144,6 +8231,13 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
             if (pageName === 'study') showOnly(studyView);
             else if (pageName === 'ai') showOnly(aiView);
+            else if (pageName === 'notes') {
+                showOnly(notesView);
+                try { if (window.ysrNotesOpen) window.ysrNotesOpen(); } catch (e) {}
+            } else if (pageName === 'settings') {
+                showOnly(settingsView);
+                try { if (window.ysrSettingsRefresh) window.ysrSettingsRefresh(); } catch (e) {}
+            }
             else if (pageName === 'courses') {
                 showOnly(coursesView);
                 if (typeof renderCourses === 'function') renderCourses();
@@ -11298,6 +11392,52 @@ window.ysrTomb = (function () {
             </div>
         </div>
     </div>
+    <div id="ysr-note-modal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md items-center justify-center p-3">
+        <div class="w-full max-w-xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="px-4 py-3 bg-gradient-to-l from-brand-700 to-brand-600 text-white flex items-center justify-between shrink-0">
+                <span class="text-sm font-black" id="ysr-note-title">📝 ملاحظة جديدة</span>
+                <button onclick="ysrNoteClose()" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-rose-500 text-xs font-black cursor-pointer">✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 text-xs">
+                <div id="ysr-note-edit-fields" class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-500 dark:text-slate-300 mb-1">المادة</label>
+                        <select id="ysr-note-subject" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-500 dark:text-slate-300 mb-1">الملاحظة</label>
+                        <textarea id="ysr-note-text" rows="4" placeholder="اكتب ملاحظتك هنا..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500"></textarea>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-black text-slate-500 dark:text-slate-300">الصور والملفات</span>
+                            <label class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-midnight-800 text-[11px] font-black cursor-pointer">📎 أضف صورة أو PDF
+                                <input type="file" id="ysr-note-file-input" accept="image/*,application/pdf" multiple onchange="ysrNotePickFiles(event)" class="hidden">
+                            </label>
+                        </div>
+                        <div id="ysr-note-files" class="space-y-1.5"></div>
+                        <p class="text-[10px] font-bold text-slate-400">الحد 6 ميجا للملاحظة كلها، والصور بتتصغّر لوحدها.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <span class="text-[11px] font-black text-slate-500 dark:text-slate-300">مين يشوفها؟</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="ysr-note-vis-private" onclick="ysrNoteSetVis('private')" class="py-2.5 rounded-xl bg-brand-600 text-white text-[11px] font-black cursor-pointer">🔒 خاصة بيا</button>
+                            <button type="button" id="ysr-note-vis-shared" onclick="ysrNoteSetVis('shared')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-[11px] font-black cursor-pointer">🤝 مشاركة مع حد</button>
+                        </div>
+                        <div id="ysr-note-share-box" class="hidden space-y-2">
+                            <input id="ysr-note-share-search" oninput="ysrRenderSharePicker()" type="text" placeholder="ابحث باسم الطالب..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                            <div id="ysr-note-share-list" class="max-h-40 overflow-y-auto space-y-1"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="ysr-note-view-fields" class="hidden space-y-2"></div>
+            </div>
+            <div class="p-3 border-t border-slate-200 dark:border-slate-700 flex items-center gap-2 shrink-0">
+                <button id="ysr-note-save-btn" onclick="ysrNoteSave()" class="flex-1 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">💾 حفظ الملاحظة</button>
+                <button id="ysr-note-del-btn" onclick="ysrNoteDelete()" class="hidden px-3 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">🗑️ حذف</button>
+            </div>
+        </div>
+    </div>
     <div id="ysr-student-modal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md items-center justify-center p-3">
         <div class="w-full max-w-2xl bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl max-h-[92vh] flex flex-col">
             <div class="px-4 py-3 bg-gradient-to-l from-brand-700 to-brand-600 text-white flex items-center justify-between shrink-0">
@@ -13777,6 +13917,25 @@ window.ysrTomb = (function () {
             }
             if (content.updatedAt) h.push('<p class="text-[10px] text-slate-400">آخر تحديث لبياناته: ' + esc(new Date(content.updatedAt).toLocaleString('ar-EG')) + '</p>');
         }
+        if (window.ysrPerm && window.ysrPerm('viewNotes')) {
+            try {
+                var nSnap = await api.get(api.ref(api.db, 'users/' + uid + '/notes'));
+                var notesVal = (nSnap && nSnap.exists && nSnap.exists()) ? (nSnap.val() || {}) : {};
+                var nKeys = Object.keys(notesVal).sort(function (a, b) { return ((notesVal[b] || {}).updatedAt || 0) - ((notesVal[a] || {}).updatedAt || 0); });
+                h.push('<div class="space-y-1.5"><h4 class="font-black text-rose-500">📝 ملاحظات الطالب (' + nKeys.length + ')</h4>' +
+                    (nKeys.length ? nKeys.map(function (k) {
+                        var n = notesVal[k] || {};
+                        var fs = Array.isArray(n.files) ? n.files : [];
+                        return '<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 space-y-1">' +
+                            '<div class="flex items-center justify-between gap-2"><span class="text-[11px] font-black text-brand-500">' + esc(n.subject || 'أخرى') + '</span><span class="text-[9px] text-slate-400">' + esc(noteNowOf(n.updatedAt)) + '</span></div>' +
+                            (n.text ? '<p class="text-[11px] font-semibold whitespace-pre-wrap break-words">' + esc(String(n.text).slice(0, 400)) + '</p>' : '') +
+                            fs.map(function (f) {
+                                var isImg = String(f.mime || '').indexOf('image/') === 0;
+                                return '<a href="' + f.data + '" target="_blank" rel="noopener" class="inline-block mt-1 px-2 py-1 rounded-lg bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 text-[10px] font-black">' + (isImg ? '🖼️' : '📄') + ' ' + esc(String(f.name || '')) + '</a>';
+                            }).join(' ') + '</div>';
+                    }).join('') : '<p class="text-[11px] text-slate-400">مفيش ملاحظات منزّلة.</p>') + '</div>');
+            } catch (e) {}
+        }
         body.innerHTML = h.join('');
     };
 
@@ -13808,6 +13967,499 @@ window.ysrTomb = (function () {
     };
 
     /* ---------- تسجيل حساب حقيقي للحسابات القديمة اللي دخلت من غير تسجيل ---------- */
+
+    /* ======================= ملاحظاتي ======================= */
+    var YSR_NOTE_SUBJECTS = ['كيمياء', 'أحياء', 'فيزياء', 'عربي', 'إنجليزي', 'جيولوجيا', 'تاريخ', 'جغرافيا', 'فلسفة', 'رياضيات', 'أخرى'];
+    var ysrNotesState = { tab: 'mine', notes: {}, shares: {}, loaded: false, loading: false };
+    var ysrNoteDraft = null;
+    var ysrNoteUsers = null;
+
+    function noteUid() { try { return (window.currentUser && window.currentUser.uid) || ''; } catch (e) { return ''; } }
+    function noteNow() { return new Date().toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+
+    function fillNoteSubjects() {
+        var sel = el('ysr-note-subject');
+        if (sel && !sel.dataset.filled) {
+            sel.dataset.filled = '1';
+            YSR_NOTE_SUBJECTS.forEach(function (x) {
+                var o = document.createElement('option'); o.value = x; o.textContent = x; sel.appendChild(o);
+            });
+        }
+        var flt = el('ysr-notes-subject-filter');
+        if (flt && !flt.dataset.filled) {
+            flt.dataset.filled = '1';
+            YSR_NOTE_SUBJECTS.forEach(function (x) {
+                var o = document.createElement('option'); o.value = x; o.textContent = x; flt.appendChild(o);
+            });
+        }
+    }
+
+    window.ysrNotesOpen = async function () {
+        fillNoteSubjects();
+        await ysrNotesLoad(true);
+        window.ysrRenderNotes();
+    };
+
+    async function ysrNotesLoad(force) {
+        var api = window.__ysrApi, uid = noteUid();
+        if (!api || !uid || ysrNotesState.loading) return;
+        if (ysrNotesState.loaded && !force) return;
+        ysrNotesState.loading = true;
+        try {
+            var s1 = await api.get(api.ref(api.db, 'users/' + uid + '/notes'));
+            ysrNotesState.notes = (s1 && s1.exists && s1.exists()) ? (s1.val() || {}) : {};
+            var s2 = await api.get(api.ref(api.db, 'users/' + uid + '/noteInbox'));
+            ysrNotesState.shares = (s2 && s2.exists && s2.exists()) ? (s2.val() || {}) : {};
+            ysrNotesState.loaded = true;
+        } catch (e) {}
+        ysrNotesState.loading = false;
+    }
+
+    window.ysrNotesTab = function (t) {
+        ysrNotesState.tab = (t === 'shared') ? 'shared' : 'mine';
+        var on = 'px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-black cursor-pointer';
+        var off = 'px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-slate-500 dark:text-slate-300 text-[11px] font-black cursor-pointer';
+        var a = el('ysr-notes-tab-mine'), b = el('ysr-notes-tab-shared');
+        if (a) a.className = ysrNotesState.tab === 'mine' ? on : off;
+        if (b) b.className = ysrNotesState.tab === 'shared' ? on : off;
+        window.ysrRenderNotes();
+    };
+
+    var ysrFileReg = [];
+    function noteFilesHTML(files, small) {
+        if (!files || !files.length) return '';
+        return '<div class="flex flex-wrap gap-1.5 mt-1.5">' + files.map(function (f) {
+            var gi = ysrFileReg.push(f) - 1;
+            var isImg = String(f.mime || '').indexOf('image/') === 0;
+            if (isImg && small) {
+                return '<img src="' + f.data + '" alt="' + esc(f.name) + '" class="w-16 h-16 object-cover rounded-lg border border-slate-200 dark:border-slate-700 cursor-zoom-in" onclick="ysrFileRegOpen(' + gi + ')">';
+            }
+            return '<button type="button" onclick="ysrFileRegOpen(' + gi + ')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[10px] font-black cursor-pointer">' + (isImg ? '🖼️' : '📄') + ' ' + esc(String(f.name || '').slice(0, 22)) + '</button>';
+        }).join('') + '</div>';
+    }
+
+    window.ysrFileRegOpen = function (gi) {
+        try {
+            var f = ysrFileReg[gi]; if (!f) return;
+            var w = window.open('', '_blank');
+            if (!w) return;
+            if (String(f.mime || '').indexOf('image/') === 0) {
+                w.document.write('<title>' + esc(f.name) + '</title><body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="' + f.data + '" style="max-width:100%;max-height:100vh"></body>');
+            } else {
+                var a = w.document.createElement('a');
+                a.href = f.data; a.download = f.name || 'note.pdf';
+                w.document.body.style.background = '#111';
+                w.document.body.appendChild(a);
+                a.click();
+            }
+        } catch (e) {}
+    };
+
+    function noteCard(id, n, isMine, ownerUid) {
+        var files = Array.isArray(n.files) ? n.files : [];
+        var shared = (n.sharedWith || []).length;
+        var badge = n.visibility === 'shared'
+            ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">🤝 مشاركة (' + shared + ')</span>'
+            : '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-400">🔒 خاصة</span>';
+        return '<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+            '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-500">' + esc(n.subject || 'أخرى') + '</span>' + badge + '</div>' +
+            (n.text ? '<p class="text-[11px] font-semibold leading-relaxed whitespace-pre-wrap break-words">' + esc(String(n.text).slice(0, 300)) + '</p>' : '') +
+            noteFilesHTML(files, true) +
+            '<div class="flex items-center justify-between gap-2 pt-1">' +
+            '<span class="text-[9px] font-bold text-slate-400">' + esc(noteNowOf(n.updatedAt)) + (isMine ? '' : ' • ' + esc(n.ownerName || '')) + '</span>' +
+            '<div class="flex items-center gap-1.5">' +
+            '<button type="button" onclick="ysrNoteView(\'' + esc(ownerUid) + '\',\'' + esc(id) + '\')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-500 text-[10px] font-black cursor-pointer">👁️ فتح</button>' +
+            (isMine ? '<button type="button" onclick="ysrNoteEdit(\'' + esc(id) + '\')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-500 text-[10px] font-black cursor-pointer">✏️ تعديل</button>' : '') +
+            '</div></div></div>';
+    }
+
+    function noteNowOf(ts) {
+        try { return new Date(Number(ts) || Date.now()).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    }
+
+    window.ysrRenderNotes = function () {
+        var box = el('ysr-notes-list');
+        if (!box) return;
+        var q = String((el('ysr-notes-search') || {}).value || '').trim().toLowerCase();
+        var sub = String((el('ysr-notes-subject-filter') || {}).value || '');
+        var uid = noteUid();
+        if (!uid) { box.innerHTML = '<p class="text-[11px] text-slate-400">سجّل دخول الأول.</p>'; return; }
+        var rows = [];
+        if (ysrNotesState.tab === 'mine') {
+            Object.keys(ysrNotesState.notes || {}).forEach(function (id) {
+                var n = ysrNotesState.notes[id] || {};
+                rows.push({ id: id, n: n, mine: true, owner: uid });
+            });
+        } else {
+            Object.keys(ysrNotesState.shares || {}).forEach(function (key) {
+                var sh = ysrNotesState.shares[key] || {};
+                rows.push({ id: sh.noteId, owner: sh.ownerUid, mine: false, placeholder: sh });
+            });
+        }
+        if (!rows.length) {
+            box.innerHTML = '<p class="text-[11px] text-slate-400">' + (ysrNotesState.tab === 'mine' ? 'مفيش ملاحظات لسه — ابدأ بملاحظة جديدة.' : 'مفيش حد شارك معاك ملاحظة.') + '</p>';
+            return;
+        }
+        var html = [];
+        var pending = 0;
+        rows.forEach(function (r) {
+            if (r.placeholder) {
+                pending++;
+                ysrFetchSharedNote(r).then(function (n) {
+                    if (n) { ysrSharedCache[r.owner + '__' + r.id] = n; }
+                    ysrSharedPending = Math.max(0, ysrSharedPending - 1);
+                    if (ysrSharedPending === 0) window.ysrRenderNotes();
+                });
+                var cached = ysrSharedCache[r.owner + '__' + r.id];
+                if (cached) html.push(noteCard(r.id, cached, false, r.owner));
+                return;
+            }
+            if (sub && String(r.n.subject || '') !== sub) return;
+            if (q) {
+                var hay = (String(r.n.text || '') + ' ' + String(r.n.subject || '') + ' ' + (r.n.files || []).map(function (f) { return f.name || ''; }).join(' ')).toLowerCase();
+                if (hay.indexOf(q) === -1) return;
+            }
+            html.push(noteCard(r.id, r.n, true, uid));
+        });
+        box.innerHTML = html.join('') || '<p class="text-[11px] text-slate-400">' + (pending ? 'بنجيب الملاحظات…' : 'مفيش نتايج مطابقة للبحث.') + '</p>';
+    };
+
+    var ysrSharedCache = {};
+    var ysrSharedPending = 0;
+    async function ysrFetchSharedNote(r) {
+        var api = window.__ysrApi;
+        if (!api) return null;
+        ysrSharedPending++;
+        try {
+            var snap = await api.get(api.ref(api.db, 'users/' + r.owner + '/notes/' + r.id));
+            return (snap && snap.exists && snap.exists()) ? (snap.val() || null) : null;
+        } catch (e) { return null; }
+    }
+
+    /* ---------- المحرر ---------- */
+    function noteDirtyFlag() { return !!ysrNoteDraft; }
+
+    window.ysrNoteNew = function () {
+        fillNoteSubjects();
+        ysrNoteDraft = { id: '', subject: 'كيمياء', text: '', files: [], visibility: 'private', sharedWith: [], oldSharedWith: [], createdAt: 0 };
+        var t = el('ysr-note-title'); if (t) t.textContent = '📝 ملاحظة جديدة';
+        var sub = el('ysr-note-subject'); if (sub) sub.value = 'كيمياء';
+        var tx = el('ysr-note-text'); if (tx) tx.value = '';
+        ['ysr-note-edit-fields'].forEach(function (id) { var x = el(id); if (x) x.classList.remove('hidden'); });
+        var vf = el('ysr-note-view-fields'); if (vf) { vf.classList.add('hidden'); vf.innerHTML = ''; }
+        var sb = el('ysr-note-save-btn'); if (sb) sb.classList.remove('hidden');
+        var db = el('ysr-note-del-btn'); if (db) db.classList.add('hidden');
+        window.ysrNoteSetVis('private');
+        window.ysrNoteRenderFiles();
+        var m = el('ysr-note-modal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    };
+
+    window.ysrNoteEdit = function (id) {
+        var n = (ysrNotesState.notes || {})[id];
+        if (!n) return;
+        fillNoteSubjects();
+        ysrNoteDraft = {
+            id: id, subject: n.subject || 'أخرى', text: n.text || '',
+            files: Array.isArray(n.files) ? n.files.slice() : [],
+            visibility: n.visibility === 'shared' ? 'shared' : 'private',
+            sharedWith: Array.isArray(n.sharedWith) ? n.sharedWith.slice() : [],
+            oldSharedWith: Array.isArray(n.sharedWith) ? n.sharedWith.slice() : [],
+            createdAt: n.createdAt || Date.now()
+        };
+        var t = el('ysr-note-title'); if (t) t.textContent = '✏️ تعديل الملاحظة';
+        var sub = el('ysr-note-subject'); if (sub) sub.value = ysrNoteDraft.subject;
+        var tx = el('ysr-note-text'); if (tx) tx.value = ysrNoteDraft.text;
+        var ef = el('ysr-note-edit-fields'); if (ef) ef.classList.remove('hidden');
+        var vf = el('ysr-note-view-fields'); if (vf) { vf.classList.add('hidden'); vf.innerHTML = ''; }
+        var sb = el('ysr-note-save-btn'); if (sb) sb.classList.remove('hidden');
+        var db = el('ysr-note-del-btn'); if (db) db.classList.remove('hidden');
+        window.ysrNoteSetVis(ysrNoteDraft.visibility);
+        window.ysrNoteRenderFiles();
+        var m = el('ysr-note-modal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    };
+
+    window.ysrNoteView = async function (ownerUid, id) {
+        var api = window.__ysrApi;
+        if (!api) return;
+        var n = null;
+        if (ownerUid === noteUid()) n = (ysrNotesState.notes || {})[id];
+        else n = ysrSharedCache[ownerUid + '__' + id];
+        if (!n) {
+            try {
+                var snap = await api.get(api.ref(api.db, 'users/' + ownerUid + '/notes/' + id));
+                n = (snap && snap.exists && snap.exists()) ? (snap.val() || null) : null;
+            } catch (e) {}
+        }
+        if (!n) { toast('مش قادر أجيب الملاحظة', '⚠️'); return; }
+        ysrNoteDraft = { id: id, subject: n.subject, text: n.text || '', files: Array.isArray(n.files) ? n.files.slice() : [], visibility: n.visibility, sharedWith: n.sharedWith || [], oldSharedWith: [], createdAt: n.createdAt };
+        var t = el('ysr-note-title'); if (t) t.textContent = '📝 ' + (n.subject || 'ملاحظة');
+        var ef = el('ysr-note-edit-fields'); if (ef) ef.classList.add('hidden');
+        var sb = el('ysr-note-save-btn'); if (sb) sb.classList.add('hidden');
+        var db = el('ysr-note-del-btn'); if (db) db.classList.add('hidden');
+        var vf = el('ysr-note-view-fields');
+        if (vf) {
+            vf.classList.remove('hidden');
+            vf.innerHTML = (n.text ? '<p class="text-xs font-semibold leading-relaxed whitespace-pre-wrap break-words">' + esc(n.text) + '</p>' : '<p class="text-[11px] text-slate-400">مفيش نص، فيه ملفات بس.</p>') +
+                noteFilesHTML(ysrNoteDraft.files, true) +
+                '<p class="text-[10px] font-bold text-slate-400">' + esc(noteNowOf(n.updatedAt)) + '</p>';
+        }
+        var m = el('ysr-note-modal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    };
+
+    window.ysrNoteClose = function () {
+        var m = el('ysr-note-modal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        ysrNoteDraft = null;
+    };
+
+    window.ysrNoteSetVis = function (v) {
+        if (!ysrNoteDraft) return;
+        ysrNoteDraft.visibility = (v === 'shared') ? 'shared' : 'private';
+        var on = 'py-2.5 rounded-xl bg-brand-600 text-white text-[11px] font-black cursor-pointer';
+        var off = 'py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 text-[11px] font-black cursor-pointer';
+        var pb = el('ysr-note-vis-private'), sb = el('ysr-note-vis-shared'), box = el('ysr-note-share-box');
+        if (pb) pb.className = ysrNoteDraft.visibility === 'private' ? on : off;
+        if (sb) sb.className = ysrNoteDraft.visibility === 'shared' ? on : off;
+        if (box) box.classList.toggle('hidden', ysrNoteDraft.visibility !== 'shared');
+        if (ysrNoteDraft.visibility === 'shared') window.ysrRenderSharePicker();
+    };
+
+    async function noteLoadUsers() {
+        if (ysrNoteUsers) return ysrNoteUsers;
+        var api = window.__ysrApi, uid = noteUid();
+        if (!api) return [];
+        try {
+            var snap = await api.get(api.ref(api.db, 'users'));
+            var v = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+            ysrNoteUsers = Object.keys(v).map(function (k) { var u = v[k] || {}; u.uid = k; return u; })
+                .filter(function (u) { return u.uid !== uid && !/^DEV-/i.test(u.uid) && u.status === 'approved' && (u.name || u.email); });
+        } catch (e) { ysrNoteUsers = []; }
+        return ysrNoteUsers;
+    }
+
+    window.ysrRenderSharePicker = async function () {
+        var box = el('ysr-note-share-list');
+        if (!box || !ysrNoteDraft) return;
+        var users = await noteLoadUsers();
+        var q = String((el('ysr-note-share-search') || {}).value || '').trim().toLowerCase();
+        var chosen = {};
+        (ysrNoteDraft.sharedWith || []).forEach(function (s) { chosen[s.uid] = true; });
+        var rows = users.filter(function (u) {
+            if (!q) return true;
+            return (String(u.name || '') + ' ' + String(u.email || '')).toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 60);
+        box.innerHTML = rows.length ? rows.map(function (u) {
+            return '<label class="flex items-center gap-2 p-2 rounded-lg bg-slate-100 dark:bg-midnight-800 cursor-pointer">' +
+                '<input type="checkbox" class="accent-brand-600" ' + (chosen[u.uid] ? 'checked' : '') + ' onchange="ysrNoteToggleShare(\'' + esc(u.uid) + '\',this.checked)">' +
+                '<span class="text-[11px] font-black truncate">' + esc(u.name || u.email) + '</span></label>';
+        }).join('') : '<p class="text-[11px] text-slate-400">مفيش طلبة تانيين موافق عليهم لسه.</p>';
+    };
+
+    window.ysrNoteToggleShare = function (uid, on) {
+        if (!ysrNoteDraft) return;
+        var list = ysrNoteDraft.sharedWith || [];
+        if (on) {
+            if (!list.some(function (s) { return s.uid === uid; })) {
+                var u = (ysrNoteUsers || []).filter(function (x) { return x.uid === uid; })[0] || {};
+                list.push({ uid: uid, name: u.name || u.email || '' });
+            }
+        } else {
+            list = list.filter(function (s) { return s.uid !== uid; });
+        }
+        ysrNoteDraft.sharedWith = list;
+    };
+
+    window.ysrNoteRenderFiles = function () {
+        var box = el('ysr-note-files');
+        if (!box || !ysrNoteDraft) return;
+        var files = ysrNoteDraft.files || [];
+        if (!files.length) { box.innerHTML = '<p class="text-[10px] font-bold text-slate-400">مفيش ملفات لسه.</p>'; return; }
+        box.innerHTML = files.map(function (f, i) {
+            var isImg = String(f.mime || '').indexOf('image/') === 0;
+            return '<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-100 dark:bg-midnight-800">' +
+                '<span class="text-[10px] font-black truncate">' + (isImg ? '🖼️' : '📄') + ' ' + esc(f.name || '') + ' <span class="text-slate-400">' + Math.round((f.size || 0) / 1024) + ' ك.ب</span></span>' +
+                '<button type="button" onclick="ysrNoteRemoveFile(' + i + ')" class="text-rose-500 text-[10px] font-black cursor-pointer">✕</button></div>';
+        }).join('');
+    };
+
+    window.ysrNoteRemoveFile = function (i) {
+        if (!ysrNoteDraft) return;
+        ysrNoteDraft.files.splice(i, 1);
+        window.ysrNoteRenderFiles();
+    };
+
+    function readAsDataURL(f) {
+        return new Promise(function (res, rej) {
+            var r = new FileReader();
+            r.onload = function () { res(r.result); };
+            r.onerror = rej;
+            r.readAsDataURL(f);
+        });
+    }
+
+    function compressImage(f) {
+        return readAsDataURL(f).then(function (data) {
+            return new Promise(function (res) {
+                var img = new Image();
+                img.onload = function () {
+                    try {
+                        var max = 1400, w = img.width, h = img.height;
+                        if (w > max || h > max) { var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+                        var c = document.createElement('canvas'); c.width = w; c.height = h;
+                        c.getContext('2d').drawImage(img, 0, 0, w, h);
+                        res(c.toDataURL('image/jpeg', 0.78));
+                    } catch (e) { res(data); }
+                };
+                img.onerror = function () { res(data); };
+                img.src = data;
+            });
+        });
+    }
+
+    function draftBytes() {
+        return (ysrNoteDraft.files || []).reduce(function (a, f) { return a + String(f.data || '').length; }, 0);
+    }
+
+    window.ysrNotePickFiles = async function (ev) {
+        if (!ysrNoteDraft) return;
+        var files = Array.prototype.slice.call((ev && ev.target && ev.target.files) || []);
+        if (ev && ev.target) ev.target.value = '';
+        for (var i = 0; i < files.length; i++) {
+            var f = files[i];
+            var isImg = String(f.type || '').indexOf('image/') === 0;
+            var isPdf = String(f.type || '') === 'application/pdf';
+            if (!isImg && !isPdf) { toast('الملف لازم يكون صورة أو PDF', '⚠️'); continue; }
+            if (isPdf && f.size > 2.5 * 1024 * 1024) { toast('الـPDF كبير — خليه أقل من ٢.٥ ميجا', '⚠️'); continue; }
+            var data = isImg ? await compressImage(f) : await readAsDataURL(f);
+            ysrNoteDraft.files.push({ name: f.name, mime: isImg ? 'image/jpeg' : 'application/pdf', size: f.size, data: data });
+            if (draftBytes() > 6 * 1024 * 1024) {
+                ysrNoteDraft.files.pop();
+                toast('الملاحظة كبرت عن ٦ ميجا — شيل ملف أو صغّر الصور', '⚠️');
+                break;
+            }
+        }
+        window.ysrNoteRenderFiles();
+    };
+
+    window.ysrNoteSave = async function () {
+        var api = window.__ysrApi, uid = noteUid();
+        if (!api || !uid) { toast('سجّل دخول الأول', '⚠️'); return; }
+        var d = ysrNoteDraft;
+        if (!d) return;
+        var subject = String((el('ysr-note-subject') || {}).value || 'أخرى');
+        var text = String((el('ysr-note-text') || {}).value || '').trim();
+        if (!text && !(d.files || []).length) { toast('اكتب ملاحظة أو ارفع صورة/ملف الأول', '⚠️'); return; }
+        if (d.visibility === 'shared' && !(d.sharedWith || []).length) { toast('اختار مين يشوف الملاحظة', '⚠️'); return; }
+        var noteId = d.id || ('n' + Date.now());
+        var note = {
+            id: noteId,
+            subject: subject,
+            text: text,
+            files: d.files || [],
+            visibility: d.visibility === 'shared' ? 'shared' : 'private',
+            sharedWith: d.visibility === 'shared' ? (d.sharedWith || []) : [],
+            ownerName: (window.currentUser && window.currentUser.name) || '',
+            createdAt: d.createdAt || Date.now(),
+            updatedAt: Date.now()
+        };
+        var btn = el('ysr-note-save-btn');
+        if (btn) { btn.disabled = true; btn.textContent = 'بنحفظ…'; }
+        try {
+            await api.set(api.ref(api.db, 'users/' + uid + '/notes/' + noteId), note);
+            var keep = {};
+            note.sharedWith.forEach(function (s) { keep[s.uid] = true; });
+            var oldList = d.oldSharedWith || [];
+            for (var i = 0; i < oldList.length; i++) {
+                var ou = oldList[i] && oldList[i].uid;
+                if (ou && !keep[ou]) {
+                    try { await api.set(api.ref(api.db, 'users/' + ou + '/noteInbox/' + uid + '__' + noteId), null); } catch (e) {}
+                }
+            }
+            for (var k in keep) {
+                try {
+                    await api.set(api.ref(api.db, 'users/' + k + '/noteInbox/' + uid + '__' + noteId), {
+                        ownerUid: uid, ownerName: note.ownerName, noteId: noteId, subject: subject, at: Date.now()
+                    });
+                } catch (e) {}
+            }
+            toast('الملاحظة اتحفظت ✅', '📝');
+            window.ysrNoteClose();
+            ysrNotesState.loaded = false;
+            await ysrNotesLoad(true);
+            window.ysrRenderNotes();
+        } catch (e) {
+            toast('مش قادر أحفظ: ' + ((e && e.message) || 'خطأ'), '⚠️');
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '💾 حفظ الملاحظة'; }
+        }
+    };
+
+    window.ysrNoteDelete = async function () {
+        var api = window.__ysrApi, uid = noteUid();
+        var d = ysrNoteDraft;
+        if (!api || !uid || !d || !d.id) return;
+        if (!confirm('تمسح الملاحظة دي نهائيًا؟')) return;
+        try {
+            await api.set(api.ref(api.db, 'users/' + uid + '/notes/' + d.id), null);
+            var sh = d.sharedWith || [];
+            for (var i = 0; i < sh.length; i++) {
+                try { await api.set(api.ref(api.db, 'users/' + sh[i].uid + '/noteInbox/' + uid + '__' + d.id), null); } catch (e) {}
+            }
+            toast('الملاحظة اتمسحت', '🗑️');
+            window.ysrNoteClose();
+            ysrNotesState.loaded = false;
+            await ysrNotesLoad(true);
+            window.ysrRenderNotes();
+        } catch (e) { toast('مش قادر أمسح', '⚠️'); }
+    };
+
+    /* ======================= إعداداتي ======================= */
+    window.ysrSetFont = function (pct) {
+        document.documentElement.style.fontSize = String(pct) + '%';
+        try { localStorage.setItem('ysr_font_scale', String(pct)); } catch (e) {}
+        window.ysrSettingsRefresh();
+    };
+    window.ysrSetTheme = function (m) {
+        try { setThemeMode(m); } catch (e) {}
+        window.ysrSettingsRefresh();
+    };
+    window.ysrSettingsEnablePush = async function () {
+        try { await window.ysrEnablePush(); } catch (e) {}
+        setTimeout(window.ysrSettingsRefresh, 1500);
+    };
+    window.ysrSettingsRefresh = function () {
+        var cur = '100';
+        try { cur = localStorage.getItem('ysr_font_scale') || '100'; } catch (e) {}
+        Array.prototype.forEach.call(document.querySelectorAll('[data-font-btn]'), function (b) {
+            var on = b.getAttribute('data-font-btn') === cur;
+            b.className = 'py-2.5 rounded-xl text-[11px] font-black cursor-pointer ' + (on ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-midnight-800');
+        });
+        var dark = document.documentElement.classList.contains('dark');
+        Array.prototype.forEach.call(document.querySelectorAll('[data-theme-btn]'), function (b) {
+            var on = (b.getAttribute('data-theme-btn') === 'dark') === dark;
+            b.className = 'py-2.5 rounded-xl text-[11px] font-black cursor-pointer ' + (on ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-midnight-800');
+        });
+        var st = el('ysr-set-notif-status');
+        if (st) {
+            var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+            st.textContent = perm === 'granted' ? 'الإشعارات مفعّلة على الجهاز ده ✅'
+                : (perm === 'denied' ? 'الإشعارات مقفولة من إعدادات المتصفح — افتحها من هناك.'
+                    : (perm === 'unsupported' ? 'المتصفح ده مش بيدعم الإشعارات.' : 'الإشعارات مش مفعّلة لسه.'));
+        }
+        var acc = el('ysr-set-account');
+        if (acc) {
+            var u = window.currentUser || {};
+            acc.textContent = (u.name || '—') + (u.grade ? ' • ' + u.grade : '') + (u.email ? ' • ' + u.email : '');
+        }
+    };
+    (function () {
+        try {
+            var f = localStorage.getItem('ysr_font_scale');
+            if (f) document.documentElement.style.fontSize = String(f) + '%';
+        } catch (e) {}
+    })();
+
     window.ysrPurgeSnapPhotos = async function () {
         if (!(typeof window.ysrOwnerAdmin === 'function' && window.ysrOwnerAdmin())) { toast('ده للمدير بس 🔒', '🔒'); return; }
         var api = window.__ysrApi;

@@ -3810,6 +3810,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 }
             } catch (e) {}
 
+            setTimeout(function () { try { if (window.ysrRefreshRoomModeration) window.ysrRefreshRoomModeration(); } catch (e) {} }, 2500);
+
             if (typeof window.initChatIdentitySlots === 'function') {
                 window.initChatIdentitySlots(displayName);
             }
@@ -8097,6 +8099,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 showOnly(roomView);
                 document.getElementById('room-unread-dot').classList.add('hidden');
                 markAllIncomingMessagesAsRead();
+                try { if (window.ysrRefreshRoomModeration) window.ysrRefreshRoomModeration(); } catch (e) {}
                 const chatBox = document.getElementById('room-chat-messages');
                 if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
             } else if (pageName === 'devices') {
@@ -13746,8 +13749,6 @@ window.ysrTomb = (function () {
 
     /* ---------- تسجيل حساب حقيقي للحسابات القديمة اللي دخلت من غير تسجيل ---------- */
     window.ysrRegisterRealAccount = function () {
-        try { localStorage.removeItem('yousry_academy_current_user_v1'); } catch (e) {}
-        try { localStorage.removeItem('yousry_current_user'); } catch (e) {}
         try { logoutUser(); } catch (e) {}
         setTimeout(function () { try { acctOpen(); } catch (e) {} }, 500);
     };

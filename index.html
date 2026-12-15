@@ -14303,7 +14303,9 @@ window.ysrTomb = (function () {
         var rows = contacts.filter(function (u) {
             return !q || String(u.name || '').toLowerCase().indexOf(q) !== -1;
         }).slice(0, 12);
-        box.innerHTML = rows.length ? rows.map(function (u) {
+        var anyShareable = contacts.some(function (u) { return u.shareable; });
+        var hint = anyShareable ? '' : '<p class="text-[10px] font-bold text-amber-500 pt-1">اللي اتكلمت معاهم لسه مسجلوش حساب — أول ما حد منهم يسجل حساب هيبقى ممكن تشارك معاه.</p>';
+        box.innerHTML = (rows.length ? rows.map(function (u) {
             if (!u.shareable) {
                 return '<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-100 dark:bg-midnight-800 opacity-70">' +
                     '<span class="text-[11px] font-black truncate">' + esc(u.name || '') + '</span>' +
@@ -14312,7 +14314,7 @@ window.ysrTomb = (function () {
             return '<label class="flex items-center gap-2 p-2 rounded-lg bg-slate-100 dark:bg-midnight-800 cursor-pointer">' +
                 '<input type="checkbox" class="accent-brand-600" ' + (chosen[u.uid] ? 'checked' : '') + ' onchange="ysrNoteToggleShare(\'' + esc(u.uid) + '\',this.checked);window.ysrRenderSharePicker();">' +
                 '<span class="text-[11px] font-black truncate">' + esc(u.name || '') + '</span></label>';
-        }).join('') : '<p class="text-[11px] text-slate-400">مفيش حد بالاسم ده في اللي اتكلمت معاهم.</p>';
+        }).join('') : '<p class="text-[11px] text-slate-400">مفيش حد بالاسم ده في اللي اتكلمت معاهم.</p>') + hint;
     };
 
     window.ysrNoteToggleShare = function (uid, on) {

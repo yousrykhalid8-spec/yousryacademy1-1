@@ -180,6 +180,66 @@ async function chatPush(body, at) {
     return { ok: true, room, members: memberDevices.size, sent, failed, skipped };
 }
 
+/* ---------- أجهزة المدير/المشرفين ---------- */
+async function adminDeviceSet(users, at) {
+    const promoted = (await dbGet('yousry_promoted_admins', at)) || {};
+    const set = new Set(Object.keys(promoted || {}));
+    for (const uid of Object.keys(users || {})) {
+        const u = users[uid] || {};
+        if (u.isAdmin) set.add(uid);
+        for (const tk of tokensOf(u)) {
+            if (u.isAdmin) set.add(tk.device);
+        }
+    }
+    return set;
+}
+
+/* ---------- إشعار المدير بحساب جديد ---------- */
+async function newAccountNotify(body, at) {
+    const users = (await dbGet('users', at)) || {};
+    const adminDevs = await adminDeviceSet(users, at);
+    const name = String(body.name || 'طالب جديد').slice(0, 60);
+    const email = String(body.email || '').slice(0, 80);
+    const title = 'حساب جديد على منظم 👤';
+    const text = `${name} سجّل حساب جديد${email ? ' — ' + email : ''}. افتح لوحة الأدمن ووافق عليه.`;
+    let sent = 0, failed = 0;
+    for (const uid of Object.keys(users)) {
+        const u = users[uid] || {};
+        for (const tk of tokensOf(u)) {
+            if (!(adminDevs.has(tk.device) || adminDevs.has(uid) || u.isAdmin)) continue;
+            if (body.uid && tk.device === body.uid) continue;
+            const r = await sendPush(tk.token, title, text, at);
+            if (r.ok) sent++; else failed++;
+        }
+    }
+    return { ok: true, sent, failed };
+}
+
+/* ---------- إشعار المدير برسالة طالب مستنية موافقة ---------- */
+async function reviewNotify(body, at) {
+    const room = String(body.review || '').trim();
+    const msgId = String(body.msgId || '').trim();
+    if (!room || !msgId) return { ok: false, error: 'review/msgId مطلوبين' };
+    const msg = await dbGet(`yousry_rooms/${room}/pending/${msgId}`, at);
+    if (!msg) return { ok: false, error: 'الرسالة مش موجودة' };
+    if (msg.reviewPushedAt) return { ok: true, skipped: 'already' };
+    await dbPatch(`yousry_rooms/${room}/pending/${msgId}`, { reviewPushedAt: Date.now() }, at);
+    const users = (await dbGet('users', at)) || {};
+    const adminDevs = await adminDeviceSet(users, at);
+    const title = 'رسالة طالب مستنية موافقتك 💬';
+    const text = `${msg.sender || 'طالب'}: ${summaryOf(msg)}`;
+    let sent = 0, failed = 0;
+    for (const uid of Object.keys(users)) {
+        const u = users[uid] || {};
+        for (const tk of tokensOf(u)) {
+            if (!(adminDevs.has(tk.device) || adminDevs.has(uid) || u.isAdmin)) continue;
+            const r = await sendPush(tk.token, title, text, at);
+            if (r.ok) sent++; else failed++;
+        }
+    }
+    return { ok: true, sent, failed };
+}
+
 /* ---------- التذكيرات المجدولة + الإشعار العام ---------- */
 async function tick(at) {
     const now = cairoNow();
@@ -295,7 +355,10 @@ export default async function handler(req, res) {
         if (req.method === 'POST') {
             let body = req.body;
             if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-            const out = await chatPush(body || {}, at);
+            body = body || {};
+            if (body.event === 'new-account') return res.status(200).json(await newAccountNotify(body, at));
+            if (body.review) return res.status(200).json(await reviewNotify(body, at));
+            const out = await chatPush(body, at);
             return res.status(200).json(out);
         }
         return res.status(200).json({ ok: true, usage: 'POST {room,msgId} أو GET ?mode=tick' });

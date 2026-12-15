@@ -21,7 +21,11 @@
   "rewrites": [
     {
       "source": "/snap",
-      "destination": "/snap.html"
+      "destination": "/"
+    },
+    {
+      "source": "/snap.html",
+      "destination": "/"
     }
   ]
 }

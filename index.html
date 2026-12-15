@@ -3896,7 +3896,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (navDevicesTab) navDevicesTab.classList.remove('hidden');
                 if (editSocialBtn) editSocialBtn.classList.remove('hidden');
                 adminAddBox.classList.remove('hidden');
-                studentNotice.classList.add('hidden');
+                if (studentNotice) studentNotice.classList.add('hidden');
                 if (adminAddCourseBtn) adminAddCourseBtn.classList.remove('hidden');
                 if (adminClickHint) adminClickHint.classList.remove('hidden');
                 devSubtitle.textContent = '👑 بصفتك المشرف المعتمد، اضغط على أي جهاز لعرض تفاصيله الكاملة (فتح إمتى، قفل إمتى، سمع إيه، وامتحاناته ومحادثاته مع المساعد)';
@@ -3907,7 +3907,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (navDevicesTab) navDevicesTab.classList.remove('hidden');
                 if (editSocialBtn) editSocialBtn.classList.add('hidden');
                 adminAddBox.classList.add('hidden');
-                studentNotice.classList.add('hidden');
+                if (studentNotice) studentNotice.classList.add('hidden');
                 if (adminAddCourseBtn) adminAddCourseBtn.classList.add('hidden');
                 if (adminClickHint) adminClickHint.classList.remove('hidden');
                 devSubtitle.textContent = '🛡️ لوحة المشرف المساعد: متابعة حية لكل الأجهزة، مواعيد الدخول والخروج، حالة الاشتراك المجاني والمدفوع لكل طالب';
@@ -3916,7 +3916,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (navDevicesTab) navDevicesTab.classList.add('hidden');
                 if (editSocialBtn) editSocialBtn.classList.add('hidden');
                 adminAddBox.classList.add('hidden');
-                studentNotice.classList.add('hidden');
+                if (studentNotice) studentNotice.classList.add('hidden');
                 try { if (studentNotice && studentNotice.parentNode) studentNotice.parentNode.removeChild(studentNotice); } catch (e) {}
                 if (navDevicesTab && navDevicesTab.parentNode) { try { navDevicesTab.parentNode.removeChild(navDevicesTab); } catch (e) {} }
                 if (adminAddCourseBtn) adminAddCourseBtn.classList.add('hidden');

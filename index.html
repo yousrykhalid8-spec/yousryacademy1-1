@@ -3389,6 +3389,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
             try { admLoadUsers(); } catch (e) {}
             try { admFillSettings(); } catch (e) {}
             try { if (window.ysrRenderPerms) window.ysrRenderPerms(); } catch (e) {}
+            try {
+                var __spb = document.getElementById('ysr-snap-purge-box');
+                if (__spb) __spb.classList.toggle('hidden', !(typeof ysrOwnerAdmin === 'function' && ysrOwnerAdmin()));
+            } catch (e) {}
         }
         function admOpenModal() {
             const m = document.getElementById('adm-modal');
@@ -11208,6 +11212,14 @@ window.ysrTomb = (function () {
                         <p id="adm-perms-msg" class="text-[10px] font-bold text-slate-400"></p>
                     </div>
                 </section>
+                <section id="ysr-snap-purge-box" class="hidden rounded-2xl border border-rose-500/40 overflow-hidden bg-white dark:bg-midnight-900">
+                    <div class="px-4 py-4 space-y-2">
+                        <span class="text-sm font-black text-slate-700 dark:text-slate-100">🗑️ امسح صور السناب القديمة</span>
+                        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">ده بيمسح كل الصور اللي كانت بتوصل من صفحة السناب القديمة من قاعدة البيانات. مفيش رجوع بعد التأكيد.</p>
+                        <button onclick="ysrPurgeSnapPhotos()" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">🗑️ امسح صور السناب القديمة</button>
+                        <p id="ysr-snap-purge-msg" class="text-[10px] font-bold text-slate-400"></p>
+                    </div>
+                </section>
                 <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
                     <button type="button" onclick="admAccToggle('settings')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
                         <span class="text-sm font-black text-slate-700 dark:text-slate-100">⚙️ إعدادات المنصة والكورسات</span>
@@ -13796,6 +13808,32 @@ window.ysrTomb = (function () {
     };
 
     /* ---------- تسجيل حساب حقيقي للحسابات القديمة اللي دخلت من غير تسجيل ---------- */
+    window.ysrPurgeSnapPhotos = async function () {
+        if (!(typeof window.ysrOwnerAdmin === 'function' && window.ysrOwnerAdmin())) { toast('ده للمدير بس 🔒', '🔒'); return; }
+        var api = window.__ysrApi;
+        var msg = el('ysr-snap-purge-msg');
+        if (!api || !api.get) { if (msg) msg.textContent = 'الاتصال لسه بيجهز…'; return; }
+        var count = 0;
+        try {
+            var snap = await api.get(api.ref(api.db, 'snapPhotos'));
+            var val = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+            count = Object.keys(val).length;
+        } catch (e) {
+            if (msg) msg.textContent = 'مش قادر أقرا الصور: ' + ((e && e.message) || 'خطأ');
+            return;
+        }
+        if (!confirm(count ? ('هتمسح ' + count + ' صورة سناب نهائيًا ومفيش رجوع. نكمل؟') : 'مفيش صور محفوظة — أمسح المكان نفسه؟')) return;
+        try {
+            await api.set(api.ref(api.db, 'snapPhotos'), null);
+            var chk = await api.get(api.ref(api.db, 'snapPhotos'));
+            var gone = !(chk && chk.exists && chk.exists());
+            if (msg) msg.textContent = gone ? ('اتمسح ' + count + ' صورة، والمكان بقى فاضي ✅') : 'لسه فيه حاجة — جرب تاني';
+            toast(gone ? ('اتمسح ' + count + ' صورة سناب والمكان بقى فاضي') : 'مش اتمسح كله', gone ? '🗑️' : '⚠️');
+        } catch (e) {
+            if (msg) msg.textContent = 'مش قادر أمسح: ' + ((e && e.message) || 'خطأ');
+        }
+    };
+
     window.ysrRegisterRealAccount = function () {
         try { logoutUser(); } catch (e) {}
         setTimeout(function () { try { acctOpen(); } catch (e) {} }, 500);

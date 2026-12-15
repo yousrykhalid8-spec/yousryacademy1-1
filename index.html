@@ -3002,8 +3002,17 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!api) return;
             const out = {};
             try {
-                const idxSnap = await api.get(api.ref(api.db, 'yousry_room_index'));
-                const rooms = Object.keys((idxSnap && idxSnap.exists && idxSnap.exists()) ? (idxSnap.val() || {}) : {}).slice(0, 12);
+                const rooms = [];
+                try {
+                    const cur = String(localStorage.getItem('yousry_room_code_display') || 'Yousry2026').trim() || 'Yousry2026';
+                    if (rooms.indexOf(cur) === -1) rooms.push(cur);
+                } catch (e) {}
+                try {
+                    const idxSnap = await api.get(api.ref(api.db, 'yousry_room_index'));
+                    Object.keys((idxSnap && idxSnap.exists && idxSnap.exists()) ? (idxSnap.val() || {}) : {}).forEach(function (r) {
+                        if (rooms.indexOf(r) === -1 && rooms.length < 12) rooms.push(r);
+                    });
+                } catch (e) {}
                 for (const room of rooms) {
                     try {
                         const pSnap = await api.get(api.ref(api.db, 'yousry_rooms/' + room + '/presence'));
@@ -8725,7 +8734,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 }
             });
 
-            try { set(ref(rtdb, 'yousry_room_index/' + roomKey), Date.now()).catch(function () {}); } catch (e) {}
             window.syncMyPresenceToCloud();
             subscribeToPendingReviews();
             // آخر غرفة دخلها الطالب (تظهر للمشرف في لوحة الحسابات)

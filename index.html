@@ -11434,7 +11434,7 @@ window.ysrTomb = (function () {
                         </div>
                         <div id="ysr-note-share-box" class="hidden space-y-2">
                             <div id="ysr-note-share-chosen" class="flex flex-wrap gap-1.5"></div>
-                            <input id="ysr-note-share-search" oninput="ysrRenderSharePicker()" type="text" autocomplete="off" placeholder="اكتب اسم اللي عايز تشارك معاه..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                            <input id="ysr-note-share-search" oninput="ysrRenderSharePicker()" type="text" autocomplete="off" placeholder="دوّر في اللي اتكلمت معاهم..."  class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
                             <div id="ysr-note-share-list" class="max-h-40 overflow-y-auto space-y-1"></div>
                         </div>
                     </div>
@@ -14151,6 +14151,7 @@ window.ysrTomb = (function () {
 
     window.ysrNoteNew = function () {
         fillNoteSubjects();
+        ysrContactsCache = null;
         ysrNoteDraft = { id: '', subject: 'كيمياء', text: '', files: [], visibility: 'private', sharedWith: [], oldSharedWith: [], createdAt: 0 };
         var t = el('ysr-note-title'); if (t) t.textContent = '📝 ملاحظة جديدة';
         var sub = el('ysr-note-subject'); if (sub) sub.value = 'كيمياء';
@@ -14168,6 +14169,7 @@ window.ysrTomb = (function () {
         var n = (ysrNotesState.notes || {})[id];
         if (!n) return;
         fillNoteSubjects();
+        ysrContactsCache = null;
         ysrNoteDraft = {
             id: id, subject: n.subject || 'أخرى', text: n.text || '',
             files: Array.isArray(n.files) ? n.files.slice() : [],
@@ -14234,6 +14236,32 @@ window.ysrTomb = (function () {
         if (ysrNoteDraft.visibility === 'shared') window.ysrRenderSharePicker();
     };
 
+    var ysrContactsCache = null;
+    async function noteContacts() {
+        if (ysrContactsCache) return ysrContactsCache;
+        var api = window.__ysrApi;
+        if (!api) return [];
+        var room = 'Yousry2026';
+        try { room = String(localStorage.getItem('yousry_room_code_display') || 'Yousry2026').trim() || 'Yousry2026'; } catch (e) {}
+        var me = noteUid();
+        var map = {};
+        try {
+            var snap = await api.get(api.ref(api.db, 'yousry_rooms/' + room + '/messages'));
+            var val = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+            Object.keys(val).forEach(function (k) {
+                var m = val[k] || {};
+                var uid = String(m.accountUid || '');
+                if (!uid || /^DEV-/i.test(uid) || uid === me) return;
+                var nm = String(m.sender || m.accountName || '').trim();
+                if (!nm) return;
+                var prev = map[uid];
+                if (!prev || (m.timestamp || 0) > prev.at) map[uid] = { uid: uid, name: nm, at: m.timestamp || 0 };
+            });
+        } catch (e) {}
+        ysrContactsCache = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.at - a.at; });
+        return ysrContactsCache;
+    }
+
     async function noteLoadUsers() {
         if (ysrNoteUsers) return ysrNoteUsers;
         var api = window.__ysrApi, uid = noteUid();
@@ -14260,21 +14288,21 @@ window.ysrTomb = (function () {
             }).join('') : '<span class="text-[10px] font-bold text-slate-400">لسه مختارتش حد.</span>';
         }
         var q = String((el('ysr-note-share-search') || {}).value || '').trim().toLowerCase();
-        if (q.length < 2) {
-            box.innerHTML = '<p class="text-[11px] text-slate-400">اكتب أول حرفين من اسم اللي عايز تشارك معاه.</p>';
+        var contacts = await noteContacts();
+        if (!contacts.length) {
+            box.innerHTML = '<p class="text-[11px] text-slate-400">لسه مفيش حد اتكلمت معاه في الغرفة — أول ما تتكلم مع حد هيظهر هنا.</p>';
             return;
         }
-        var users = await noteLoadUsers();
         var chosen = {};
         picked.forEach(function (s) { chosen[s.uid] = true; });
-        var rows = users.filter(function (u) {
-            return String(u.name || '').toLowerCase().indexOf(q) !== -1;
-        }).slice(0, 6);
+        var rows = contacts.filter(function (u) {
+            return !q || String(u.name || '').toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 12);
         box.innerHTML = rows.length ? rows.map(function (u) {
             return '<label class="flex items-center gap-2 p-2 rounded-lg bg-slate-100 dark:bg-midnight-800 cursor-pointer">' +
                 '<input type="checkbox" class="accent-brand-600" ' + (chosen[u.uid] ? 'checked' : '') + ' onchange="ysrNoteToggleShare(\'' + esc(u.uid) + '\',this.checked);window.ysrRenderSharePicker();">' +
                 '<span class="text-[11px] font-black truncate">' + esc(u.name || '') + '</span></label>';
-        }).join('') : '<p class="text-[11px] text-slate-400">مفيش حد بالاسم ده.</p>';
+        }).join('') : '<p class="text-[11px] text-slate-400">مفيش حد بالاسم ده في اللي اتكلمت معاهم.</p>';
     };
 
     window.ysrNoteToggleShare = function (uid, on) {

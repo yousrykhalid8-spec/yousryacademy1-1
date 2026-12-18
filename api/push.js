@@ -240,6 +240,97 @@ async function reviewNotify(body, at) {
     return { ok: true, sent, failed };
 }
 
+/* ---------- إشعار صاحب المنصة لما يحصل خطأ ---------- */
+const KIND_AR = {
+    script: 'خطأ في الصفحة',
+    promise: 'خطأ غير متوقع',
+    db: 'كتابة في الداتابيز',
+    login: 'دخول',
+    signup: 'تسجيل حساب',
+    upload: 'صورة أو ملف',
+    server: 'السيرفر',
+    other: 'حاجة تانية'
+};
+
+// حد بسيط لكل آي بي (كل نسخة من الدالة عندها الذاكرة دي لوحدها)
+const rlHits = new Map();
+function rateLimited(ip) {
+    const now = Date.now();
+    const arr = (rlHits.get(ip) || []).filter((t) => now - t < 60000);
+    arr.push(now);
+    rlHits.set(ip, arr);
+    if (rlHits.size > 500) {
+        for (const k of rlHits.keys()) {
+            const v = rlHits.get(k) || [];
+            if (!v.length || now - v[v.length - 1] > 300000) rlHits.delete(k);
+        }
+    }
+    return arr.length > 60;
+}
+
+async function errorReport(body, at) {
+    const kind = String(body.kind || 'other').slice(0, 20);
+    const msg = String(body.msg || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!msg) return { ok: false, error: 'msg مطلوب' };
+    const at0 = Number(body.at) || Date.now();
+    if (Math.abs(Date.now() - at0) > 6 * 3600 * 1000) return { ok: true, skipped: 'old' };
+
+    const page = String(body.page || '').slice(0, 20);
+    const file = String(body.file || '').slice(0, 120);
+    const line = Number(body.line) || 0;
+    const dev = String(body.dev || '').slice(0, 40);
+    const uid = String(body.uid || '').slice(0, 60);
+    const name = String(body.name || '').slice(0, 40);
+    const build = String(body.build || '').slice(0, 20);
+
+    const key = crypto.createHash('sha1').update([kind, msg, file, line].join('|')).digest('hex').slice(0, 20);
+    const path = `errors/${key}`;
+    let cur = {};
+    try { cur = (await dbGet(path, at)) || {}; } catch (e) { cur = {}; }
+    const count = (Number(cur.count) || 0) + 1;
+    await dbPatch(path, {
+        kind, msg, page, file, line, dev, uid, name, build, count,
+        firstAt: Number(cur.firstAt) || Date.now(),
+        lastAt: Date.now()
+    }, at);
+
+    // الإشعار: مرة كل دقيقتين بالكتير، عشان الخطأ المتكرر مايغرقش الموبايل
+    let pushed = false;
+    try {
+        const settings = (await dbGet('settings/platform', at)) || {};
+        const last = Number(settings.lastErrorPushAt) || 0;
+        if (Date.now() - last > 120000) {
+            const users = (await dbGet('users', at)) || {};
+            const adminDevs = await adminDeviceSet(users, at);
+            const title = 'خطأ على المنصة 🐞';
+            const text = `${KIND_AR[kind] || kind}: ${msg.slice(0, 120)}${count > 1 ? ` (×${count})` : ''}`;
+            for (const u of Object.keys(users)) {
+                const usr = users[u] || {};
+                for (const tk of tokensOf(usr)) {
+                    if (!(adminDevs.has(tk.device) || adminDevs.has(u) || usr.isAdmin)) continue;
+                    const r = await sendPush(tk.token, title, text, at);
+                    if (r.ok) pushed = true;
+                }
+            }
+            if (pushed) await dbPatch('settings/platform', { lastErrorPushAt: Date.now() }, at);
+        }
+    } catch (e) {}
+
+    // السجل مايكبرش: نحتفظ بأحدث 120 نوع خطأ
+    try {
+        const all = (await dbGet('errors', at)) || {};
+        const ids = Object.keys(all);
+        if (ids.length > 120) {
+            ids.sort((a, b) => (Number(all[a].lastAt) || 0) - (Number(all[b].lastAt) || 0));
+            for (const old of ids.slice(0, ids.length - 120)) {
+                try { await dbPut(`errors/${old}`, null, at); } catch (e) {}
+            }
+        }
+    } catch (e) {}
+
+    return { ok: true, count, pushed };
+}
+
 /* ---------- التذكيرات المجدولة + الإشعار العام ---------- */
 async function tick(at) {
     const now = cairoNow();
@@ -339,6 +430,9 @@ export default async function handler(req, res) {
     try {
         const mode = String((req.query && req.query.mode) || '').toLowerCase();
         const sa = serviceAccount();
+        const origin = String((req.headers && (req.headers.origin || req.headers.referer)) || '');
+        const sameSite = !origin || /yousryacademy1-1\.vercel\.app|localhost|127\.0\.0\.1/.test(origin);
+        const ip = String((req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '').split(',')[0].trim();
 
         if (req.method === 'GET' && mode === 'ping') {
             return res.status(200).json({ ok: true, hasKey: !!sa, project: PROJECT });
@@ -356,12 +450,17 @@ export default async function handler(req, res) {
             let body = req.body;
             if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
             body = body || {};
+            if (body.event === 'error') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                return res.status(200).json(await errorReport(body, at));
+            }
             if (body.event === 'new-account') return res.status(200).json(await newAccountNotify(body, at));
             if (body.review) return res.status(200).json(await reviewNotify(body, at));
             const out = await chatPush(body, at);
             return res.status(200).json(out);
         }
-        return res.status(200).json({ ok: true, usage: 'POST {room,msgId} أو GET ?mode=tick' });
+        return res.status(200).json({ ok: true, usage: 'POST {room,msgId} | {event:new-account} | {event:error} | GET ?mode=tick' });
     } catch (e) {
         return res.status(200).json({ ok: false, error: String((e && e.message) || e).slice(0, 300) });
     }

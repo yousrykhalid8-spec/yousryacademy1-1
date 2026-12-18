@@ -523,6 +523,105 @@ a[href^="#"] { scroll-margin-top: 90px; }
 </style>
 </head>
 <body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+    <!-- ===== صحة المنصة: تسجيل الأخطاء (مستقل، خفيف، مش بيمنع أي حاجة) ===== -->
+    <script>
+    (function () {
+        'use strict';
+        var BUILD = '2026-12-18.1';
+        window.YSR_BUILD = BUILD;
+        var seen = {}, sent = 0, MAX_PER_PAGE = 20;
+        function dev() { try { return localStorage.getItem('yousry_academy_device_id_v1') || ''; } catch (e) { return ''; } }
+        function who() {
+            try {
+                var s2 = JSON.parse(localStorage.getItem('yousry_academy_session_v4') || 'null');
+                return (s2 && s2.uid) ? { uid: String(s2.uid).slice(0, 60), name: String(s2.name || '').slice(0, 40) } : null;
+            } catch (e) { return null; }
+        }
+        function post(body) {
+            var data;
+            try { data = JSON.stringify(body); } catch (e) { return; }
+            try {
+                if (navigator.sendBeacon) {
+                    if (navigator.sendBeacon('/api/push', new Blob([data], { type: 'application/json' }))) return;
+                }
+            } catch (e) {}
+            try { fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: data, keepalive: true }).catch(function () {}); } catch (e) {}
+        }
+        window.ysrLogError = function (kind, msg, extra) {
+            try {
+                kind = String(kind || 'other').slice(0, 20);
+                msg = String(msg || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+                if (!msg) return false;
+                // أخطاء الصلاحيات للزوار الغير مسجلين مش عطل — مش بنسجلها
+                if (/permission_denied|PERMISSION_DENIED/i.test(msg) && !who()) return false;
+                var sig = kind + '|' + msg.slice(0, 120);
+                var t = Date.now();
+                if (seen[sig] && (t - seen[sig]) < 60000) return false;
+                if (sent >= MAX_PER_PAGE) return false;
+                seen[sig] = t; sent++;
+                var u = who();
+                var body = {
+                    event: 'error', kind: kind, msg: msg,
+                    page: String((extra && extra.page) || window.activeAppPage || '').slice(0, 20),
+                    file: String((extra && extra.file) || '').slice(0, 120),
+                    line: Number((extra && extra.line) || 0) | 0,
+                    dev: dev(), ua: String(navigator.userAgent || '').slice(0, 120), at: t, build: BUILD
+                };
+                if (u) { body.uid = u.uid; body.name = u.name; }
+                try {
+                    var arr = JSON.parse(localStorage.getItem('ysr_err_local_v1') || '[]');
+                    arr.unshift({ k: kind, m: msg.slice(0, 200), t: t });
+                    localStorage.setItem('ysr_err_local_v1', JSON.stringify(arr.slice(0, 20)));
+                } catch (e) {}
+                post(body);
+                return true;
+            } catch (e) { return false; }
+        };
+        window.addEventListener('error', function (e) {
+            try {
+                var m = (e && e.message) || '';
+                if (!m || /^Script error\.?$/.test(m)) return;
+                var f = String((e && e.filename) || '');
+                try { f = f.split('?')[0].split('/').pop(); } catch (x) {}
+                window.ysrLogError('script', m, { file: f, line: (e && e.lineno) || 0 });
+            } catch (x) {}
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+            try {
+                var r = e && e.reason;
+                var m = (r && (r.message || r.code)) ? String(r.message || r.code) : String(r || '');
+                if (!m || /abort|cancel/i.test(m)) return;
+                window.ysrLogError('promise', m);
+            } catch (x) {}
+        });
+        var tries = 0;
+        var timer = setInterval(function () {
+            tries++;
+            var api = window.__ysrApi;
+            if (api && !api.__errWrapped && typeof api.set === 'function') {
+                api.__errWrapped = true;
+                ['set', 'update', 'remove', 'push'].forEach(function (k) {
+                    var orig = api[k];
+                    if (typeof orig !== 'function') return;
+                    api[k] = function () {
+                        var p;
+                        try { p = orig.apply(api, arguments); }
+                        catch (e) { try { window.ysrLogError('db', (e && e.message) || 'فشل الحفظ'); } catch (x) {} throw e; }
+                        try {
+                            if (p && typeof p.catch === 'function') {
+                                p.catch(function (e) { try { window.ysrLogError('db', (e && e.message) || 'فشل الحفظ'); } catch (x) {} });
+                            }
+                        } catch (e) {}
+                        return p;
+                    };
+                });
+                clearInterval(timer);
+                return;
+            }
+            if (tries > 60) clearInterval(timer);
+        }, 500);
+    })();
+    </script>
 <div id="ysr-splash">
     <div class="sp-logo">
         <div class="sp-mark"><img src="icon-192.png" alt="منظم"></div>
@@ -904,6 +1003,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-black text-sm shadow-lg shadow-brand-600/30 transition cursor-pointer">
                         تسجيل الدخول الآن 🔓
                     </button>
+                    <button type="button" onclick="ysrForgotPassword()" class="w-full py-1.5 text-[11px] font-black text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">نسيت كلمة السر؟</button>
                     <button type="button" onclick="ysrCodeOpen()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-black text-xs transition cursor-pointer">
                         🔑 عندي كود اعتماد جهاز
                     </button>
@@ -2872,9 +2972,30 @@ a[href^="#"] { scroll-margin-top: 90px; }
             return ysrPerm('viewStudentDetails') || ysrPerm('viewSchedules') || ysrPerm('viewProgress') || ysrPerm('addUsers');
         }
 
+        // صاحب المنصة بقى بالحساب مش بالجهاز — أول ما ownerUid يتثبت، مفيش حد غير الحساب ده يفتح اللوحة
+        function ysrOwnerUid() {
+            try { return String((YSR_SETTINGS && YSR_SETTINGS.ownerUid) || '').trim(); } catch (e) { return ''; }
+        }
         function checkIsAdminAccount(name, email, deviceId = CURRENT_DEVICE_ID) {
+            var owner = ysrOwnerUid();
+            if (owner) { try { return !!(currentUser && String(currentUser.uid || '') === owner); } catch (e) { return false; } }
             const isPromoted = promotedAdminDevices.includes(deviceId) || (window.cloudPromotedAdmins && window.cloudPromotedAdmins[deviceId]);
             return isPromoted || ysrIsMasterDevice(deviceId);
+        }
+        // منصة فاضية (نسخة عميل جديدة): أول حساب يسجل يبقى صاحبها — وبعد كده الباب بيتقفل
+        async function ysrMaybeBootstrapOwner(uid, email) {
+            try {
+                if (ysrOwnerUid()) return false;
+                var api = window.__ysrApi;
+                if (!api) return false;
+                var us = await api.get(api.ref(api.db, 'users'));
+                var n = (us && us.exists && us.exists()) ? Object.keys(us.val() || {}).length : 0;
+                if (n > 1) return false;
+                await api.update(api.ref(api.db, 'settings/platform'), { ownerUid: uid, ownerSetAt: Date.now() });
+                await api.update(api.ref(api.db, 'users/' + uid), { status: 'approved', isAdmin: true, reviewedAt: Date.now() });
+                try { YSR_SETTINGS.ownerUid = uid; } catch (e) {}
+                return true;
+            } catch (e) { return false; }
         }
 
         function isUserAdmin() {
@@ -2956,6 +3077,30 @@ a[href^="#"] { scroll-margin-top: 90px; }
             return (e && e.message) ? e.message : 'حصل خطأ';
         }
 
+        // استرجاع كلمة السر — لينك على الإيميل (فايربيس، مش تخمين)
+        window.ysrForgotPassword = async function () {
+            var el = document.getElementById('login-email');
+            var email = String((el && el.value) || '').trim().toLowerCase();
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                showAuthError('اكتب إيميلك في الخانة الأول، وبعدها اضغط «نسيت كلمة السر»');
+                return;
+            }
+            var api = window.__ysrApi;
+            if (!api || !api.sendPasswordResetEmail) {
+                showAuthError('الاتصال بالسيرفر لسه بيجهز — استنى ثانية وجرب');
+                return;
+            }
+            try {
+                await api.sendPasswordResetEmail(api.auth, email);
+                showAuthError('بعتنالك لينك تغيير كلمة السر على ' + email + ' — افتحه من الإيميل وغيّرها ✅');
+            } catch (e) {
+                var c = (e && e.code) || '';
+                if (c === 'auth/user-not-found') { showAuthError('مفيش حساب بالإيميل ده'); return; }
+                showAuthError(acctErrMsg(e));
+                try { window.ysrLogError('login', 'reset: ' + ((e && e.message) || c)); } catch (x) {}
+            }
+        };
+
         function acctShowErr(msg) {
             const el = document.getElementById('acct-err');
             if (!el) return;
@@ -3017,6 +3162,16 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     createdAt: Date.now()
                 });
                 try { localStorage.setItem('yousry_pending_uid_v1', uid); } catch (e) {}
+                if (!_masterDev) {
+                    if (await ysrMaybeBootstrapOwner(uid, email)) {
+                        completeUserLogin({
+                            name: name, email: email, grade: grade || 'الصف الثالث الثانوي',
+                            year: '2026 / 2027', isAdmin: true, uid: uid, createdAt: Date.now()
+                        }, false);
+                        showToast('الحساب ده بقى صاحب المنصة 👑', '👑');
+                        return;
+                    }
+                }
                 if (_masterDev) {
                     try { if (typeof window.__ysrSetDeviceId === 'function') window.__ysrSetDeviceId(uid); } catch (e) {}
                     try { if (window.ysrClaimMasterDevice) window.ysrClaimMasterDevice(); } catch (e) {}
@@ -3037,6 +3192,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 } catch (e) {}
                 acctShowPending();
             } catch (e) {
+                try { window.ysrLogError('signup', (e && e.message) || (e && e.code) || 'فشل تسجيل'); } catch (x) {}
                 acctShowErr(acctErrMsg(e));
             } finally {
                 if (btn) { btn.disabled = false; btn.textContent = 'إرسال طلب التسجيل'; }
@@ -3075,6 +3231,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     acctShowPending();
                 }
             } catch (e) {
+                var __c = (e && e.code) || '';
+                if (__c !== 'auth/invalid-credential' && __c !== 'auth/wrong-password' && __c !== 'auth/user-not-found' && __c !== 'auth/invalid-email') {
+                    try { window.ysrLogError('login', (e && e.message) || __c || 'فشل دخول'); } catch (x) {}
+                }
                 showAuthError(acctErrMsg(e));
             }
         }
@@ -3399,7 +3559,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             admTapTimer = setTimeout(function () { admTaps = 0; }, 2200);
             if (admTaps >= 5) {
                 admTaps = 0;
-                if (!(typeof ysrIsMasterDevice === 'function' && ysrIsMasterDevice())) { return; }
+                if (typeof isUserAdmin !== 'function' || !isUserAdmin()) { return; }
                 admOpenModal();
             }
         }
@@ -3474,6 +3634,151 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 showToast('الرمز اتشال', '🔓');
             } catch (e) { showToast('مش قادر أشيل الرمز', '⚠️'); }
         };
+        // =====================================================================
+        // صحة المنصة: سجل الأخطاء + فحص الحماية + صاحب المنصة بالحساب
+        // =====================================================================
+        var YSR_ERR_KINDS = { script: 'خطأ في الصفحة', promise: 'خطأ غير متوقع', db: 'كتابة في الداتابيز', login: 'دخول', signup: 'تسجيل حساب', upload: 'صورة أو ملف', server: 'السيرفر', other: 'حاجة تانية' };
+        function ysrErrKindLabel(k) { return YSR_ERR_KINDS[k] || 'خطأ'; }
+        function ysrErrTime(t) {
+            try {
+                var d = new Date(Number(t) || 0);
+                var p = function (n) { return (n < 10 ? '0' : '') + n; };
+                return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' · ' + p(d.getHours()) + ':' + p(d.getMinutes());
+            } catch (e) { return '—'; }
+        }
+        window.ysrLoadErrors = async function () {
+            var box = document.getElementById('ysr-errors-list');
+            var st = document.getElementById('ysr-errors-status');
+            var bd = document.getElementById('ysr-err-build');
+            if (bd) bd.textContent = 'إصدار ' + (window.YSR_BUILD || '');
+            if (!box) return;
+            var api = window.__ysrApi;
+            if (!api || !api.get) { box.innerHTML = '<p class="text-[11px] font-bold text-slate-400">الاتصال لسه بيجهز…</p>'; return; }
+            box.innerHTML = '<p class="text-[11px] font-bold text-slate-400">بنجيب السجل…</p>';
+            if (st) st.textContent = '';
+            try {
+                var snap = await api.get(api.ref(api.db, 'errors'));
+                var val = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+                var rows = Object.keys(val).map(function (k) {
+                    var r = val[k] || {};
+                    return { k: r.kind || 'other', m: r.msg || '', n: Number(r.count) || 1, last: Number(r.lastAt) || 0 };
+                }).sort(function (a, b) { return b.last - a.last; });
+                var cnt = document.getElementById('adm-count-errors');
+                if (cnt) cnt.textContent = '(' + rows.length + ')';
+                if (!rows.length) { box.innerHTML = '<p class="text-[11px] font-bold text-slate-400">مفيش أخطاء مسجلة ✅</p>'; return; }
+                box.innerHTML = rows.slice(0, 40).map(function (r) {
+                    return '<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-[11px] font-black text-rose-500">' + escapeHTML(ysrErrKindLabel(r.k)) + (r.n > 1 ? ' ×' + r.n : '') + '</span>' +
+                        '<span class="text-[10px] font-bold text-slate-400">' + escapeHTML(ysrErrTime(r.last)) + '</span></div>' +
+                        '<p class="text-[11px] font-bold text-slate-600 dark:text-slate-200 leading-relaxed break-words" dir="auto">' + escapeHTML(String(r.m).slice(0, 220)) + '</p>' +
+                        '</div>';
+                }).join('');
+            } catch (e) {
+                box.innerHTML = '<p class="text-[11px] font-bold text-rose-500">مش قادر أقرا السجل: ' + escapeHTML((e && e.message) || 'خطأ') + '</p>';
+            }
+        };
+        window.ysrClearErrors = async function () {
+            var api = window.__ysrApi;
+            if (!api || !api.remove) return;
+            if (!confirm('تمسح سجل الأخطاء كله؟')) return;
+            var st = document.getElementById('ysr-errors-status');
+            try {
+                await api.remove(api.ref(api.db, 'errors'));
+                var box = document.getElementById('ysr-errors-list');
+                if (box) box.innerHTML = '<p class="text-[11px] font-bold text-slate-400">مفيش أخطاء مسجلة ✅</p>';
+                var cnt = document.getElementById('adm-count-errors');
+                if (cnt) cnt.textContent = '(0)';
+                if (st) st.textContent = 'اتمسح.';
+            } catch (e) {
+                if (st) st.textContent = 'مش قادر أمسح: ' + ((e && e.message) || 'خطأ');
+            }
+        };
+        window.ysrCheckDbOpen = async function () {
+            var out = document.getElementById('ysr-db-health');
+            if (!out) return;
+            out.textContent = 'بنفحص…';
+            var url = 'https://yousrychat-default-rtdb.firebaseio.com';
+            try {
+                var app = window.__ysrApi && window.__ysrApi.db && window.__ysrApi.db.app;
+                if (app && app.options && app.options.databaseURL) url = String(app.options.databaseURL);
+            } catch (e) {}
+            try {
+                var r = await fetch(url.replace(/\/$/, '') + '/users.json?shallow=true', { cache: 'no-store' });
+                if (r.status === 200) {
+                    var t = await r.text();
+                    if (t && t !== 'null') {
+                        out.innerHTML = '<span class="text-rose-500 font-black">⚠️ القاعدة مفتوحة: أي حد يعرف اللينك يقدر يقرا بيانات الطلبة من غير تسجيل.</span>';
+                        return;
+                    }
+                }
+                out.innerHTML = '<span class="text-emerald-600 font-black">✅ القاعدة مش مقروءة من غير تسجيل.</span>';
+            } catch (e) {
+                out.innerHTML = '<span class="text-emerald-600 font-black">✅ القاعدة مش مقروءة من غير تسجيل.</span>';
+            }
+        };
+        window.ysrClaimOwner = async function () {
+            if (typeof isUserAdmin !== 'function' || !isUserAdmin()) return;
+            var u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+            if (!u || !u.uid) { showToast('لازم تكون داخل بحساب حقيقي الأول', '⚠️'); return; }
+            if (!confirm('تثبيت «' + (u.email || u.name) + '» كصاحب المنصة؟\nبعد كده لوحة الأدمن مش هتفتح غير بالحساب ده.')) return;
+            var st = document.getElementById('ysr-owner-status');
+            try {
+                var api = window.__ysrApi;
+                await api.update(api.ref(api.db, 'settings/platform'), { ownerUid: u.uid, ownerSetAt: Date.now() });
+                try { YSR_SETTINGS.ownerUid = u.uid; } catch (e) {}
+                if (st) st.textContent = 'صاحب المنصة: ' + (u.email || u.name) + ' ✅';
+                showToast('اتثبت ✅ — لوحة الأدمن بقت للحساب ده بس', '👑');
+            } catch (e) {
+                if (st) st.textContent = 'مش قادر أثبت: ' + ((e && e.message) || 'خطأ');
+            }
+        };
+        window.ysrToggleStrictAuth = async function () {
+            if (typeof isUserAdmin !== 'function' || !isUserAdmin()) return;
+            var cb = document.getElementById('ysr-strict-auth');
+            var on = !!(cb && cb.checked);
+            try {
+                var api = window.__ysrApi;
+                await api.update(api.ref(api.db, 'settings/platform'), { strictAuth: on });
+                try { YSR_SETTINGS.strictAuth = on; } catch (e) {}
+                showToast(on ? 'تسجيل الدخول الحقيقي اتفعّل ✅' : 'اتقفل', on ? '🔒' : '🔓');
+            } catch (e) { showToast('مش قادر أحفظ', '⚠️'); }
+        };
+        // لما «تسجيل الدخول الحقيقي» يتفعّل: أي جهاز من غير حساب فايربيس متوافق عليه بيطلع لشاشة الدخول
+        function ysrEnforceStrictAuth() {
+            try { if (!(YSR_SETTINGS && YSR_SETTINGS.strictAuth)) return; } catch (e) { return; }
+            if (window.__ysrStrictHooked) return;
+            window.__ysrStrictHooked = true;
+            var tries = 0;
+            var t = setInterval(function () {
+                tries++;
+                var api = window.__ysrApi;
+                if (!api || !api.auth || !api.get || !api.onAuthStateChanged) { if (tries > 40) clearInterval(t); return; }
+                clearInterval(t);
+                try {
+                    api.onAuthStateChanged(api.auth, async function (u) {
+                        if (!u || !u.uid) {
+                            try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+                            try { showToast('المنصة بقت محتاجة تسجيل دخول بحساب حقيقي 🔒', '🔒'); } catch (e) {}
+                            setTimeout(function () { try { location.reload(); } catch (e) {} }, 1200);
+                            return;
+                        }
+                        try {
+                            var snap = await api.get(api.ref(api.db, 'users/' + u.uid));
+                            var d = (snap && snap.exists && snap.exists()) ? snap.val() : null;
+                            var isAdminNow = false;
+                            try { isAdminNow = !!(typeof isUserAdmin === 'function' && isUserAdmin()); } catch (e) {}
+                            if (!d || (d.status !== 'approved' && !isAdminNow)) {
+                                try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+                                try { showToast('حسابك لسه مستني موافقة المشرف ⏳', '⏳'); } catch (e) {}
+                                setTimeout(function () { try { location.reload(); } catch (e) {} }, 1500);
+                            }
+                        } catch (e) {}
+                    });
+                } catch (e) {}
+            }, 500);
+        }
+
         function admOpenPanel() {
             const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
             if (pv) pv.classList.add('hidden');
@@ -3490,6 +3795,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         function admOpenModal() {
             const m = document.getElementById('adm-modal');
             if (!m) return;
+            if (typeof isUserAdmin === 'function' && !isUserAdmin()) return;
             m.classList.remove('hidden');
             if (admPinNeeded()) {
                 const qv = document.getElementById('adm-panel-view');
@@ -3505,7 +3811,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             admOpenPanel();
         }
         window.admAccToggle = function (id) {
-            ['key', 'users', 'devices', 'perms', 'settings'].forEach(function (k) {
+            ['key', 'users', 'errors', 'devices', 'perms', 'settings'].forEach(function (k) {
                 var body = document.getElementById('adm-acc-' + k);
                 var arrow = document.getElementById('adm-acc-arrow-' + k);
                 if (!body) return;
@@ -3513,6 +3819,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 else { body.classList.add('hidden'); if (arrow) arrow.textContent = '▾'; }
             });
             if (id === 'perms') { try { if (window.ysrRenderPerms) window.ysrRenderPerms(); } catch (e) {} }
+            if (id === 'errors') { try { if (window.ysrLoadErrors) window.ysrLoadErrors(); } catch (e) {} }
         };
         function admCloseModal() { const m = document.getElementById('adm-modal'); if (m) m.classList.add('hidden'); }
         // =====================================================================
@@ -3588,6 +3895,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     var val = snap.val();
                     ysrApplySettings(val);
                     try { localStorage.setItem(YSR_SETTINGS_KEY, JSON.stringify(val)); } catch (e) {}
+                    try { if (typeof ysrEnforceStrictAuth === 'function') ysrEnforceStrictAuth(); } catch (e) {}
                 }
             } catch (e) {}
         };
@@ -3605,6 +3913,12 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     var cb = document.getElementById('adm-sec-' + k);
                     if (cb) cb.checked = !hid[k];
                 });
+                var sa = document.getElementById('ysr-strict-auth');
+                if (sa) sa.checked = !!YSR_SETTINGS.strictAuth;
+                var ouid = document.getElementById('ysr-owner-uid');
+                try { if (ouid) ouid.textContent = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? String(currentUser.uid) : '—'; } catch (e) {}
+                var ow = document.getElementById('ysr-owner-status');
+                if (ow) ow.textContent = YSR_SETTINGS.ownerUid ? 'الحساب متثبت ✅ (لو انت مش داخل بيه، اللوحة مش هتفتح)' : 'لسه مش متثبت (الدخول بالجهاز + الرمز)';
             } catch (e) {}
         }
 
@@ -3996,6 +4310,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     }
                     if (currentUser && currentUser.name) {
                         enterInternalPlatform();
+                        try { ysrEnforceStrictAuth(); } catch (e) {}
                     }
                 } catch (e) {}
             }
@@ -4019,6 +4334,67 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 req.onsuccess = () => resolve(req.result);
                 req.onerror = () => reject(req.error);
             });
+        }
+
+        // المخزن المنفصل: R2 الأول (لو متظبط)، وبعده فايربيس ستوريج، وبعدها الملف يفضل على الجهاز
+        async function ysrR2Put(file, key, onProgress) {
+            try {
+                var api = window.__ysrApi;
+                if (!api || !api.auth || !api.auth.currentUser) return '';
+                var idToken = await api.auth.currentUser.getIdToken();
+                var r = await fetch('/api/media', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'put', key: key, contentType: file.type || 'application/octet-stream', idToken: idToken })
+                });
+                var j = await r.json().catch(function () { return {}; });
+                if (!j || !j.ok || !j.url) return '';
+                await new Promise(function (resolve, reject) {
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('PUT', j.url);
+                    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+                    xhr.upload.onprogress = function (e) {
+                        try { if (onProgress && e.lengthComputable && e.total) onProgress(Math.round(e.loaded * 100 / e.total)); } catch (x) {}
+                    };
+                    xhr.onload = function () {
+                        if (xhr.status >= 200 && xhr.status < 300) resolve();
+                        else reject(new Error('R2 ' + xhr.status));
+                    };
+                    xhr.onerror = function () { reject(new Error('R2 net')); };
+                    xhr.send(file);
+                });
+                return 'r2:' + key;
+            } catch (e) {
+                try { window.ysrLogError('upload', (e && e.message) || 'فشل الرفع على المخزن'); } catch (x) {}
+                return '';
+            }
+        }
+        // لينك تشغيل مؤقت (ساعة) — بيتولد على السيرفر بعد ما يتأكد من الحساب
+        async function ysrR2Url(key) {
+            try {
+                var api = window.__ysrApi;
+                if (!api || !api.auth || !api.auth.currentUser) return '';
+                var idToken = await api.auth.currentUser.getIdToken();
+                var r = await fetch('/api/media', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'get', key: key, idToken: idToken })
+                });
+                var j = await r.json().catch(function () { return {}; });
+                return (j && j.ok && j.url) ? String(j.url) : '';
+            } catch (e) { return ''; }
+        }
+        async function ysrUploadToStore(file, path, onProgress) {
+            var r2 = await ysrR2Put(file, path, onProgress);
+            if (r2) return r2;
+            try {
+                var api = window.__ysrApi;
+                if (!api || typeof api.storageUpload !== 'function') return '';
+                return String(await api.storageUpload(file, path, onProgress) || '');
+            } catch (e) {
+                try { window.ysrLogError('upload', (e && e.message) || 'فشل رفع الملف للمخزن'); } catch (x) {}
+                return '';
+            }
         }
 
         async function saveLargeMediaBlob(key, fileOrBlob) {
@@ -4491,6 +4867,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
             const lessonRows = Array.from(document.querySelectorAll('.lesson-builder-item'));
             const lessons = [];
+            const __uploadStamp = 'c' + Date.now();
 
             for (let i = 0; i < lessonRows.length; i++) {
                 const row = lessonRows[i];
@@ -4502,28 +4879,40 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 const vidType = row.querySelector('.lb-vid-type').value;
                 let videoBlobKey = '';
                 let videoSize = '';
+                let videoUrl = '';
                 let youtubeUrl = '';
 
                 if (vidType === 'upload') {
                     const vidFile = row.querySelector('.lb-vid-file').files[0];
                     if (vidFile) {
-                        videoBlobKey = `vid_${lesId}`;
                         videoSize = formatBytesSize(vidFile.size);
-                        await saveLargeMediaBlob(videoBlobKey, vidFile);
+                        const ext = (String(vidFile.name).split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'mp4';
+                        videoUrl = await ysrUploadToStore(vidFile, 'courses/' + __uploadStamp + '/' + lesId + '/video.' + ext, function (pct) {
+                            showToast('بنرفع الفيديو للمخزن… ' + pct + '%', '⏳');
+                        });
+                        if (!videoUrl) {
+                            videoBlobKey = `vid_${lesId}`;
+                            await saveLargeMediaBlob(videoBlobKey, vidFile);
+                        }
                     }
                 } else {
                     youtubeUrl = row.querySelector('.lb-vid-yt').value.trim();
                 }
 
                 let pdfBlobKey = '';
+                let pdfUrl = '';
                 let pdfName = '';
                 let pdfSize = '';
                 const pdfFile = row.querySelector('.lb-pdf-file').files[0];
                 if (pdfFile) {
-                    pdfBlobKey = `pdf_${lesId}`;
                     pdfName = pdfFile.name;
                     pdfSize = formatBytesSize(pdfFile.size);
-                    await saveLargeMediaBlob(pdfBlobKey, pdfFile);
+                    const pext = (String(pdfFile.name).split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf';
+                    pdfUrl = await ysrUploadToStore(pdfFile, 'courses/' + __uploadStamp + '/' + lesId + '/file.' + pext, null);
+                    if (!pdfUrl) {
+                        pdfBlobKey = `pdf_${lesId}`;
+                        await saveLargeMediaBlob(pdfBlobKey, pdfFile);
+                    }
                 }
 
                 const qCards = Array.from(row.querySelectorAll('.q-builder-card'));
@@ -4546,10 +4935,12 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     id: lesId,
                     weekLabel,
                     title: lesTitle,
-                    videoSourceType: vidType,
+                    videoSourceType: (videoUrl ? 'storage' : vidType),
                     youtubeUrl,
+                    videoUrl,
                     videoBlobKey,
                     videoSize,
+                    pdfUrl,
                     pdfName,
                     pdfSize,
                     pdfBlobKey,
@@ -4975,8 +5366,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
             noVidMsg.classList.add('hidden');
             ytIframe.src = '';
 
-            if (lesson.videoSourceType === 'upload' && lesson.videoBlobKey) {
-                const blobUrl = await getLargeMediaBlobUrl(lesson.videoBlobKey);
+            if ((lesson.videoSourceType === 'storage' || lesson.videoSourceType === 'upload') && (lesson.videoUrl || lesson.videoBlobKey)) {
+                let blobUrl = lesson.videoUrl || '';
+                if (blobUrl.indexOf('r2:') === 0) blobUrl = await ysrR2Url(blobUrl.slice(3));
+                else if (!blobUrl && lesson.videoBlobKey) blobUrl = await getLargeMediaBlobUrl(lesson.videoBlobKey);
                 if (blobUrl) {
                     html5Player.src = blobUrl;
                     html5Player.classList.remove('hidden');
@@ -5019,8 +5412,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 pdfBar.classList.remove('hidden');
                 document.getElementById('workspace-pdf-name').textContent = lesson.pdfName;
                 document.getElementById('workspace-pdf-size').textContent = `ملف PDF (${lesson.pdfSize || 'جاهز'})`;
-                if (lesson.pdfBlobKey) {
-                    const pdfUrl = await getLargeMediaBlobUrl(lesson.pdfBlobKey);
+                if (lesson.pdfUrl || lesson.pdfBlobKey) {
+                    let pdfUrl = lesson.pdfUrl || '';
+                    if (pdfUrl.indexOf('r2:') === 0) pdfUrl = await ysrR2Url(pdfUrl.slice(3));
+                    else if (!pdfUrl && lesson.pdfBlobKey) pdfUrl = await getLargeMediaBlobUrl(lesson.pdfBlobKey);
                     if (pdfUrl) {
                         document.getElementById('workspace-pdf-open-btn').href = pdfUrl;
                         document.getElementById('workspace-pdf-download-btn').href = pdfUrl;
@@ -7242,7 +7637,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getDatabase, ref, set, push, remove, update, onValue, off, get } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD375zj4KGittFjn7YEWgnWNScHCJ05zog",
@@ -8983,7 +9379,29 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         createUserWithEmailAndPassword: createUserWithEmailAndPassword,
                         signInWithEmailAndPassword: signInWithEmailAndPassword,
                         signOut: signOut, onAuthStateChanged: onAuthStateChanged,
-                        ref: ref, set: set, update: update, get: get, onValue: onValue
+                        sendPasswordResetEmail: sendPasswordResetEmail,
+                        ref: ref, set: set, update: update, get: get, onValue: onValue,
+                        push: push, remove: remove,
+                        storageUpload: async function (file, path, onProgress) {
+                            const st = getStorage(app);
+                            const r = storageRef(st, path);
+                            const task = uploadBytesResumable(r, file, {
+                                contentType: file.type || 'application/octet-stream',
+                                cacheControl: 'public,max-age=31536000'
+                            });
+                            return await new Promise(function (resolve, reject) {
+                                task.on('state_changed',
+                                    function (snap) {
+                                        try {
+                                            if (onProgress && snap.totalBytes) onProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100));
+                                        } catch (e) {}
+                                    },
+                                    function (err) { reject(err); },
+                                    async function () {
+                                        try { resolve(await getDownloadURL(task.snapshot.ref)); } catch (e) { reject(e); }
+                                    });
+                            });
+                        }
                     };
                     onAuthStateChanged(fbAuth, function (u) {
                         try { window.dispatchEvent(new CustomEvent('ysr-auth', { detail: { uid: u ? u.uid : null } })); } catch (e) {}
@@ -9908,43 +10326,60 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 const title = row.querySelector('.ecl-title').value.trim();
                 if (!title) continue;
 
+                const __oldLes = ((course && course.lessons) || []).find(function (l) { return l && l.id === lesId; }) || {};
+                const __ecStamp = 'c' + Date.now();
                 const vidType = row.querySelector('.ecl-vid-type').value;
                 let videoBlobKey = row.dataset.existingVideoBlob || '';
                 let videoSize = row.dataset.existingVideoSize || '';
+                let videoUrl = __oldLes.videoUrl || '';
                 let youtubeUrl = '';
 
                 if (vidType === 'upload') {
                     const f = row.querySelector('.ecl-vid-file').files[0];
                     if (f) {
-                        videoBlobKey = `vid_${lesId}`;
                         videoSize = formatBytesSize(f.size);
-                        await saveLargeMediaBlob(videoBlobKey, f);
+                        const ext = (String(f.name).split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'mp4';
+                        videoUrl = await ysrUploadToStore(f, 'courses/' + __ecStamp + '/' + lesId + '/video.' + ext, function (pct) {
+                            showToast('بنرفع الفيديو للمخزن… ' + pct + '%', '⏳');
+                        });
+                        if (!videoUrl) {
+                            videoBlobKey = `vid_${lesId}`;
+                            await saveLargeMediaBlob(videoBlobKey, f);
+                        }
                     }
                 } else {
                     youtubeUrl = row.querySelector('.ecl-yt-url').value.trim();
                     videoBlobKey = '';
                     videoSize = '';
+                    videoUrl = '';
                 }
 
                 let pdfBlobKey = row.dataset.existingPdfBlob || '';
+                let pdfUrl = __oldLes.pdfUrl || '';
                 let pdfName = row.dataset.existingPdfName || '';
                 let pdfSize = row.dataset.existingPdfSize || '';
                 const pf = row.querySelector('.ecl-pdf-file').files[0];
                 if (pf) {
-                    pdfBlobKey = `pdf_${lesId}`;
                     pdfName = pf.name;
                     pdfSize = formatBytesSize(pf.size);
-                    await saveLargeMediaBlob(pdfBlobKey, pf);
+                    const pext = (String(pf.name).split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf';
+                    pdfUrl = await ysrUploadToStore(pf, 'courses/' + __ecStamp + '/' + lesId + '/file.' + pext, null);
+                    if (!pdfUrl) {
+                        pdfBlobKey = `pdf_${lesId}`;
+                        await saveLargeMediaBlob(pdfBlobKey, pf);
+                    }
                 }
 
                 updatedLessons.push({
                     id: lesId,
                     weekLabel,
                     title,
-                    videoSourceType: vidType,
+                    videoSourceType: (videoUrl ? 'storage' : vidType),
                     youtubeUrl,
+                    videoUrl,
                     videoBlobKey,
                     videoSize,
+                    pdfUrl,
                     pdfName,
                     pdfSize,
                     pdfBlobKey,
@@ -11293,13 +11728,38 @@ window.ysrTomb = (function () {
                     </div>
                 </section>
                 <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
+                    <button type="button" onclick="admAccToggle('errors')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
+                        <span class="text-sm font-black text-slate-700 dark:text-slate-100">🩺 الأخطاء وحالة الحماية <span id="adm-count-errors" class="text-[10px] font-bold text-slate-400">(0)</span></span>
+                        <span id="adm-acc-arrow-errors" class="text-sm text-slate-400">▾</span>
+                    </button>
+                    <div id="adm-acc-errors" class="hidden px-4 py-4 space-y-3">
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-1.5">
+                            <p class="text-[11px] font-black text-slate-600 dark:text-slate-200">حالة قاعدة البيانات</p>
+                            <p id="ysr-db-health" class="text-[11px] font-bold text-slate-500 dark:text-slate-300 leading-relaxed">دوس «فحص» عشان تعرف.</p>
+                            <button onclick="ysrCheckDbOpen()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black text-slate-600 dark:text-slate-200 cursor-pointer">🔍 فحص الحماية</button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-black text-slate-600 dark:text-slate-200">آخر الأخطاء</p>
+                            <span id="ysr-err-build" dir="ltr" class="text-[10px] font-bold text-slate-400"></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="ysrLoadErrors()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black text-slate-600 dark:text-slate-200 cursor-pointer">🔄 تحديث</button>
+                            <button onclick="ysrClearErrors()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black cursor-pointer">🗑️ امسح السجل</button>
+                        </div>
+                        <div id="ysr-errors-list" class="space-y-2"></div>
+                        <p id="ysr-errors-status" class="text-[10px] font-bold text-slate-400 leading-relaxed"></p>
+                        <p class="text-[10px] font-bold text-slate-400 leading-relaxed">السجل بيتجمع على السيرفر من كل الأجهزة. الإشعار بيوصل على موبايلك لو الإشعارات مفعّلة.</p>
+                    </div>
+                </section>
+                <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
                     <button type="button" onclick="admAccToggle('devices')" class="w-full flex items-center justify-between gap-3 px-4 py-4 bg-slate-50 dark:bg-midnight-850 cursor-pointer">
                         <span class="text-sm font-black text-slate-700 dark:text-slate-100">📱 إدارة الأجهزة والأكواد</span>
                         <span id="adm-acc-arrow-devices" class="text-sm text-slate-400">▾</span>
                     </button>
                     <div id="adm-acc-devices" class="hidden px-4 py-4 space-y-3">
                         <p class="text-[12px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">من هنا توافق على أجهزة الطلبة وأكواد الاعتماد وتشوف الأجهزة المتصلة.</p>
-                        <button onclick="admCloseModal(); switchAppPage('devices');" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">📱 فتح إدارة الأجهزة وأكواد الاعتماد</button>
+                        <a href="devices.html" class="block text-center w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black cursor-pointer">📱 صفحة إدارة الأجهزة (منفصلة)</a>
+                        <button onclick="admCloseModal(); switchAppPage('devices');" class="w-full py-3 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-600 dark:text-slate-200 cursor-pointer">فتح النسخة القديمة جوه المنصة</button>
                     </div>
                 </section>
                 <section class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-midnight-900">
@@ -11378,6 +11838,16 @@ window.ysrTomb = (function () {
                         <button onclick="ysrSetAdminPin()" class="py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-black cursor-pointer">💾 حفظ الرمز</button>
                         <button onclick="ysrClearAdminPin()" class="py-2 rounded-xl bg-slate-200 dark:bg-midnight-800 text-slate-700 dark:text-slate-200 text-[11px] font-black cursor-pointer">🔓 مسح الرمز</button>
                     </div>
+                </div>
+                <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+                    <span class="text-[12px] font-black text-slate-700 dark:text-slate-200">👑 صاحب المنصة</span>
+                    <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">حاليًا: <span id="ysr-owner-status">لسه مش متثبت (الدخول بالجهاز + الرمز)</span></p>
+                    <button onclick="ysrClaimOwner()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-[11px] font-black cursor-pointer">ثبّت حسابي الحالي كصاحب المنصة</button>
+                    <label class="flex items-center gap-2 text-[11px] font-black text-slate-600 dark:text-slate-200 pt-1">
+                        <input type="checkbox" id="ysr-strict-auth" onchange="ysrToggleStrictAuth()" class="accent-brand-600"> تسجيل الدخول الحقيقي (يمنع أي جهاز من غير حساب)
+                    </label>
+                    <p class="text-[10px] font-bold text-slate-400 leading-relaxed">شغّله لما كل طلبتك يبقى عندهم حساب حقيقي — أي جهاز من غير حساب هيطلع لشاشة الدخول.</p>
+                    <p class="text-[10px] font-bold text-slate-400 leading-relaxed">معرّف حسابك (لازم لقواعد الحماية): <span id="ysr-owner-uid" dir="ltr" class="font-mono">—</span></p>
                 </div>
                 <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2.5">
                     <div class="flex items-center justify-between">

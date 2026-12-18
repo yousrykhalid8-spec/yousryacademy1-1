@@ -527,7 +527,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <script>
     (function () {
         'use strict';
-        var BUILD = '2026-12-18.7';
+        var BUILD = '2026-12-18.8';
         window.YSR_BUILD = BUILD;
         var seen = {}, sent = 0, MAX_PER_PAGE = 20;
         function dev() { try { return localStorage.getItem('yousry_academy_device_id_v1') || ''; } catch (e) { return ''; } }
@@ -3960,7 +3960,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
         function ysrApplySettings(st) {
             if (!st || typeof st !== 'object') return;
             YSR_SETTINGS = Object.assign({}, YSR_SETTINGS, st);
-            try { var __n = String(YSR_SETTINGS.name || '').trim(); if (!__n || /^(منصة\s*)?يسري$/.test(__n)) YSR_SETTINGS.name = 'منظم'; } catch (e) {}
+            // اسم المنصة: اللي يكتبه هو اللي يظهر. مفيش استبدال ولا مطابقة — الفاضي بس هو اللي ياخد الافتراضي
+            try { var __n = String(YSR_SETTINGS.name || '').trim(); if (!__n) YSR_SETTINGS.name = 'منظم'; } catch (e) {}
             try {
                 if (YSR_SETTINGS.greet) {
                     var g = document.getElementById('hero-greet');

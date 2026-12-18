@@ -527,7 +527,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <script>
     (function () {
         'use strict';
-        var BUILD = '2026-12-18.5';
+        var BUILD = '2026-12-18.6';
         window.YSR_BUILD = BUILD;
         var seen = {}, sent = 0, MAX_PER_PAGE = 20;
         function dev() { try { return localStorage.getItem('yousry_academy_device_id_v1') || ''; } catch (e) { return ''; } }
@@ -2977,13 +2977,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
             } catch (e) {}
             try { return (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? String(currentUser.uid) : ''; } catch (e) { return ''; }
         }
+        // صاحب المنصة مثبّت هنا في الصفحة نفسها — مش قيمة في قاعدة البيانات، فمفيش حد يقدر يغيّرها من برّه
+        var YSR_OWNER_UID = 'GCdFWn1rXmV0bMhdTyJYd5Hcvdm2';
         function ysrOwnerUid() {
             try {
-                var v = String((YSR_SETTINGS && YSR_SETTINGS.ownerUid) || '').trim();
-                // معرّف جهاز (DEV-xxxx) = تثبيت قديم غلط، مش حساب — بنتجاهله ونرجع لطريقة الجهاز
-                if (!v || /^DEV-/i.test(v)) return '';
-                return v;
-            } catch (e) { return ''; }
+                var pinned = String(YSR_OWNER_UID || '').trim();
+                if (pinned && !/^DEV-/i.test(pinned)) return pinned;
+            } catch (e) {}
+            return '';
         }
         function checkIsAdminAccount(name, email, deviceId = CURRENT_DEVICE_ID) {
             var owner = ysrOwnerUid();
@@ -11933,7 +11934,7 @@ window.ysrTomb = (function () {
                 <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
                     <span class="text-[12px] font-black text-slate-700 dark:text-slate-200">👑 صاحب المنصة</span>
                     <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">حاليًا: <span id="ysr-owner-status">لسه مش متثبت (الدخول بالجهاز + الرمز)</span></p>
-                    <button onclick="ysrClaimOwner()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-[11px] font-black cursor-pointer">ثبّت حسابي الحالي كصاحب المنصة</button>
+                    <a href="settings.html" class="block text-center w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-[11px] font-black cursor-pointer">ثبّت صاحب المنصة من صفحة الإعدادات</a>
                     <label class="flex items-center gap-2 text-[11px] font-black text-slate-600 dark:text-slate-200 pt-1">
                         <input type="checkbox" id="ysr-strict-auth" onchange="ysrToggleStrictAuth()" class="accent-brand-600"> نبّه الأجهزة اللي داخلة من غير حساب
                     </label>

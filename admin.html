@@ -205,8 +205,11 @@
     <div class="card">
         <h2>🚫 الحساب ده مش صاحب المنصة</h2>
         <p class="muted" id="deniedMsg">الحساب ده مش صاحب المنصة — ادخل بحساب صاحب المنصة أو حساب مشرف.</p>
+        <p class="muted" style="margin-top:10px">معرّف الحساب اللي انت داخل بيه:</p>
+        <input id="deniedUid" readonly dir="ltr" style="font-size:12px;text-align:left">
         <div class="seg">
-            <button class="btn" id="deniedOut">خروج وجرّب حساب تاني</button>
+            <button class="btn" id="deniedCopy">انسخ المعرّف</button>
+            <button class="btn" id="deniedOut">خروج</button>
         </div>
     </div>
 </div>
@@ -357,6 +360,7 @@ const PERMS = [
     { k: 'viewNotes', label: 'يشوف ملاحظات الطلبة' }
 ];
 
+const OWNER_UID = 'GCdFWn1rXmV0bMhdTyJYd5Hcvdm2';
 let me = null, isOwner = false, isAdmin = false;
 let S = {};                 // settings/platform
 let USERS = {}, DEVICES = {}, ENR = {}, CODES = {}, PERMSMAP = {}, ASSIST = {}, ERRS = [];
@@ -422,6 +426,11 @@ $('forgotBtn').onclick = async () => {
 async function doOut() { try { await signOut(auth); } catch (e) {} }
 $('outBtn').onclick = doOut;
 $('deniedOut').onclick = doOut;
+$('deniedCopy').onclick = async () => {
+    const v = (me && me.uid) || '';
+    try { await navigator.clipboard.writeText(v); toast('المعرّف اتنسخ'); }
+    catch (e) { try { document.getElementById('deniedUid').select(); document.execCommand('copy'); toast('اتنسخ'); } catch (x) { toast('انسخه بإيدك', true); } }
+};
 
 function show(which) {
     $('gate').classList.toggle('hide', which !== 'gate');
@@ -445,11 +454,11 @@ async function boot() {
     S = st;
     const mine = await safeGet('users/' + me.uid) || {};
     ASSIST = await safeGet('settings/platform/assistantAdmins') || {};
-    const owner = String(S.ownerUid || '');
-    isOwner = !!owner && !/^DEV-/i.test(owner) && owner === me.uid;
+    isOwner = !!OWNER_UID && me.uid === OWNER_UID;
     isAdmin = mine.isAdmin === true || (!!ASSIST[me.uid]);
     if (!isOwner && !isAdmin) {
         $('whoLine').textContent = me.email || me.uid;
+        const du = $('deniedUid'); if (du) du.value = me.uid;
         show('denied');
         $('deniedMsg').textContent = 'الحساب ده مش صاحب المنصة — ادخل بحساب صاحب المنصة أو حساب مشرف.';
         return;

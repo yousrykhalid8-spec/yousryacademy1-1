@@ -185,7 +185,12 @@
     <div class="card">
         <h2>مرفوض</h2>
         <p class="errbar">الحساب ده مش صاحب المنصة.</p>
-        <div style="margin-top:12px"><button class="btn" id="deniedOut">خروج وجرّب حساب تاني</button></div>
+        <p class="mini" style="margin-top:10px">معرّف الحساب اللي انت داخل بيه (هتحتاجه في خطوة التثبيت):</p>
+        <input id="deniedUid" readonly dir="ltr" style="font-size:12px;text-align:left">
+        <div class="grid2" style="margin-top:10px">
+            <button class="btn" id="deniedCopy">انسخ المعرّف</button>
+            <button class="btn" id="deniedOut">خروج</button>
+        </div>
     </div>
 </div>
 
@@ -250,8 +255,13 @@
         <div class="card">
             <h2>صاحب المنصة</h2>
             <p class="lead" id="ownerStatus">—</p>
-            <button class="btn" id="pinOwnerBtn" style="width:100%">ثبّت حسابي الحالي كصاحب المنصة</button>
-            <p class="mini" id="ownerUidLine" dir="ltr" style="text-align:left;margin-top:8px"></p>
+            <p class="mini">معرّف حسابك الحالي:</p>
+            <input id="myUid" readonly dir="ltr" style="font-size:12px;text-align:left">
+            <div class="grid2" style="margin-top:10px">
+                <button class="btn" id="copyUidBtn">انسخ المعرّف</button>
+                <a class="btn" href="admin.html" style="text-align:center">لوحة الإدارة</a>
+            </div>
+            <p class="mini" style="margin-top:10px">صاحب المنصة مربوط بالحساب نفسه (مش بخانة في قاعدة البيانات)، فمفيش حد تاني يقدر ياخد مكانه. لو الحساب ده مش صاحب المنصة، الصفحة هتقولك.</p>
         </div>
 
         <div class="card">
@@ -304,6 +314,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+const OWNER_UID = 'GCdFWn1rXmV0bMhdTyJYd5Hcvdm2';
 try { setPersistence(auth, browserLocalPersistence).catch(function () {}); } catch (e) {}
 
 const $ = (id) => document.getElementById(id);
@@ -379,6 +390,11 @@ $('forgotBtn').onclick = async () => {
     catch (e) { $('gateErr').classList.remove('hide'); $('gateErr').textContent = authErr(e); }
 };
 async function doOut() { try { await signOut(auth); } catch (e) {} }
+document.getElementById('deniedCopy').onclick = async () => {
+    const v = (me && me.uid) || '';
+    try { await navigator.clipboard.writeText(v); toast('المعرّف اتنسخ ✅'); }
+    catch (e) { try { document.getElementById('deniedUid').select(); document.execCommand('copy'); toast('اتنسخ'); } catch (x) { toast('انسخه بإيدك', true); } }
+};
 $('outBtn').onclick = doOut;
 $('deniedOut').onclick = doOut;
 
@@ -402,10 +418,12 @@ async function boot() {
     S = await safeGet('settings/platform') || {};
     const mine = await safeGet('users/' + me.uid) || {};
     ASSIST = await safeGet('settings/platform/assistantAdmins') || {};
-    const owner = String(S.ownerUid || '');
-    const isOwner = !!owner && !/^DEV-/i.test(owner) && owner === me.uid;
+    const isOwner = !!OWNER_UID && me.uid === OWNER_UID;
     const isAdmin = mine.isAdmin === true || !!ASSIST[me.uid];
-    if (!isOwner && !isAdmin) { show('denied'); return; }
+    if (!isOwner && !isAdmin) {
+        const du = $('deniedUid'); if (du) du.value = me.uid;
+        show('denied'); return;
+    }
     show('app');
     await loadAll();
 }
@@ -587,10 +605,10 @@ function fillPlatform() {
     $('set-reminder').value = S.reminderText || '';
     $('set-accent').value = S.accent || 'emerald';
     $('strictChk').checked = (S.strictAuthV2 === true);
-    const owner = String(S.ownerUid || '');
+    const owner = OWNER_UID;
     const ok = owner && !/^DEV-/i.test(owner);
     $('ownerStatus').textContent = ok ? 'متثبت على حساب ✅' : 'لسه مش متثبت.';
-    $('ownerUidLine').textContent = ok ? owner : (owner ? '(قيمة قديمة: ' + owner + ')' : '');
+    const mu = $('myUid'); if (mu) mu.value = (me && me.uid) ? me.uid : '';
 }
 $('saveSettingsBtn').onclick = async () => {
     const st = {
@@ -605,11 +623,11 @@ $('saveSettingsBtn').onclick = async () => {
     try { await update(ref(db, 'settings/platform'), st); S = Object.assign(S, st); $('saveSettingsMsg').textContent = 'اتحفظ ✅'; toast('اتحفظ'); }
     catch (e) { $('saveSettingsMsg').textContent = 'مش قادر أحفظ: ' + ((e && e.message) || e); }
 };
-$('pinOwnerBtn').onclick = async () => {
-    if (!me) return;
-    if (!confirm('تثبيت «' + (me.email || me.uid) + '» كصاحب المنصة؟')) return;
-    try { await update(ref(db, 'settings/platform'), { ownerUid: me.uid, ownerSetAt: Date.now() }); S.ownerUid = me.uid; fillPlatform(); toast('اتثبت ✅'); }
-    catch (e) { toast('مش قادر أثبت', true); }
+$('copyUidBtn').onclick = async () => {
+    const v = (me && me.uid) || '';
+    if (!v) return;
+    try { await navigator.clipboard.writeText(v); toast('المعرّف اتنسخ ✅'); }
+    catch (e) { try { $('myUid').select(); document.execCommand('copy'); toast('المعرّف اتنسخ'); } catch (x) { toast('انسخه بإيدك من الخانة', true); } }
 };
 $('strictChk').onchange = async () => {
     const on = $('strictChk').checked;

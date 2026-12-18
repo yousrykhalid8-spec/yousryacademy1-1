@@ -142,10 +142,15 @@
     .sheet-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .x { background: transparent; border: 0; color: var(--mut); font-size: 20px; cursor: pointer; }
     .toast {
-        position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 90;
-        background: #10261d; border: 1px solid rgba(47,191,143,.4); color: #b6f0d8;
-        border-radius: 14px; padding: 12px 14px; font-size: 12.5px; font-weight: 700;
+        position: fixed; left: 12px; right: 12px; top: 12px; bottom: auto; z-index: 9999;
+        background: #0e2a20; border: 1px solid rgba(47,191,143,.65); color: #d6ffe9;
+        border-radius: 14px; padding: 14px 16px; font-size: 14px; font-weight: 800;
+        text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,.55);
+        animation: dropIn .18s ease-out;
     }
+    @keyframes dropIn { from { transform: translateY(-10px); opacity: .6 } to { transform: none; opacity: 1 } }
+    .msg-ok { color: #6ee7b7 !important; font-weight: 800; }
+    .msg-bad { color: #fda4af !important; font-weight: 800; }
     .hide { display: none !important; }
     .sep { height: 1px; background: var(--line); margin: 16px 0; }
 </style>
@@ -344,10 +349,22 @@ let me = null, S = {}, TOOLS = {}, USERS = {}, PERMSMAP = {}, ASSIST = {};
 function toast(m, bad) {
     const old = document.getElementById('tst'); if (old) old.remove();
     const d = document.createElement('div');
-    d.id = 'tst'; d.className = 'toast'; d.textContent = m;
-    if (bad) { d.style.background = '#2a1218'; d.style.borderColor = 'rgba(229,105,124,.5)'; d.style.color = '#ffc3cd'; }
+    d.id = 'tst'; d.className = 'toast';
+    d.textContent = (bad ? '⚠️ ' : '✅ ') + String(m == null ? '' : m).replace(/✅/g, '').trim();
+    if (bad) { d.style.background = '#2a1218'; d.style.borderColor = 'rgba(229,105,124,.6)'; d.style.color = '#ffc3cd'; }
     document.body.appendChild(d);
-    setTimeout(() => { try { d.remove(); } catch (e) {} }, 3000);
+    setTimeout(() => { try { d.remove(); } catch (e) {} }, bad ? 6500 : 4500);
+}
+function markSaved(btn, msg) {
+    toast(msg || 'اتحفظ');
+    if (!btn) return;
+    if (!btn.dataset.lbl) btn.dataset.lbl = btn.textContent;
+    btn.textContent = 'اتحفظ ✅';
+    setTimeout(() => { try { btn.textContent = btn.dataset.lbl; } catch (e) {} }, 1600);
+}
+function markFailed(btn, e, msg) {
+    const why = (e && (e.message || e.code)) ? String(e.message || e.code) : '';
+    toast((msg || 'مش قادر أحفظ') + (why ? ' — ' + why : ''), true);
 }
 function gErr(m) {
     const el = $('globalErr');
@@ -619,9 +636,19 @@ $('saveSettingsBtn').onclick = async () => {
         accent: $('set-accent').value,
         updatedAt: Date.now()
     };
-    $('saveSettingsMsg').textContent = 'بنحفظ…';
-    try { await update(ref(db, 'settings/platform'), st); S = Object.assign(S, st); $('saveSettingsMsg').textContent = 'اتحفظ ✅'; toast('اتحفظ'); }
-    catch (e) { $('saveSettingsMsg').textContent = 'مش قادر أحفظ: ' + ((e && e.message) || e); }
+    const msg = $('saveSettingsMsg'), btn = $('saveSettingsBtn');
+    msg.className = 'mini'; msg.textContent = 'بنحفظ…';
+    try {
+        await update(ref(db, 'settings/platform'), st);
+        S = Object.assign(S, st);
+        const t = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        msg.className = 'mini msg-ok'; msg.textContent = 'اتحفظ ✅ ' + t;
+        markSaved(btn, 'إعدادات المنصة اتحفظت');
+    } catch (e) {
+        msg.className = 'mini msg-bad';
+        msg.textContent = 'مش قادر أحفظ: ' + ((e && e.message) || e);
+        markFailed(btn, e, 'مش قادر أحفظ إعدادات المنصة');
+    }
 };
 $('copyUidBtn').onclick = async () => {
     const v = (me && me.uid) || '';
@@ -632,7 +659,7 @@ $('copyUidBtn').onclick = async () => {
 $('strictChk').onchange = async () => {
     const on = $('strictChk').checked;
     try { await update(ref(db, 'settings/platform'), { strictAuthV2: on }); S.strictAuthV2 = on; toast(on ? 'اتفعّل' : 'اتقفل'); }
-    catch (e) { toast('مش قادر أحفظ', true); }
+    catch (e) { markFailed(null, e, 'مش قادر أغيّر الإعداد'); }
 };
 async function pinHash(v) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ysr::' + String(v || '')));
@@ -641,12 +668,19 @@ async function pinHash(v) {
 $('setPinBtn').onclick = async () => {
     const v = String($('pinInput').value || '').trim();
     if (v.length < 4) { $('pinMsg').textContent = 'الرمز لازم 4 أرقام على الأقل.'; return; }
-    try { await update(ref(db, 'settings/platform'), { admPinHash: await pinHash(v) }); $('pinInput').value = ''; $('pinMsg').textContent = 'اتحفظ ✅'; }
-    catch (e) { $('pinMsg').textContent = 'مش قادر أحفظ.'; }
+    try {
+        await update(ref(db, 'settings/platform'), { admPinHash: await pinHash(v) });
+        $('pinInput').value = '';
+        $('pinMsg').className = 'mini msg-ok'; $('pinMsg').textContent = 'اتحفظ ✅';
+        toast('الرمز اتحفظ');
+    } catch (e) {
+        $('pinMsg').className = 'mini msg-bad'; $('pinMsg').textContent = 'مش قادر أحفظ: ' + ((e && e.message) || e);
+        markFailed(null, e, 'مش قادر أحفظ الرمز');
+    }
 };
 $('clearPinBtn').onclick = async () => {
     if (!confirm('تشيل الرمز؟')) return;
-    try { await update(ref(db, 'settings/platform'), { admPinHash: null }); $('pinMsg').textContent = 'اتشال.'; }
+    try { await update(ref(db, 'settings/platform'), { admPinHash: null }); $('pinMsg').className = 'mini msg-ok'; $('pinMsg').textContent = 'اتشال ✅'; toast('الرمز اتشال'); }
     catch (e) { $('pinMsg').textContent = 'مش قادر أشيله.'; }
 };
 $('dbCheckBtn').onclick = async () => {

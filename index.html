@@ -527,7 +527,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <script>
     (function () {
         'use strict';
-        var BUILD = '2026-12-18.6';
+        var BUILD = '2026-12-18.7';
         window.YSR_BUILD = BUILD;
         var seen = {}, sent = 0, MAX_PER_PAGE = 20;
         function dev() { try { return localStorage.getItem('yousry_academy_device_id_v1') || ''; } catch (e) { return ''; } }
@@ -3823,6 +3823,41 @@ a[href^="#"] { scroll-margin-top: 90px; }
             } catch (e) {}
         }
 
+        // الدخول القديم (من غير توكن فايربيس) بيمنع الحفظ في السحابة — بانر بس، مفيش خروج ولا إعادة تحميل
+        function ysrTokenBanner() {
+            try {
+                if (document.getElementById('ysr-token-bar')) return;
+                var bar = document.createElement('div');
+                bar.id = 'ysr-token-bar';
+                bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9998;background:#1e3a5f;color:#fff;border:1px solid #2563eb;border-radius:14px;padding:10px 12px;font-size:12px;font-weight:800;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+                bar.innerHTML = '<span style="flex:1;line-height:1.8">الحفظ في السحابة مش شغال لأن الدخول قديم. اعمل خروج ثم دخول من جديد وكل حاجة هتتحفظ.</span>' +
+                    '<button id="ysr-token-go" style="background:#f59e0b;color:#1f2937;border:0;border-radius:10px;padding:8px 10px;font-weight:900;font-size:12px;cursor:pointer">دخول</button>' +
+                    '<button id="ysr-token-x" style="background:transparent;color:#fff;border:0;font-size:16px;padding:2px 6px;cursor:pointer">✕</button>';
+                document.body.appendChild(bar);
+                var go = document.getElementById('ysr-token-go');
+                if (go) go.onclick = function () { try { openAuthModal('login'); } catch (e) {} };
+                var x = document.getElementById('ysr-token-x');
+                if (x) x.onclick = function () { try { bar.remove(); } catch (e) {} };
+            } catch (e) {}
+        }
+        function ysrCheckToken() {
+            var tries = 0;
+            var t = setInterval(function () {
+                tries++;
+                var api = window.__ysrApi;
+                if (!api || !api.auth || !api.onAuthStateChanged) { if (tries > 40) clearInterval(t); return; }
+                clearInterval(t);
+                try {
+                    api.onAuthStateChanged(api.auth, function (u) {
+                        try {
+                            if (u && u.uid) { var b = document.getElementById('ysr-token-bar'); if (b) b.remove(); return; }
+                            if (typeof currentUser === 'undefined' || !currentUser) return;
+                            ysrTokenBanner();
+                        } catch (e) {}
+                    });
+                } catch (e) {}
+            }, 800);
+        }
         function admOpenPanel() {
             const pv = document.getElementById('adm-pin-view'), qv = document.getElementById('adm-panel-view');
             if (pv) pv.classList.add('hidden');
@@ -4041,7 +4076,15 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 if (stEl) stEl.textContent = 'تم الحفظ على كل الأجهزة ✅';
                 showToast('إعدادات المنصة اتحفظت', '🎛️');
             } catch (e) {
-                if (stEl) stEl.textContent = 'مش قادر أحفظ: ' + (e && e.message ? e.message : 'خطأ');
+                if (stEl) {
+                    var __m = (e && e.message) ? String(e.message) : 'خطأ';
+                    if (/permission_denied/i.test(__m)) {
+                        stEl.textContent = 'مش قادر أحفظ: الدخول قديم — اعمل خروج ثم دخول تاني وهيشتغل';
+                        try { ysrTokenBanner(); } catch (x) {}
+                    } else {
+                        stEl.textContent = 'مش قادر أحفظ: ' + __m;
+                    }
+                }
             }
         };
 
@@ -4381,6 +4424,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
         function logoutUser() {
             try { const w = document.getElementById('floating-wa'); if (w) w.style.display = 'none'; } catch (e) {}
+            try { var __a = window.__ysrApi; if (__a && __a.signOut && __a.auth) __a.signOut(__a.auth); } catch (e) {}
             localStorage.removeItem(SESSION_KEY);
             currentUser = null;
             try { window.currentUser = null; } catch (e) {}
@@ -4406,6 +4450,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     if (currentUser && currentUser.name) {
                         enterInternalPlatform();
                         try { ysrEnforceStrictAuth(); } catch (e) {}
+                        try { ysrCheckToken(); } catch (e) {}
                     }
                 } catch (e) {}
             }

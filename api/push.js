@@ -12,6 +12,7 @@ const DB = `https://${PROJECT}-default-rtdb.firebaseio.com`;
 const SITE = 'https://yousryacademy1-1.vercel.app/';
 const ICON = SITE + 'icon-192.png';
 const TZ = 'Africa/Cairo';
+const FIREBASE_KEY = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyD375zj4KGittFjn7YEWgnWNScHCJ05zog';
 const SCOPES = [
     'https://www.googleapis.com/auth/firebase.messaging',
     'https://www.googleapis.com/auth/firebase.database',
@@ -240,6 +241,44 @@ async function reviewNotify(body, at) {
     return { ok: true, sent, failed };
 }
 
+/* ---------- سجل الأخطاء: قراءة ومسح لصاحب المنصة بس ---------- */
+async function whoIs(idToken) {
+    if (!idToken || typeof idToken !== 'string') return null;
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken })
+    });
+    const j = await r.json().catch(() => ({}));
+    const u = (j && j.users && j.users[0]) || null;
+    return (u && u.localId) ? { uid: String(u.localId), email: String(u.email || '') } : null;
+}
+async function isAdminUid(uid, at) {
+    try {
+        const owner = String((await dbGet('settings/platform/ownerUid', at)) || '');
+        if (owner && owner === uid) return true;
+        const u = await dbGet('users/' + uid, at);
+        return !!(u && u.isAdmin === true);
+    } catch (e) { return false; }
+}
+async function errorsList(body, at) {
+    const me = await whoIs(body.idToken);
+    if (!me) return { ok: false, error: 'login' };
+    if (!(await isAdminUid(me.uid, at))) return { ok: false, error: 'admin' };
+    const all = (await dbGet('errors', at)) || {};
+    const rows = Object.keys(all).map((k) => Object.assign({ id: k }, all[k] || {}))
+        .sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0))
+        .slice(0, 40);
+    return { ok: true, rows };
+}
+async function errorsClear(body, at) {
+    const me = await whoIs(body.idToken);
+    if (!me) return { ok: false, error: 'login' };
+    if (!(await isAdminUid(me.uid, at))) return { ok: false, error: 'admin' };
+    await dbPut('errors', null, at);
+    return { ok: true };
+}
+
 /* ---------- إشعار صاحب المنصة لما يحصل خطأ ---------- */
 const KIND_AR = {
     script: 'خطأ في الصفحة',
@@ -455,6 +494,8 @@ export default async function handler(req, res) {
                 if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
                 return res.status(200).json(await errorReport(body, at));
             }
+            if (body.event === 'errors-list') return res.status(200).json(await errorsList(body, at));
+            if (body.event === 'errors-clear') return res.status(200).json(await errorsClear(body, at));
             if (body.event === 'new-account') return res.status(200).json(await newAccountNotify(body, at));
             if (body.review) return res.status(200).json(await reviewNotify(body, at));
             const out = await chatPush(body, at);

@@ -3656,13 +3656,28 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!api || !api.get) { box.innerHTML = '<p class="text-[11px] font-bold text-slate-400">الاتصال لسه بيجهز…</p>'; return; }
             box.innerHTML = '<p class="text-[11px] font-bold text-slate-400">بنجيب السجل…</p>';
             if (st) st.textContent = '';
+            var rows = null;
+            // السيرفر الأول (بيشتغل مهما كانت قواعد القاعدة)، وبعده قراءة مباشرة
             try {
-                var snap = await api.get(api.ref(api.db, 'errors'));
-                var val = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
-                var rows = Object.keys(val).map(function (k) {
-                    var r = val[k] || {};
-                    return { k: r.kind || 'other', m: r.msg || '', n: Number(r.count) || 1, last: Number(r.lastAt) || 0 };
-                }).sort(function (a, b) { return b.last - a.last; });
+                var idToken = (api.auth && api.auth.currentUser) ? await api.auth.currentUser.getIdToken() : '';
+                if (idToken) {
+                    var rr = await fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'errors-list', idToken: idToken }) });
+                    var jj = await rr.json().catch(function () { return {}; });
+                    if (jj && jj.ok && Array.isArray(jj.rows)) {
+                        rows = jj.rows.map(function (r) { return { k: r.kind || 'other', m: r.msg || '', n: Number(r.count) || 1, last: Number(r.lastAt) || 0 }; });
+                    }
+                }
+            } catch (e) {}
+            try {
+                if (!rows) {
+                    var snap = await api.get(api.ref(api.db, 'errors'));
+                    var val = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+                    rows = Object.keys(val).map(function (k) {
+                        var r = val[k] || {};
+                        return { k: r.kind || 'other', m: r.msg || '', n: Number(r.count) || 1, last: Number(r.lastAt) || 0 };
+                    });
+                }
+                rows.sort(function (a, b) { return b.last - a.last; });
                 var cnt = document.getElementById('adm-count-errors');
                 if (cnt) cnt.textContent = '(' + rows.length + ')';
                 if (!rows.length) { box.innerHTML = '<p class="text-[11px] font-bold text-slate-400">مفيش أخطاء مسجلة ✅</p>'; return; }
@@ -3675,7 +3690,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         '</div>';
                 }).join('');
             } catch (e) {
-                box.innerHTML = '<p class="text-[11px] font-bold text-rose-500">مش قادر أقرا السجل: ' + escapeHTML((e && e.message) || 'خطأ') + '</p>';
+                box.innerHTML = '<p class="text-[11px] font-bold text-rose-500">مش قادر أقرا السجل — لازم تكون داخل بحساب صاحب المنصة.</p>';
             }
         };
         window.ysrClearErrors = async function () {
@@ -3684,7 +3699,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!confirm('تمسح سجل الأخطاء كله؟')) return;
             var st = document.getElementById('ysr-errors-status');
             try {
-                await api.remove(api.ref(api.db, 'errors'));
+                var idToken = (api.auth && api.auth.currentUser) ? await api.auth.currentUser.getIdToken() : '';
+                var okSrv = false;
+                if (idToken) {
+                    var rr = await fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'errors-clear', idToken: idToken }) });
+                    var jj = await rr.json().catch(function () { return {}; });
+                    okSrv = !!(jj && jj.ok);
+                }
+                if (!okSrv) await api.remove(api.ref(api.db, 'errors'));
                 var box = document.getElementById('ysr-errors-list');
                 if (box) box.innerHTML = '<p class="text-[11px] font-bold text-slate-400">مفيش أخطاء مسجلة ✅</p>';
                 var cnt = document.getElementById('adm-count-errors');

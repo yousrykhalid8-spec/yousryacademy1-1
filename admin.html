@@ -178,6 +178,7 @@
             <h1>لوحة الإدارة</h1>
             <div class="sub" id="whoLine">بنتحقق من الحساب…</div>
         </div>
+        <a href="settings.html" class="btn" style="font-size:11.5px;padding:8px 10px">⚙️ الإعدادات</a>
         <a href="index.html" class="btn" style="font-size:11.5px;padding:8px 10px">↩ المنصة</a>
         <button class="btn hide" id="outBtn" style="font-size:11.5px;padding:8px 10px">خروج</button>
     </div>
@@ -219,7 +220,7 @@
         <button data-t="accounts">👥 الحسابات</button>
         <button data-t="devices">📱 الأجهزة</button>
         <button data-t="codes">🎟️ الأكواد</button>
-        <button data-t="settings">⚙️ الإعدادات</button>
+
         <button data-t="errors">🩺 الأخطاء</button>
     </div>
 
@@ -290,68 +291,6 @@
     </section>
 
     <!-- الإعدادات -->
-    <section id="t-settings" class="hide">
-        <div class="card">
-            <h2>👑 صاحب المنصة</h2>
-            <p class="muted" id="ownerStatus">—</p>
-            <div class="seg">
-                <button class="btn primary" id="pinOwnerBtn">ثبّت حسابي الحالي كصاحب المنصة</button>
-            </div>
-            <p class="muted" id="ownerUidLine" dir="ltr" style="text-align:left"></p>
-        </div>
-        <div class="card">
-            <h2>🎛️ بيانات المنصة</h2>
-            <div style="display:grid;gap:8px">
-                <label class="muted">اسم المنصة</label>
-                <input id="set-name" placeholder="منظم">
-                <label class="muted">الشعار النصي</label>
-                <input id="set-tagline" placeholder="إنجازك يبدأ من هنا">
-                <label class="muted">نص الترحيب</label>
-                <input id="set-greet" placeholder="أهلا بك يا بطل 🎉">
-                <label class="muted">نص التذكير اليومي</label>
-                <input id="set-reminder" placeholder="منظم بيقولك: ذاكر النهاردة 💪">
-                <label class="muted">لون المنصة</label>
-                <select id="set-accent">
-                    <option value="emerald">أخضر زمردي</option>
-                    <option value="crimson">أحمر ياقوتي</option>
-                    <option value="amber">أصفر ذهبي</option>
-                    <option value="royal">أزرق ملكي</option>
-                    <option value="violet">بنفسجي</option>
-                </select>
-                <div class="grid2">
-                    <label class="chk"><input type="checkbox" id="sec-study"> مكتبي الدراسي</label>
-                    <label class="chk"><input type="checkbox" id="sec-courses"> الكورسات</label>
-                    <label class="chk"><input type="checkbox" id="sec-ai"> المساعد الذكي</label>
-                    <label class="chk"><input type="checkbox" id="sec-room"> غرفة الدردشة</label>
-                </div>
-                <button class="btn primary" id="saveSettingsBtn">💾 حفظ الإعدادات</button>
-                <p class="muted" id="saveSettingsMsg"></p>
-            </div>
-        </div>
-        <div class="card">
-            <h2>🔐 رمز لوحة الأدمن (PIN)</h2>
-            <p class="muted">الرمز ده بيمنع أي حد يفتح اللوحة من جهازك. مش بيغني عن تسجيل الدخول.</p>
-            <div style="display:grid;gap:8px">
-                <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="رمز جديد (4 أرقام على الأقل)" dir="ltr">
-                <div class="grid2">
-                    <button class="btn" id="setPinBtn">💾 حفظ الرمز</button>
-                    <button class="btn danger" id="clearPinBtn">🔓 مسح الرمز</button>
-                </div>
-                <p class="muted" id="pinMsg"></p>
-            </div>
-        </div>
-        <div class="card">
-            <h2>🔔 تنبيه الأجهزة اللي داخلة من غير حساب</h2>
-            <label class="chk"><input type="checkbox" id="strictChk"> فعّل التنبيه</label>
-            <p class="muted">بيظهر شريط بس للجهاز اللي داخل من غير حساب حقيقي. مفيش خروج تلقائي ومفيش ريفريش، وانت والمشرفين مستثنيين.</p>
-        </div>
-        <div class="card">
-            <h2>🛡️ حالة الحماية</h2>
-            <p class="muted" id="dbHealth">دوس «فحص» عشان تعرف.</p>
-            <button class="btn" id="dbCheckBtn">🔍 فحص قاعدة البيانات</button>
-        </div>
-    </section>
-
     <!-- الأخطاء -->
     <section id="t-errors" class="hide">
         <div class="card">
@@ -555,7 +494,6 @@ function renderAll() {
     renderAccounts();
     renderDevices();
     renderCodes();
-    fillSettings();
     renderErrors();
 }
 
@@ -702,20 +640,6 @@ function renderCodes() {
     }).join('') : '<p class="empty">مفيش أكواد لسه.</p>';
 }
 
-function fillSettings() {
-    $('set-name').value = S.name || '';
-    $('set-tagline').value = S.tagline || '';
-    $('set-greet').value = S.greet || '';
-    $('set-reminder').value = S.reminderText || '';
-    $('set-accent').value = S.accent || 'emerald';
-    const hid = S.hidden || {};
-    ['study', 'courses', 'ai', 'room'].forEach((k) => { const c = $('sec-' + k); if (c) c.checked = !hid[k]; });
-    $('strictChk').checked = (S.strictAuthV2 === true);
-    const owner = String(S.ownerUid || '');
-    const okOwner = owner && !/^DEV-/i.test(owner);
-    $('ownerStatus').textContent = okOwner ? 'صاحب المنصة متثبت على حساب ✅' : 'لسه مش متثبت — ثبّت حسابك دلوقتي.';
-    $('ownerUidLine').textContent = okOwner ? owner : (owner ? '(قيمة قديمة: ' + owner + ')' : '');
-}
 
 function renderErrors() {
     $('errCount').textContent = ERRS.length + ' نوع';
@@ -806,18 +730,13 @@ async function openAccount(uid) {
         })() +
 
         '<div class="divider"></div><h2>الصلاحيات</h2>' +
-        '<div class="grid2" id="permBox">' + PERMS.map((p) => {
-            const on = !!(PERMSMAP[uid] && PERMSMAP[uid][p.k]);
-            return '<label class="chk"><input type="checkbox" data-perm="' + p.k + '"' + (on ? ' checked' : '') + '>' + p.label + '</label>';
-        }).join('') + '</div>' +
-        '<div class="seg"><button class="btn primary" id="savePerms">💾 حفظ الصلاحيات</button></div>' +
-        '<p class="muted">الصلاحيات دي بتشتغل لما الحساب يبقى «مشرف».</p>' +
+        '<p class="muted">صلاحيات المشرف بتتظبط من صفحة إعدادات المنصة — مكان واحد بس.</p>' +
+        '<div class="seg"><a href="settings.html" class="btn primary" style="flex:1;text-align:center">⚙️ افتح صفحة الإعدادات</a></div>' +
 
         '<div class="divider"></div><h2>إجراءات</h2>' +
         '<div class="seg">' +
         (u.status !== 'approved' ? '<button class="btn primary" data-set="approved">✅ موافقة</button>' : '') +
         (u.status !== 'rejected' ? '<button class="btn danger" data-set="rejected">🚫 رفض</button>' : '') +
-        '<button class="btn sky" id="toggleSuper">' + (ASSIST[uid] ? '🛡️ شيل صفة المشرف' : '🛡️ خليه مشرف') + '</button>' +
         '</div>' +
         '<p class="muted" id="actMsg"></p>';
 
@@ -830,31 +749,13 @@ async function openAccount(uid) {
             toast('اتحفظ ✅'); close(); renderAll();
         } catch (e) { toast('مش قادر أحدّث: ' + ((e && e.message) || e), true); }
     });
-    const sp = $('savePerms');
-    if (sp) sp.onclick = async () => {
-        const out = {};
-        body.querySelectorAll('[data-perm]').forEach((c) => { if (c.checked) out[c.dataset.perm] = true; });
-        try {
-            await set(ref(db, 'settings/platform/adminPerms/' + uid), Object.keys(out).length ? out : null);
-            PERMSMAP[uid] = out;
-            toast('الصلاحيات اتحفظت ✅');
-        } catch (e) { toast('مش قادر أحفظ الصلاحيات: ' + ((e && e.message) || e), true); }
-    };
-    const ts = $('toggleSuper');
-    if (ts) ts.onclick = async () => {
-        try {
-            if (ASSIST[uid]) { await set(ref(db, 'settings/platform/assistantAdmins/' + uid), null); delete ASSIST[uid]; toast('اتشالت صفة المشرف'); }
-            else { await set(ref(db, 'settings/platform/assistantAdmins/' + uid), { name: u.name || '', email: u.email || '', at: Date.now() }); ASSIST[uid] = { name: u.name || '', email: u.email || '' }; toast('بقى مشرف ✅'); }
-            close(); renderAll();
-        } catch (e) { toast('مش قادر: ' + ((e && e.message) || e), true); }
-    };
 }
 
 /* ---------- التبويبات ---------- */
 document.querySelectorAll('#tabs button').forEach((b) => {
     b.onclick = () => {
         document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
-        ['overview', 'accounts', 'devices', 'codes', 'settings', 'errors'].forEach((t) => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
+        ['overview', 'accounts', 'devices', 'codes', 'errors'].forEach((t) => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
         if (b.dataset.t === 'errors') loadErrors().then(renderErrors);
     };
 });
@@ -868,68 +769,6 @@ document.querySelectorAll('#accFilters button').forEach((b) => {
 $('accSearch').addEventListener('input', (e) => { search = e.target.value || ''; renderAccounts(); });
 $('devSearch').addEventListener('input', (e) => { devSearch = e.target.value || ''; renderDevices(); });
 $('refreshBtn').onclick = () => loadAll();
-
-/* ---------- الإعدادات ---------- */
-$('saveSettingsBtn').onclick = async () => {
-    const st = {
-        name: $('set-name').value.trim(),
-        tagline: $('set-tagline').value.trim(),
-        greet: $('set-greet').value.trim(),
-        reminderText: $('set-reminder').value.trim(),
-        accent: $('set-accent').value,
-        hidden: {},
-        updatedAt: Date.now()
-    };
-    ['study', 'courses', 'ai', 'room'].forEach((k) => { if (!$('sec-' + k).checked) st.hidden[k] = true; });
-    $('saveSettingsMsg').textContent = 'بنحفظ…';
-    try {
-        await update(ref(db, 'settings/platform'), st);
-        S = Object.assign(S, st);
-        $('saveSettingsMsg').textContent = 'اتحفظ ✅';
-        toast('إعدادات المنصة اتحفظت');
-    } catch (e) { $('saveSettingsMsg').textContent = 'مش قادر أحفظ: ' + ((e && e.message) || e); }
-};
-$('pinOwnerBtn').onclick = async () => {
-    if (!me) return;
-    if (!confirm('تثبيت «' + (me.email || me.uid) + '» كصاحب المنصة؟')) return;
-    try {
-        await update(ref(db, 'settings/platform'), { ownerUid: me.uid, ownerSetAt: Date.now() });
-        S.ownerUid = me.uid;
-        isOwner = true;
-        fillSettings(); toast('اتثبت ✅');
-    } catch (e) { toast('مش قادر أثبت: ' + ((e && e.message) || e), true); }
-};
-$('strictChk').onchange = async () => {
-    const on = $('strictChk').checked;
-    try { await update(ref(db, 'settings/platform'), { strictAuthV2: on }); S.strictAuthV2 = on; toast(on ? 'التنبيه اتفعّل' : 'التنبيه اتقفل'); }
-    catch (e) { toast('مش قادر أحفظ', true); }
-};
-async function pinHash(v) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ysr::' + String(v || '')));
-    return Array.prototype.map.call(new Uint8Array(buf), (b) => ('0' + b.toString(16)).slice(-2)).join('');
-}
-$('setPinBtn').onclick = async () => {
-    const v = String($('pinInput').value || '').trim();
-    if (v.length < 4) { $('pinMsg').textContent = 'الرمز لازم 4 أرقام على الأقل.'; return; }
-    try { const h = await pinHash(v); await update(ref(db, 'settings/platform'), { admPinHash: h }); S.admPinHash = h; $('pinInput').value = ''; $('pinMsg').textContent = 'الرمز اتحفظ ✅'; toast('رمز اللوحة اتحفظ'); }
-    catch (e) { $('pinMsg').textContent = 'مش قادر أحفظ الرمز.'; }
-};
-$('clearPinBtn').onclick = async () => {
-    if (!confirm('تشيل رمز اللوحة؟')) return;
-    try { await update(ref(db, 'settings/platform'), { admPinHash: null }); S.admPinHash = ''; $('pinMsg').textContent = 'الرمز اتشال.'; }
-    catch (e) { $('pinMsg').textContent = 'مش قادر أشيل الرمز.'; }
-};
-$('dbCheckBtn').onclick = async () => {
-    $('dbHealth').textContent = 'بنفحص…';
-    try {
-        const r = await fetch('https://yousrychat-default-rtdb.firebaseio.com/users.json?shallow=true', { cache: 'no-store' });
-        if (r.status === 200) {
-            const t = await r.text();
-            if (t && t !== 'null') { $('dbHealth').innerHTML = '<span style="color:#fda4af;font-weight:900">⚠️ القاعدة مقروءة من غير تسجيل — لازم تتقفل بقواعد الحماية.</span>'; return; }
-        }
-        $('dbHealth').innerHTML = '<span style="color:#86efac;font-weight:900">✅ القاعدة مش مقروءة من غير تسجيل.</span>';
-    } catch (e) { $('dbHealth').textContent = 'مش قادر أفحص.'; }
-};
 
 /* ---------- الأخطاء ---------- */
 $('errRefresh').onclick = () => loadErrors().then(renderErrors);

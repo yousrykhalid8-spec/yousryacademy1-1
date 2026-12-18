@@ -527,7 +527,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <script>
     (function () {
         'use strict';
-        var BUILD = '2026-12-18.4';
+        var BUILD = '2026-12-18.5';
         window.YSR_BUILD = BUILD;
         var seen = {}, sent = 0, MAX_PER_PAGE = 20;
         function dev() { try { return localStorage.getItem('yousry_academy_device_id_v1') || ''; } catch (e) { return ''; } }
@@ -3872,6 +3872,55 @@ a[href^="#"] { scroll-margin-top: 90px; }
         var YSR_SETTINGS = { name: 'منظم', greet: 'أهلا بك يا بطل 🎉', accent: 'emerald', heroPhoto: '', hidden: {} };
         var YSR_SECTIONS = { study: ['nav-tab-study', 'page-study-view'], courses: ['nav-tab-courses', 'page-courses-view'], ai: ['nav-tab-ai', 'page-ai-view'], room: ['nav-tab-room', 'page-room-view'] };
 
+        // كتالوج الأدوات: صاحب المنصة بيحدد إيه اللي يظهر ومين يشوفه
+        var YSR_TOOL_MAP = {
+            study: ['nav-tab-study', 'page-study-view'],
+            courses: ['nav-tab-courses', 'page-courses-view'],
+            ai: ['nav-tab-ai', 'page-ai-view'],
+            room: ['nav-tab-room', 'page-room-view'],
+            notes: ['nav-tab-notes', 'page-notes-view'],
+            settings: ['nav-tab-settings', 'page-settings-view']
+        };
+        function ysrApplyTools(tools) {
+            if (!tools || typeof tools !== 'object') return;
+            var staff = false, owner = false;
+            try { staff = !!(ysrOwnerAdmin() || ysrAssistantKey()); } catch (e) {}
+            try { owner = !!ysrOwnerAdmin(); } catch (e) {}
+            var navBar = document.querySelector('#main-nav-bar > div');
+            if (navBar) Array.prototype.slice.call(navBar.querySelectorAll('[data-ysr-tool]')).forEach(function (b) { b.remove(); });
+            Object.keys(YSR_TOOL_MAP).forEach(function (k) {
+                var t = tools[k];
+                if (!t) return;
+                var ids = YSR_TOOL_MAP[k];
+                var on = t.on !== false;
+                var aud = t.audience || 'all';
+                var visible = on && (aud === 'all' || (aud === 'staff' && staff) || (aud === 'owner' && owner));
+                var nav = document.getElementById(ids[0]);
+                var page = document.getElementById(ids[1]);
+                if (nav) nav.classList.toggle('hidden', !visible);
+                if (page) {
+                    page.setAttribute('data-section-off', visible ? '0' : '1');
+                    if (!visible) { page.classList.add('hidden'); page.style.display = 'none'; }
+                }
+            });
+            if (navBar) {
+                Object.keys(tools).forEach(function (k) {
+                    if (YSR_TOOL_MAP[k]) return;
+                    var t = tools[k] || {};
+                    if (t.on === false || !t.url) return;
+                    var aud = t.audience || 'all';
+                    if (aud === 'staff' && !staff) return;
+                    if (aud === 'owner' && !owner) return;
+                    var b = document.createElement('button');
+                    b.setAttribute('data-ysr-tool', k);
+                    b.className = 'app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer';
+                    b.innerHTML = '<span>' + String(t.icon || '🧩') + '</span><span>' + String(t.name || k) + '</span>';
+                    b.onclick = function () { try { window.open(String(t.url), '_blank'); } catch (e) {} };
+                    navBar.appendChild(b);
+                });
+            }
+        }
+
         function ysrApplySettings(st) {
             if (!st || typeof st !== 'object') return;
             YSR_SETTINGS = Object.assign({}, YSR_SETTINGS, st);
@@ -3920,6 +3969,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     }
                 } catch (e) {}
             } catch (e) {}
+            try { ysrApplyTools(YSR_SETTINGS.tools); } catch (e) {}
         }
 
         function ysrLoadSettingsCache() {
@@ -4317,6 +4367,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (typeof window.initChatIdentitySlots === 'function') {
                 window.initChatIdentitySlots(displayName);
             }
+            try { ysrApplyTools(YSR_SETTINGS.tools); } catch (e) {}
             if (typeof window.registerCurrentDeviceInCloud === 'function') {
                 window.registerCurrentDeviceInCloud(currentUser);
                 setTimeout(() => window.registerCurrentDeviceInCloud(currentUser), 2000);

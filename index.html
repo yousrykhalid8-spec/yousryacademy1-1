@@ -527,7 +527,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <script>
     (function () {
         'use strict';
-        var BUILD = '2026-12-18.1';
+        var BUILD = '2026-12-18.2';
         window.YSR_BUILD = BUILD;
         var seen = {}, sent = 0, MAX_PER_PAGE = 20;
         function dev() { try { return localStorage.getItem('yousry_academy_device_id_v1') || ''; } catch (e) { return ''; } }
@@ -2973,12 +2973,20 @@ a[href^="#"] { scroll-margin-top: 90px; }
         }
 
         // صاحب المنصة بقى بالحساب مش بالجهاز — أول ما ownerUid يتثبت، مفيش حد غير الحساب ده يفتح اللوحة
+        // معرّف فايربيس الحقيقي للحساب الحالي (مش معرّف الجهاز)
+        function ysrLiveUid() {
+            try {
+                var a = window.__ysrApi;
+                if (a && a.auth && a.auth.currentUser && a.auth.currentUser.uid) return String(a.auth.currentUser.uid);
+            } catch (e) {}
+            try { return (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? String(currentUser.uid) : ''; } catch (e) { return ''; }
+        }
         function ysrOwnerUid() {
             try { return String((YSR_SETTINGS && YSR_SETTINGS.ownerUid) || '').trim(); } catch (e) { return ''; }
         }
         function checkIsAdminAccount(name, email, deviceId = CURRENT_DEVICE_ID) {
             var owner = ysrOwnerUid();
-            if (owner) { try { return !!(currentUser && String(currentUser.uid || '') === owner); } catch (e) { return false; } }
+            if (owner) { try { return !!(currentUser && String(ysrLiveUid() || '') === owner); } catch (e) { return false; } }
             const isPromoted = promotedAdminDevices.includes(deviceId) || (window.cloudPromotedAdmins && window.cloudPromotedAdmins[deviceId]);
             return isPromoted || ysrIsMasterDevice(deviceId);
         }
@@ -3742,7 +3750,12 @@ a[href^="#"] { scroll-margin-top: 90px; }
         window.ysrClaimOwner = async function () {
             if (typeof isUserAdmin !== 'function' || !isUserAdmin()) return;
             var u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
-            if (!u || !u.uid) { showToast('لازم تكون داخل بحساب حقيقي الأول', '⚠️'); return; }
+            var __uid = String(ysrLiveUid() || '');
+            if (!__uid) { showToast('لازم تكون داخل بحساب حقيقي الأول', '⚠️'); return; }
+            var __email = '';
+            try { var __a = window.__ysrApi; if (__a && __a.auth && __a.auth.currentUser) __email = String(__a.auth.currentUser.email || ''); } catch (e) {}
+            if (!__email && u) __email = String(u.email || '');
+            u = { uid: __uid, email: __email, name: (u && u.name) || '' };
             if (!confirm('تثبيت «' + (u.email || u.name) + '» كصاحب المنصة؟\nبعد كده لوحة الأدمن مش هتفتح غير بالحساب ده.')) return;
             var st = document.getElementById('ysr-owner-status');
             try {

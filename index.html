@@ -527,7 +527,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <script>
     (function () {
         'use strict';
-        var BUILD = '2026-12-18.2';
+        var BUILD = '2026-12-18.3';
         window.YSR_BUILD = BUILD;
         var seen = {}, sent = 0, MAX_PER_PAGE = 20;
         function dev() { try { return localStorage.getItem('yousry_academy_device_id_v1') || ''; } catch (e) { return ''; } }
@@ -2982,7 +2982,12 @@ a[href^="#"] { scroll-margin-top: 90px; }
             try { return (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? String(currentUser.uid) : ''; } catch (e) { return ''; }
         }
         function ysrOwnerUid() {
-            try { return String((YSR_SETTINGS && YSR_SETTINGS.ownerUid) || '').trim(); } catch (e) { return ''; }
+            try {
+                var v = String((YSR_SETTINGS && YSR_SETTINGS.ownerUid) || '').trim();
+                // معرّف جهاز (DEV-xxxx) = تثبيت قديم غلط، مش حساب — بنتجاهله ونرجع لطريقة الجهاز
+                if (!v || /^DEV-/i.test(v)) return '';
+                return v;
+            } catch (e) { return ''; }
         }
         function checkIsAdminAccount(name, email, deviceId = CURRENT_DEVICE_ID) {
             var owner = ysrOwnerUid();
@@ -3774,44 +3779,51 @@ a[href^="#"] { scroll-margin-top: 90px; }
             var on = !!(cb && cb.checked);
             try {
                 var api = window.__ysrApi;
-                await api.update(api.ref(api.db, 'settings/platform'), { strictAuth: on });
-                try { YSR_SETTINGS.strictAuth = on; } catch (e) {}
-                showToast(on ? 'تسجيل الدخول الحقيقي اتفعّل ✅' : 'اتقفل', on ? '🔒' : '🔓');
+                await api.update(api.ref(api.db, 'settings/platform'), { strictAuthV2: on });
+                try { YSR_SETTINGS.strictAuthV2 = on; } catch (e) {}
+                showToast(on ? 'التنبيه اتفعّل — مش بيخرج حد، بيظهر رسالة بس ✅' : 'التنبيه اتقفل', on ? '🔔' : '🔕');
             } catch (e) { showToast('مش قادر أحفظ', '⚠️'); }
         };
-        // لما «تسجيل الدخول الحقيقي» يتفعّل: أي جهاز من غير حساب فايربيس متوافق عليه بيطلع لشاشة الدخول
+        // «تسجيل الدخول الحقيقي» — تنبيه بس. مفيش خروج تلقائي ومفيش إعادة تحميل، أبدًا.
+        // بيشتغل لما يكون مفعّل بنفسه (strictAuthV2) + الجلسة مش داخل بحساب فايربيس + مش صاحب المنصة.
         function ysrEnforceStrictAuth() {
-            try { if (!(YSR_SETTINGS && YSR_SETTINGS.strictAuth)) return; } catch (e) { return; }
-            if (window.__ysrStrictHooked) return;
-            window.__ysrStrictHooked = true;
+            try { if (!(YSR_SETTINGS && YSR_SETTINGS.strictAuthV2 === true)) return; } catch (e) { return; }
+            if (window.__ysrStrictNoticeShown) return;
             var tries = 0;
             var t = setInterval(function () {
                 tries++;
                 var api = window.__ysrApi;
-                if (!api || !api.auth || !api.get || !api.onAuthStateChanged) { if (tries > 40) clearInterval(t); return; }
+                if (!api || !api.auth || !api.onAuthStateChanged) { if (tries > 40) clearInterval(t); return; }
                 clearInterval(t);
                 try {
-                    api.onAuthStateChanged(api.auth, async function (u) {
-                        if (!u || !u.uid) {
-                            try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-                            try { showToast('المنصة بقت محتاجة تسجيل دخول بحساب حقيقي 🔒', '🔒'); } catch (e) {}
-                            setTimeout(function () { try { location.reload(); } catch (e) {} }, 1200);
-                            return;
-                        }
+                    api.onAuthStateChanged(api.auth, function (u) {
                         try {
-                            var snap = await api.get(api.ref(api.db, 'users/' + u.uid));
-                            var d = (snap && snap.exists && snap.exists()) ? snap.val() : null;
-                            var isAdminNow = false;
-                            try { isAdminNow = !!(typeof isUserAdmin === 'function' && isUserAdmin()); } catch (e) {}
-                            if (!d || (d.status !== 'approved' && !isAdminNow)) {
-                                try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-                                try { showToast('حسابك لسه مستني موافقة المشرف ⏳', '⏳'); } catch (e) {}
-                                setTimeout(function () { try { location.reload(); } catch (e) {} }, 1500);
-                            }
+                            if (u && u.uid) return;
+                            if (typeof currentUser === 'undefined' || !currentUser) return;
+                            if (typeof isUserAdmin === 'function' && isUserAdmin()) return;
+                            if (window.__ysrStrictNoticeShown) return;
+                            window.__ysrStrictNoticeShown = true;
+                            ysrStrictBanner();
                         } catch (e) {}
                     });
                 } catch (e) {}
-            }, 500);
+            }, 800);
+        }
+        function ysrStrictBanner() {
+            try {
+                if (document.getElementById('ysr-strict-bar')) return;
+                var bar = document.createElement('div');
+                bar.id = 'ysr-strict-bar';
+                bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#7c2d12;color:#fff;border:1px solid #b45309;border-radius:14px;padding:10px 12px;font-size:12px;font-weight:800;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+                bar.innerHTML = '<span style="flex:1;line-height:1.8">المنصة بقت محتاجة تسجيل دخول بحساب حقيقي. سجّل دخولك عشان تفضل داخل.</span>' +
+                    '<button id="ysr-strict-go" style="background:#f59e0b;color:#1f2937;border:0;border-radius:10px;padding:8px 10px;font-weight:900;font-size:12px;cursor:pointer">دخول</button>' +
+                    '<button id="ysr-strict-x" style="background:transparent;color:#fff;border:0;font-size:16px;padding:2px 6px;cursor:pointer">✕</button>';
+                document.body.appendChild(bar);
+                var go = document.getElementById('ysr-strict-go');
+                if (go) go.onclick = function () { try { openAuthModal('login'); } catch (e) {} };
+                var x = document.getElementById('ysr-strict-x');
+                if (x) x.onclick = function () { try { bar.remove(); } catch (e) {} };
+            } catch (e) {}
         }
 
         function admOpenPanel() {
@@ -3949,7 +3961,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     if (cb) cb.checked = !hid[k];
                 });
                 var sa = document.getElementById('ysr-strict-auth');
-                if (sa) sa.checked = !!YSR_SETTINGS.strictAuth;
+                if (sa) sa.checked = (YSR_SETTINGS.strictAuthV2 === true);
                 var ouid = document.getElementById('ysr-owner-uid');
                 try { if (ouid) ouid.textContent = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? String(currentUser.uid) : '—'; } catch (e) {}
                 var ow = document.getElementById('ysr-owner-status');
@@ -11879,9 +11891,9 @@ window.ysrTomb = (function () {
                     <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">حاليًا: <span id="ysr-owner-status">لسه مش متثبت (الدخول بالجهاز + الرمز)</span></p>
                     <button onclick="ysrClaimOwner()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-[11px] font-black cursor-pointer">ثبّت حسابي الحالي كصاحب المنصة</button>
                     <label class="flex items-center gap-2 text-[11px] font-black text-slate-600 dark:text-slate-200 pt-1">
-                        <input type="checkbox" id="ysr-strict-auth" onchange="ysrToggleStrictAuth()" class="accent-brand-600"> تسجيل الدخول الحقيقي (يمنع أي جهاز من غير حساب)
+                        <input type="checkbox" id="ysr-strict-auth" onchange="ysrToggleStrictAuth()" class="accent-brand-600"> نبّه الأجهزة اللي داخلة من غير حساب
                     </label>
-                    <p class="text-[10px] font-bold text-slate-400 leading-relaxed">شغّله لما كل طلبتك يبقى عندهم حساب حقيقي — أي جهاز من غير حساب هيطلع لشاشة الدخول.</p>
+                    <p class="text-[10px] font-bold text-slate-400 leading-relaxed">ده تنبيه بس: بيظهر شريط للجهاز اللي داخل من غير حساب حقيقي، ومش بيخرج حد ومش بيعمل ريفريش. انت وكل المشرفين مستثنيين.</p>
                     <p class="text-[10px] font-bold text-slate-400 leading-relaxed">معرّف حسابك (لازم لقواعد الحماية): <span id="ysr-owner-uid" dir="ltr" class="font-mono">—</span></p>
                 </div>
                 <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2.5">

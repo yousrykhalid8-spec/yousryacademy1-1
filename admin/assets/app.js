@@ -295,6 +295,18 @@ const STATE = {
   settings: {}, rejected: {},
   filter: "all", q: "", openUid: null
 };
+const PLATFORM_OWNER_UID = "GCdFWn1rXmV0bMhdTyJYd5Hcvdm2";
+function isPlatformOwner(user) {
+  const u = user || currentUser();
+  if (!u || !u.uid) return false;
+  return String(u.uid) === PLATFORM_OWNER_UID || String((STATE.settings || {}).ownerUid || "") === String(u.uid);
+}
+function canModerateAccounts(user) {
+  const u = user || currentUser();
+  if (!u || !u.uid) return false;
+  if (isPlatformOwner(u)) return true;
+  return (STATE.users[u.uid] || {}).isAdmin === true && (STATE.perms[u.uid] || {}).addUsers === true;
+}
 
 export const roleOf = (uid) => {
   const owner = String((STATE.settings || {}).ownerUid || "");
@@ -490,6 +502,8 @@ export async function openAccount(uid) {
   const u = STATE.users[uid] || {};
   const st = statusOf(u);
   const r = roleOf(uid);
+  const actorIsOwner = isPlatformOwner();
+  const actorCanModerate = canModerateAccounts();
   const devs = userDevices(uid);
   const enr = enrollmentsOf(uid);
   const act = u.activity || {};
@@ -605,18 +619,19 @@ export async function openAccount(uid) {
     (r.t === "صاحب المنصة" || (STATE.users[uid] || {}).isAdmin === true
       ? '<div class="mini-row"><span class="grow"><b>صاحب المنصة</b><span>كل الصلاحيات مفتوحة</span></span><span class="pill owner">كامل</span></div>'
       : '<div class="toggle-row"><div class="tx"><b>مشرف مساعد</b><span>يفتح لوحة الإدارة بالصلاحيات اللي تحت</span></div>' +
-        '<div class="sw' + (isAssistFlag(uid) ? " on" : "") + '" data-assist="1"></div></div>' +
+        '<div class="sw' + (isAssistFlag(uid) ? " on" : "") + (actorIsOwner ? "" : " disabled") + '" data-assist="1"></div></div>' +
         PERMS.map((pp) =>
           '<div class="toggle-row"><div class="tx"><b>' + pp.label + '</b><span>' + pp.hint + '</span></div>' +
-          '<div class="sw' + ((STATE.perms[uid] || {})[pp.k] ? " on" : "") + (isAssistFlag(uid) ? "" : " disabled") + '" data-perm="' + pp.k + '"></div></div>').join("")) +
+          '<div class="sw' + ((STATE.perms[uid] || {})[pp.k] ? " on" : "") + (isAssistFlag(uid) && actorIsOwner ? "" : " disabled") + '" data-perm="' + pp.k + '"></div></div>').join("")) +
     '</div>';
 
-  $("#drawerFoot").innerHTML =
-    (st.k === "blocked"
-      ? '<button class="btn ok" style="flex:1" data-act="unblock">' + icon("check", 16) + ' فك الحظر</button>'
-      : '<button class="btn" data-act="block">حظر</button>') +
-    (st.k !== "approved" ? '<button class="btn ok" style="flex:1" data-act="approve">' + icon("check", 16) + ' موافقة</button>' : "") +
-    (st.k !== "rejected" ? '<button class="btn danger" style="flex:1" data-act="reject">' + icon("trash", 16) + ' حذف</button>' : "");
+  $("#drawerFoot").innerHTML = actorCanModerate
+    ? (st.k === "blocked"
+        ? '<button class="btn ok" style="flex:1" data-act="unblock">' + icon("check", 16) + ' فك الحظر</button>'
+        : '<button class="btn" data-act="block">حظر</button>') +
+      (st.k !== "approved" ? '<button class="btn ok" style="flex:1" data-act="approve">' + icon("check", 16) + ' موافقة</button>' : "") +
+      (st.k !== "rejected" ? '<button class="btn danger" style="flex:1" data-act="reject">' + icon("trash", 16) + ' حذف</button>' : "")
+    : '<span class="hint">عرض فقط — صلاحيات إدارة الحساب لصاحب المنصة أو مشرف إضافة الحسابات.</span>';
 
   scrim.classList.add("on");
   drawer.classList.add("on");
@@ -625,7 +640,7 @@ export async function openAccount(uid) {
   scrim.onclick = closeAccount;
   $$("[data-act]").forEach((b) => b.onclick = () => accountAction(uid, b.dataset.act));
   $$("[data-perm]").forEach((sw) => sw.onclick = async () => {
-    if (sw.classList.contains("disabled")) return;
+    if (sw.classList.contains("disabled") || !actorIsOwner) return;
     const k = sw.dataset.perm;
     const next = !sw.classList.contains("on");
     sw.classList.toggle("on", next);
@@ -640,6 +655,7 @@ export async function openAccount(uid) {
 
   const assistSw = $("[data-assist]");
   if (assistSw) assistSw.onclick = async () => {
+    if (!actorIsOwner) return;
     const next = !assistSw.classList.contains("on");
     assistSw.classList.toggle("on", next);
     const ok = await writePath("settings/assistantAdmins/" + uid, next);
@@ -674,11 +690,12 @@ function renderDeleted(q) {
     '<div class="who"><div class="av">' + esc(initial(r.name)) + '</div>' +
     '<div class="nm"><b>' + esc(r.name || "بدون اسم") + '</b><span>' + esc(r.email || r.uid) + '</span></div></div>' +
     '<div class="meta"><span class="pill soft hide-sm">' + fmtDate(r.rejectedAt) + '</span>' +
-    '<button class="btn sm ok" data-restore="' + esc(r.uid) + '">رجّعه</button></div></div>').join("");
+    (isPlatformOwner() ? '<button class="btn sm ok" data-restore="' + esc(r.uid) + '">رجّعه</button>' : '') + '</div></div>').join("");
   $$("[data-restore]", box).forEach((b) => b.onclick = () => restoreAccount(b.dataset.restore));
 }
 
 async function restoreAccount(uid) {
+  if (!isPlatformOwner()) { toast("إرجاع الحساب لصاحب المنصة فقط", "bad"); return; }
   const rec = (STATE.rejected || {})[uid] || {};
   if (!confirm("ترجّع حساب " + (rec.name || uid) + "؟")) return;
   const ok = await writePath("users/" + uid, {
@@ -709,6 +726,7 @@ async function setBlocked(uid, on) {
 }
 
 async function accountAction(uid, act) {
+  if (!canModerateAccounts()) { toast("إدارة الحسابات لصاحب المنصة أو مشرف إضافة الحسابات فقط", "bad"); return; }
   const u = STATE.users[uid] || {};
   if (act === "block") {
     if (!confirm("تحظر " + (u.name || "الحساب") + " نهائيًا؟ مش هيقدر يدخل من أي جهاز.")) return;
@@ -743,6 +761,7 @@ async function accountAction(uid, act) {
 }
 
 export async function openNewStudent() {
+  if (!isPlatformOwner()) { toast("إضافة حساب جديد لصاحب المنصة فقط", "bad"); return; }
   const drawer = $("#drawer"), scrim = $("#scrim");
   $("#drawerHead").innerHTML = '<div class="av brand">' + icon("users", 18) + '</div>' +
     '<div class="id"><b>طالب جديد</b><span>بيعمل حساب جاهز ومقبول على طول</span></div>' +
@@ -844,7 +863,9 @@ export async function mountAccounts(session) {
   STATE.rejected = rejected || {};
 
   const isOwner = me && String(STATE.settings.ownerUid || "") === String(me.uid || "");
-  const canAdmin = isOwner || (me && STATE.assistants[me.uid]);
+  const canAdmin = isOwner || (me && STATE.assistants[me.uid]) || canModerateAccounts(me);
+  const newStudentButton = $("#newStudent");
+  if (newStudentButton) newStudentButton.style.display = isOwner ? "" : "none";
   const banner = $("#banner");
   if (banner && me && !canAdmin) {
     banner.classList.remove("hide");

@@ -6,8 +6,8 @@
    ===================================================================== */
 'use strict';
 
-var CACHE = 'ysr-shell-v4';
-var STATIC = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-96.png', './icon-maskable-192.png', './icon-maskable-512.png', './logo-mark.png', './logo-word.png', './logo-word-dark.png', './favicon-32.png'];
+var CACHE = 'ysr-shell-v5';
+var STATIC = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-96.png', './icon-maskable-192.png', './icon-maskable-512.png', './logo-mark.webp', './logo-word.webp', './logo-word-dark.webp', './favicon-32.png'];
 
 self.addEventListener('install', function (event) {
     self.skipWaiting();

@@ -102,18 +102,23 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             });
         }
         function setThemeMode(mode, ev) {
+            var savedMode = mode === 'light' ? 'light' : 'dark';
+            try { localStorage.setItem('yousry_theme_mode', savedMode); } catch (e) {}
             var btn = (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect) ? ev.currentTarget : null;
-            if (!btn) { try { btn = document.querySelector('.theme-seg-btn[data-mode="' + mode + '"]'); } catch (e) {} }
-            var apply = function () { ysrApplyThemeMode(mode); };
+            if (!btn) { try { btn = document.querySelector('.theme-seg-btn[data-mode="' + savedMode + '"]'); } catch (e) {} }
+            var apply = function () { ysrApplyThemeMode(savedMode); };
             var hopped = false;
-            try { hopped = !!(window.ysrThemeHop && window.ysrThemeHop(mode, btn, apply)); } catch (e) { hopped = false; }
+            try { hopped = !!(window.ysrThemeHop && window.ysrThemeHop(savedMode, btn, apply)); } catch (e) { hopped = false; }
             if (!hopped) apply();
         }
+        window.ysrSetTheme = function (mode) { setThemeMode(mode); };
+        window.setThemeMode = setThemeMode;
         function ysrApplyThemeMode(mode) {
             const html = document.documentElement;
             const wantDark = mode !== 'light';
             html.classList.add('theme-anim');
             html.classList.toggle('dark', wantDark);
+            html.setAttribute('data-ysr-theme', wantDark ? 'dark' : 'light');
             try { localStorage.setItem('yousry_theme_mode', wantDark ? 'dark' : 'light'); } catch (e) {}
             document.querySelectorAll('.theme-icon-sync').forEach(el => {
                 el.textContent = wantDark ? '☀️' : '🌙';
@@ -179,13 +184,20 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         setTimeout(syncThemeSeg, 900);
 
         function initSavedAppearance() {
-            const savedAccent = localStorage.getItem('yousry_accent_color');
-            if (savedAccent) document.documentElement.setAttribute('data-accent', savedAccent);
-            const savedTheme = localStorage.getItem('yousry_theme_mode');
-            if (savedTheme === 'light') {
-                document.documentElement.classList.remove('dark');
-                document.querySelectorAll('.theme-icon-sync').forEach(el => el.textContent = '🌙');
-            }
+            try {
+                const savedAccent = localStorage.getItem('yousry_accent_color');
+                if (savedAccent) document.documentElement.setAttribute('data-accent', savedAccent);
+            } catch (e) {}
+            var savedTheme = 'dark';
+            try {
+                var storedTheme = localStorage.getItem('yousry_theme_mode');
+                if (storedTheme === 'light' || storedTheme === 'dark') savedTheme = storedTheme;
+                else localStorage.setItem('yousry_theme_mode', 'dark');
+            } catch (e) {}
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+            document.documentElement.setAttribute('data-ysr-theme', savedTheme);
+            document.querySelectorAll('.theme-icon-sync').forEach(function (el) { el.textContent = savedTheme === 'dark' ? '☀️' : '🌙'; });
+            syncThemeSeg();
         }
 
         // =====================================================================

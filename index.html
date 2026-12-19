@@ -3,6 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script id="ysr-theme-prepaint">
+      (function () {
+        var mode = 'dark';
+        try {
+          var saved = localStorage.getItem('yousry_theme_mode');
+          if (saved === 'light' || saved === 'dark') mode = saved;
+          else localStorage.setItem('yousry_theme_mode', 'dark');
+        } catch (e) {}
+        document.documentElement.classList.toggle('dark', mode === 'dark');
+        document.documentElement.setAttribute('data-ysr-theme', mode);
+      })();
+    </script>
     <title>منظم | منصة المذاكرة والامتحانات</title>
     <!-- ===== أيقونة المنصة (مدمجة base64 — مفيش ملفات خارجية) ===== -->
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">

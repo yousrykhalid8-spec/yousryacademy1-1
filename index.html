@@ -382,6 +382,18 @@ a[href^="#"] { scroll-margin-top: 90px; }
 #page-room-view img { max-height: 320px; object-fit: cover; border-radius: 14px; transition: transform .18s ease, filter .18s ease; }
 #page-room-view img:hover { transform: scale(1.012); filter: brightness(1.04); }
 #page-room-view .room-hero { padding-top: .25rem; }
+/* غرفة الدردشة: الشات هو البطل */
+@media (max-width: 820px){
+  #page-room-view .room-hero{display:none!important}
+  #page-room-view{padding-top:8px!important}
+  #page-room-view .pt-4.border-t{display:none!important}
+  #page-room-view > div:nth-child(2){padding:12px 14px!important;border-radius:20px}
+  #page-room-view > div:nth-child(2) .w-12.h-12{width:38px;height:38px;border-radius:12px}
+  #page-room-view > div:nth-child(2) h2{font-size:15px!important}
+  #page-room-view > div:nth-child(2) p{font-size:10.5px!important;line-height:1.5}
+  #room-chat-card{margin-top:8px;border-radius:22px;overflow:hidden}
+  #room-chat-card #room-chat-messages{min-height:calc(100vh - 330px)!important;max-height:calc(100vh - 330px)!important}
+}
 #room-members-grid > div { transition: transform .2s ease, box-shadow .2s ease; }
 #room-members-grid > div:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -24px rgba(0,0,0,.6); }
 /* شاشة التحميل */
@@ -525,6 +537,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
   .ysr-empty .ico { width:3rem; height:3rem; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.4rem;
                     background: color-mix(in srgb, currentColor 10%, transparent); border:1px solid color-mix(in srgb, currentColor 22%, transparent); }
   .ysr-empty .t { font-weight:900; font-size:.8rem; }
+.ysr-welcome{margin:6px 0 2px;padding:16px 16px 15px;border-radius:20px;background:linear-gradient(180deg,rgba(255,106,26,.10),rgba(255,106,26,.03));border:1px solid rgba(255,106,26,.22)}
+.ysr-welcome h4{margin:0 0 6px;font-size:13.5px;font-weight:900;color:#ffb27a}
+.ysr-welcome p{margin:0;font-size:12px;line-height:1.85;font-weight:700;color:#c9bbb1}
+.ysr-welcome .sig{margin-top:8px;font-size:11px;font-weight:800;color:#8d8079}
   .ysr-empty .s { font-weight:700; font-size:.7rem; opacity:.6; max-width:22rem; line-height:1.6; }
   /* هيدر الموبايل: شريط أيقونات مضغوط */
   @media (max-width:640px) {
@@ -548,7 +564,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
 </style>
 <style id="monazzam-mobile-nav-style">
 #monazzam-mobile-nav { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 1180px) {
     body.monazzam-mobile-nav-ready {
         --monazzam-nav-bottom: max(18px, env(safe-area-inset-bottom, 0px));
         --monazzam-nav-height: 65px;
@@ -587,7 +603,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         color: #475569;
         box-shadow: 0 7px 22px -9px rgb(var(--brand-900) / .32), inset 0 1px 0 #fff;
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 0;
         direction: rtl;
     }
@@ -635,7 +651,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     #monazzam-mobile-nav .monazzam-nav-orb {
         position: absolute;
         top: 8px;
-        inset-inline-start: calc(7px + (100% - 14px) / 5 * (var(--monazzam-nav-slot, 0) + .5) - 17px);
+        inset-inline-start: calc(7px + (100% - 14px) / 6 * (var(--monazzam-nav-slot, 0) + .5) - 17px);
         width: 34px;
         height: 34px;
         border-radius: 50%;
@@ -668,6 +684,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         border-radius: 50%;
     }
     body.monazzam-mobile-nav-ready #main-nav-bar { display: none; }
+    @media (max-width: 1180px) { body:not(.monazzam-more-open) #main-nav-bar { display: none !important; } }
     body.monazzam-mobile-nav-ready.monazzam-more-open #main-nav-bar {
         display: block !important;
         position: fixed;
@@ -707,75 +724,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
     body.monazzam-mobile-nav-ready.monazzam-more-open :is(#floating-wa, #ai-fab, #ai-fab-bubble, #ysr-top) { visibility: hidden; }
 }
 </style>
-<style id="monazzam-vault-style">
+<style id="auth-modal-style">
     #auth-modal { z-index: 145; }
-    .monazzam-vault-wrap { min-width: 0; }
-    .monazzam-vault {
-        --vault-rgb: var(--brand-600);
-        --vault-ink: rgb(var(--brand-800));
-        text-align: center;
-        padding: 8px 10px 2px;
-        color: var(--vault-ink);
-        line-height: 1.4;
-    }
-    html.dark .monazzam-vault { --vault-rgb: var(--brand-400); --vault-ink: rgb(var(--brand-300)); }
-    .monazzam-vault[data-state="approved"], html.dark .monazzam-vault[data-state="approved"] { --vault-rgb: 16 185 129; }
-    .monazzam-vault[data-state="error"], html.dark .monazzam-vault[data-state="error"] { --vault-rgb: 244 63 94; }
-    .monazzam-vault[data-state="pending"], html.dark .monazzam-vault[data-state="pending"] { --vault-rgb: 245 158 11; }
-    .monazzam-vault[data-state="approved"] { --vault-ink: #047857; }
-    .monazzam-vault[data-state="error"] { --vault-ink: #be123c; }
-    .monazzam-vault[data-state="pending"] { --vault-ink: #92400e; }
-    html.dark .monazzam-vault[data-state="approved"] { --vault-ink: #6ee7b7; }
-    html.dark .monazzam-vault[data-state="error"] { --vault-ink: #fda4af; }
-    html.dark .monazzam-vault[data-state="pending"] { --vault-ink: #fcd34d; }
-    .monazzam-vault svg { width: 110px; height: 110px; margin-inline: auto; overflow: visible; }
-    .monazzam-vault-core, .monazzam-vault-rotor, .monazzam-vault-sweep { transform-origin: 64px 64px; }
-    .monazzam-vault-wash { fill: rgb(var(--vault-rgb) / .095); transition: fill .28s ease; }
-    .monazzam-vault-track { fill:none; stroke:rgb(var(--vault-rgb) / .33); transition: stroke .28s ease; }
-    .monazzam-vault-rotor { fill:none; stroke:rgb(var(--vault-rgb) / .64); transition: stroke .28s ease; }
-    .monazzam-vault-sweep { fill:none; stroke:rgb(var(--vault-rgb)); opacity:.52; transition: opacity .25s ease, stroke .28s ease; }
-    .monazzam-vault[data-state="verifying"] .monazzam-vault-rotor { animation: monazzam-vault-turn 5s linear infinite reverse; }
-    .monazzam-vault[data-state="verifying"] .monazzam-vault-sweep { opacity:1; animation: monazzam-vault-turn .95s linear infinite; }
-    @keyframes monazzam-vault-turn { to { transform:rotate(360deg); } }
-    .monazzam-vault-latch {
-        transform-origin: 75px 64px;
-        transition: transform .48s cubic-bezier(.21,.78,.28,1.25);
-    }
-    .monazzam-vault[data-state="approved"] .monazzam-vault-latch { transform: translateY(-3px) rotate(28deg); }
-    .monazzam-vault-lock, .monazzam-vault-latch, .monazzam-vault-mark { stroke: currentColor; }
-    .monazzam-vault-mark { opacity: 0; transition: opacity .22s ease; }
-    .monazzam-vault:is([data-state="idle"],[data-state="verifying"]) .vault-keyhole,
-    .monazzam-vault[data-state="approved"] .vault-check,
-    .monazzam-vault[data-state="error"] .vault-x,
-    .monazzam-vault[data-state="pending"] .vault-wait { opacity: 1; }
-    .monazzam-vault[data-state="error"] .monazzam-vault-core { animation: monazzam-vault-no .39s ease both; }
-    .monazzam-vault[data-state="approved"] .monazzam-vault-core { animation: monazzam-vault-yes .46s ease both; }
-    @keyframes monazzam-vault-no { 0%,100% {transform:none} 23% {transform:translateX(4px) rotate(5deg)} 57% {transform:translateX(-4px) rotate(-5deg)} 77% {transform:translateX(2px)} }
-    @keyframes monazzam-vault-yes { 0% {transform:scale(.92)} 64% {transform:scale(1.12)} 100% {transform:none} }
-    .monazzam-vault-label { min-height: 19px; margin-top: 2px; font-size: 12px; font-weight: 800; }
-    .monazzam-vault-approved {
-        position:fixed;
-        z-index:401;
-        top:max(16px, env(safe-area-inset-top, 0px));
-        left:50%;
-        transform:translateX(-50%);
-        width:min(calc(100% - 32px), 330px);
-        border-radius:18px;
-        background:#f0fdf4;
-        border:1px solid #86efac;
-        box-shadow:0 12px 30px #022c2252;
-        pointer-events:none;
-    }
-    .monazzam-vault-approved[hidden] { display:none; }
-    html.dark .monazzam-vault-approved { background:#0a1c17; border-color:#276749; }
-    .monazzam-vault-approved .monazzam-vault { display:flex; align-items:center; justify-content:center; gap:7px; padding:7px 12px; }
-    .monazzam-vault-approved .monazzam-vault svg { width:73px; height:73px; margin:0; }
-    .monazzam-vault-approved .monazzam-vault-label { font-size:14px; }
-    #acct-modal .monazzam-vault-wrap { flex:none; }
-    #acct-modal .monazzam-vault { padding-block: 4px 0; }
     #acct-modal #acct-pending-view { overflow-y:auto; }
-    @media(max-height:670px) { .monazzam-vault svg {width:86px;height:86px;} }
-    @media(prefers-reduced-motion:reduce) { .monazzam-vault *, .monazzam-vault-approved * { animation:none !important; transition:none !important; } }
 </style>
 <style id="monazzam-ember-palette">
     :root { --mn-charcoal:#121212; --mn-surface:#191818; --mn-raised:#222120; --mn-divider:#393533; --mn-accent:#ff6a00; --mn-orange-ink:#2a1305; }
@@ -831,6 +782,109 @@ a[href^="#"] { scroll-margin-top: 90px; }
         #monazzam-mobile-nav .monazzam-nav-orb { background:var(--mn-accent); box-shadow:0 0 0 2px #ffac784a, 0 3px 9px #ff6a0040; }
         #monazzam-mobile-nav > button:is([aria-current], [aria-expanded="true"]) .monazzam-tab-icon { color:#241200; }
     }
+</style>
+
+<style id="ysr-polish">
+/* ================= تلميع عام ================= */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: contain;
+}
+::selection { background: rgba(255,106,0,.30); color: inherit; }
+:focus-visible { outline: 2px solid rgba(255,106,0,.8); outline-offset: 2px; border-radius: 10px; }
+button, a, input, select, textarea, label { -webkit-tap-highlight-color: transparent; }
+* { scrollbar-width: thin; scrollbar-color: rgba(255,106,0,.40) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+    background: rgba(255,106,0,.34);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(255,106,0,.62); background-clip: content-box; }
+
+/* ================= هيدر الموبايل: كل الأزرار تبان ================= */
+@media (max-width: 640px) {
+    #top-header .max-w-7xl { gap: 7px; }
+    #top-header .max-w-7xl > div:last-child { width: 100%; justify-content: flex-start; gap: 5px; }
+    #top-header .max-w-7xl > div:last-child > div { flex-shrink: 0; }
+    #top-header #user-rank-label,
+    #top-header #user-xp-next { display: none !important; }
+    #top-header .max-w-7xl > div:last-child > div:first-child { padding: 4px 6px !important; gap: 5px !important; }
+    #top-header .max-w-7xl > div:last-child > div:first-child > div { min-width: 0 !important; width: auto !important; }
+    #top-header .max-w-7xl > div:last-child > div:nth-child(2) { padding: 4px 6px !important; gap: 5px !important; }
+    #top-header .max-w-7xl > div:last-child > div:nth-child(2) > div > span:last-child { display: none !important; }
+    #top-header .max-w-7xl > div:last-child > :nth-last-child(-n+2) { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ================= حركة تبديل النور/الليل ================= */
+#ysr-theme-fx {
+    position: fixed;
+    inset: 0;
+    z-index: 940;
+    pointer-events: none;
+    overflow: hidden;
+    contain: layout paint;
+}
+#ysr-theme-fx .fx-hop {
+    position: absolute;
+    left: var(--fx-x);
+    top: var(--fx-y);
+    width: 27px;
+    height: 27px;
+    margin: -13.5px 0 0 -13.5px;
+    color: #ff8a3d;
+    filter: drop-shadow(0 3px 7px rgba(0,0,0,.55));
+    animation: ysr-fx-hop calc(5s * var(--fx-scale, 1)) cubic-bezier(.42,0,.34,1) both;
+    will-change: transform, opacity;
+}
+#ysr-theme-fx .fx-person { display: block; width: 27px; height: 27px; }
+@keyframes ysr-fx-hop {
+    0%   { transform: translate(0, 8px) scale(.34); opacity: 0; }
+    6%   { transform: translate(0, 5px) scale(.52); opacity: 1; }
+    16%  { transform: translate(calc(var(--fx-dx) * .03), 1px) scale(.78); opacity: 1; }
+    26%  { transform: translate(calc(var(--fx-dx) * .07), -2px) scale(.96); opacity: 1; }
+    32%  { transform: translate(calc(var(--fx-dx) * .10), 0) scale(1); opacity: 1; }
+    36%  { transform: translate(calc(var(--fx-dx) * .12), 2px) scale(.93); opacity: 1; }
+    48%  { transform: translate(calc(var(--fx-dx) * .34), -46px) scale(1.04); opacity: 1; }
+    58%  { transform: translate(calc(var(--fx-dx) * .56), -66px) scale(1.06); opacity: 1; }
+    70%  { transform: translate(calc(var(--fx-dx) * .78), -50px) scale(1.04); opacity: 1; }
+    82%  { transform: translate(calc(var(--fx-dx) * .94), -14px) scale(1); opacity: 1; }
+    89%  { transform: translate(var(--fx-dx), 2px) scale(.86); opacity: 1; }
+    95%  { transform: translate(var(--fx-dx), -2px) scale(1.04); opacity: 1; }
+    100% { transform: translate(var(--fx-dx), 0) scale(.55); opacity: 0; }
+}
+#ysr-theme-fx .fx-ring {
+    position: absolute;
+    left: var(--fx-x);
+    top: var(--fx-y);
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    border: 1.6px solid rgba(255,138,61,.85);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+#ysr-theme-fx .fx-ring-from { animation: ysr-fx-ring-out calc(.55s * var(--fx-scale, 1)) calc(1.75s * var(--fx-scale, 1)) ease-out both; }
+#ysr-theme-fx .fx-ring-to { animation: ysr-fx-ring-in calc(.60s * var(--fx-scale, 1)) calc(4.25s * var(--fx-scale, 1)) ease-out both; }
+@keyframes ysr-fx-ring-out {
+    0%   { transform: scale(.45); opacity: .8; }
+    100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes ysr-fx-ring-in {
+    0%   { transform: scale(.30); opacity: 0; }
+    55%  { transform: scale(1.05); opacity: .95; }
+    100% { transform: scale(1.75); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #ysr-theme-fx { display: none !important; }
+}
 </style>
 </head>
 <body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
@@ -980,7 +1034,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
             <button onclick="closeLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500 text-white text-xs font-black transition cursor-pointer">✕ إغلاق</button>
             <img id="lightbox-img" src="" alt="صورة مكبرة" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl border border-white/20 object-contain">
             <div class="mt-3 flex items-center gap-3">
-                <a id="lightbox-download" href="#" download="image.png" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black shadow transition">⬇️ تحميل الصورة</a>
             </div>
         </div>
     </div>
@@ -988,7 +1041,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <!-- ===================================================================== -->
     <!-- 1. الصفحة الخارجية الفخمة والمتحركة (YOUSRY ACADEMY - قبل الدخول)       -->
     <!-- ===================================================================== -->
-    <div id="external-landing-view" class="min-h-screen flex flex-col justify-between relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-100 dark:from-[#03050a] dark:via-midnight-950 dark:to-[#070e1c] hero-grid-pattern">
+    <div id="external-landing-view" class="min-h-screen flex flex-col justify-between relative overflow-hidden bg-gradient-to-b from-[#0d0c0c] via-[#0f0d0c] to-[#0a0a0a]">
 
         <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
             <div class="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-brand-500/25 dark:bg-brand-500/15 blur-3xl animate-blob"></div>
@@ -1023,92 +1076,102 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1 0 1.6-.7 1.6-1.5 0-.5-.2-.8-.5-1.1-.3-.3-.5-.6-.5-1.1 0-.9.7-1.5 1.6-1.5h1.5a4.1 4.1 0 0 0 4.1-4.1c0-4.6-3.5-8.3-7.8-8.3z"/><circle cx="8.2" cy="10.4" r=".9"/><circle cx="12" cy="7.9" r=".9"/><circle cx="15.7" cy="10.4" r=".9"/></svg>
                     </button>
                     <span class="w-px h-5 bg-white/25"></span>
-                    <button onclick="setThemeMode('light')" data-mode="light" title="الوضع الأبيض" class="theme-seg-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
-                    <button onclick="setThemeMode('dark')" data-mode="dark" title="الوضع الأسود" class="theme-seg-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.9 6.9 0 0 0 10.7 10.7z"/></svg></button>
+                    <button onclick="setThemeMode('light', event)" data-mode="light" title="الوضع الأبيض" class="theme-seg-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+                    <button onclick="setThemeMode('dark', event)" data-mode="dark" title="الوضع الأسود" class="theme-seg-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.9 6.9 0 0 0 10.7 10.7z"/></svg></button>
                 </div>
             </header>
         </div>
 
         <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-14">
-            <section class="text-center max-w-3xl mx-auto space-y-6 animate-fade-up">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/15 border border-brand-500/40 text-brand-700 dark:text-brand-300 text-xs font-black shadow-sm">
-                    <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping"></span>
-                    <span class="font-en tracking-wider">منظم • إنجازك يبدأ من هنا</span>
-                </div>
+<style>
+/* لوجين: هيدر زجاجي فحمي بدل الشريط البرتقالي */
+#external-landing-view > div:first-child header{
+  background:rgba(20,18,17,.72)!important;backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 18px 40px -28px #000!important}
+#external-landing-view > div:first-child header *{color:#f2e9e2!important}
+#external-landing-view > div:first-child header .ysr-logo{background:#FFF9F3!important;padding:4px 10px;border-radius:16px}
+#external-landing-view > div:first-child header .ysr-logo *{color:inherit!important}
+#ysr-lp{--o1:#ff7a2f;--o2:#e85c10;position:relative;padding:26px 0 10px;margin:-8px -14px 0;border-radius:30px;
+  background:radial-gradient(70% 46% at 50% 0%,rgba(255,106,26,.20),transparent 72%),linear-gradient(180deg,#100e0d 0%,#0d0c0c 60%,transparent 100%)}
+#ysr-lp:before{content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;
+  background:radial-gradient(40% 30% at 82% 6%,rgba(255,140,60,.16),transparent 70%)}
+#ysr-lp .lp-wrap{max-width:430px;margin:0 auto}
+#ysr-lp .lp-eyebrow{font-size:12px;font-weight:800;color:#ffa269;letter-spacing:.2px;margin:0 0 9px}
+#ysr-lp h1.lp-title{margin:0;font-size:clamp(26px,7vw,34px);line-height:1.2;font-weight:900;letter-spacing:-.3px;color:#f7f1eb}
+#ysr-lp h1.lp-title .lp-grad{background:linear-gradient(100deg,#ff8a3d,#ffb877 55%,#ff6a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#ysr-lp .lp-sub{margin:10px 0 0;font-size:13px;line-height:1.7;color:#b6a79c;font-weight:700}
+#ysr-lp .lp-card{margin-top:18px;padding:18px 16px 16px;border-radius:24px;background:linear-gradient(180deg,rgba(30,27,25,.94),rgba(20,18,17,.96));
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 60px -32px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden}
+#ysr-lp .lp-tabs{display:flex;background:rgba(255,255,255,.05);border-radius:15px;padding:4px;position:relative;margin-bottom:15px}
+#ysr-lp .lp-ink{position:absolute;top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:11px;background:linear-gradient(180deg,var(--o1),var(--o2));box-shadow:0 8px 20px -8px rgba(255,106,26,.9);transition:transform .38s cubic-bezier(.16,1,.3,1)}
+#ysr-lp.signup .lp-ink{transform:translateX(calc(-100% - 0px))}
+#ysr-lp .lp-tabs button{flex:1;position:relative;z-index:1;border:0;background:0;color:#a99c93;font-family:inherit;font-weight:900;font-size:13.5px;padding:11px 0;border-radius:11px;cursor:pointer;transition:color .3s}
+#ysr-lp .lp-tabs button.on{color:#1a1210}
+#ysr-lp .lp-field{position:relative;margin-bottom:11px}
+#ysr-lp .lp-field label{position:absolute;right:14px;top:12px;font-size:13px;font-weight:800;color:#8d8079;pointer-events:none;transition:.24s cubic-bezier(.16,1,.3,1)}
+#ysr-lp .lp-field input{width:100%;padding:22px 14px 10px;border-radius:15px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);
+  color:#fff;font-family:inherit;font-size:14px;font-weight:700;outline:none;transition:.25s}
+#ysr-lp .lp-field input:focus{border-color:var(--o1);background:rgba(255,106,26,.07);box-shadow:0 0 0 4px rgba(255,106,26,.13)}
+#ysr-lp .lp-field input:focus + label,#ysr-lp .lp-field input:not(:placeholder-shown) + label{top:7px;font-size:10.5px;color:#ffa269}
+#ysr-lp .lp-field svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6f625b;transition:.2s}
+#ysr-lp .lp-field input:focus ~ svg{color:#ff8a3d}
+#ysr-lp .lp-btn{width:100%;margin-top:5px;padding:15px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--o1),var(--o2));color:#1a1210;font-family:inherit;
+  font-size:15px;font-weight:900;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 16px 34px -14px rgba(255,106,26,.95);transition:transform .16s}
+#ysr-lp .lp-btn:active{transform:scale(.985)}
+#ysr-lp .lp-btn .lbl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px}
+#ysr-lp .lp-alt{margin:12px 0 0;text-align:center;font-size:12px;color:#8d8079;font-weight:700}
+#ysr-lp .lp-alt b{color:#ffa269;cursor:pointer}
+#ysr-lp .lp-err{margin:10px 0 0;font-size:12px;font-weight:800;color:#ff8a8a;text-align:center;min-height:0}
+#ysr-lp .lp-trust{display:flex;justify-content:center;gap:14px;margin-top:14px;font-size:10.5px;color:#7d716a;font-weight:700}
+#ysr-lp .lp-trust span{display:flex;align-items:center;gap:5px}
+</style>
+<div id="ysr-lp"><div class="lp-wrap">
+  <p class="lp-eyebrow">منظم — مكتبك الذكي للتفوق</p>
+  <h1 class="lp-title">ادخل <span class="lp-grad">عالمك</span><br>وابدأ من مكانك</h1>
+  <p class="lp-sub">كل كورساتك، جدولك، امتحاناتك، ومساعدك الذكي في مكان واحد.</p>
 
-                                <div class="flex flex-col items-center gap-3 mt-6 mb-2">
-                    <p id="hero-greet" class="text-sm sm:text-lg font-black text-brand-600 dark:text-brand-300">أهلا بك يا بطل 🎉</p>
-                </div>
+  <div class="lp-card">
+    <div class="lp-tabs" id="ysr-lp-tabs">
+      <span class="lp-ink"></span>
+      <button type="button" class="on" onclick="ysrLpTab(0)">تسجيل الدخول</button>
+      <button type="button" onclick="ysrLpTab(1)">حساب جديد</button>
+    </div>
 
-<h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight text-slate-900 dark:text-white">
-                    هنا تُصنع الأوائل.. وتُكتب
-                    <span class="text-transparent bg-clip-text bg-gradient-to-l from-brand-400 via-amber-400 to-brand-600 text-shimmer block sm:inline">
-                        أسطورة تفوقك
-                    </span>
-                </h1>
+    <form id="ysr-lp-form" onsubmit="handleLogin(event)" autocomplete="on">
+      <div class="lp-field">
+        <input id="login-email" type="email" placeholder=" " required autocomplete="username">
+        <label for="login-email">الإيميل</label>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+      </div>
+      <div class="lp-field">
+        <input id="login-password" type="password" placeholder=" " required autocomplete="current-password">
+        <label for="login-password">كلمة السر</label>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+      </div>
+      <button class="lp-btn" type="submit"><span class="lbl">دخول <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+      <p class="lp-alt">نسيت كلمة السر؟ <b onclick="ysrForgotPassword()">استرجعها من هنا</b></p>
+      <p class="lp-err" id="ysr-lp-err"></p>
+    </form>
 
-                <p class="text-sm sm:text-lg text-slate-600 dark:text-slate-300 font-bold leading-relaxed max-w-2xl mx-auto">
-                    أهلاً بك في الصرح التعليمي الأذكى لطلاب الثانوية؛ حيث يلتقي التخطيط الاستراتيجي مع الذكاء الاصطناعي، وغرف التحدي المباشرة، والكورسات والامتحانات الإلكترونية لتصل إلى حلمك بأعلى الدرجات.
-                </p>
+    <div class="lp-trust">
+      <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg> مشفّر</span>
+      <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg> دخول في ثانية</span>
+      <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg> على كل جهاز</span>
+    </div>
+  </div>
+</div></div>
+<script>
+window.ysrLpTab = function(i){
+  var root=document.getElementById('ysr-lp'); if(!root) return;
+  if(i===1){ if(typeof openAuthModal==='function'){ openAuthModal('signup'); } return; }
+  root.classList.remove('signup');
+  var b=root.querySelectorAll('.lp-tabs button'); b[0].classList.add('on'); b[1].classList.remove('on');
+};
+</script>
 
-                <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-                    <button onclick="openAuthModal('signup')" class="group px-8 py-4 rounded-2xl bg-gradient-to-l from-brand-600 via-brand-500 to-brand-700 hover:from-brand-500 hover:to-brand-400 text-white font-black text-base shadow-2xl shadow-brand-600/40 transform hover:-translate-y-1 transition-all cursor-pointer flex items-center gap-2">
-                        <span>🚀 ابدأ رحلة القمة الآن (حساب جديد)</span>
-                        <span class="group-hover:-translate-x-1 transition-transform">←</span>
-                    </button>
-                    <button onclick="openAuthModal('login')" class="px-7 py-4 rounded-2xl bg-white/90 dark:bg-midnight-900/90 backdrop-blur-md border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 font-black text-sm shadow-lg transition cursor-pointer">
-                        لديك عضوية بالفعل؟ ادخل الآن 🔓
-                    </button>
-                </div>
 
 
 
-                <div class="pt-6 flex justify-center">
-                    <div class="relative w-full max-w-2xl p-6 sm:p-8 rounded-3xl bg-white/85 dark:bg-midnight-900/85 backdrop-blur-xl border border-brand-500/35 shadow-2xl animate-float overflow-hidden">
-                        <svg class="absolute -top-16 -left-16 w-48 h-48 text-brand-500/20 animate-orbit pointer-events-none" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="8 6"/>
-                            <circle cx="50" cy="8" r="4" fill="currentColor"/>
-                        </svg>
-                        <svg class="absolute -bottom-16 -right-16 w-48 h-48 text-amber-500/20 animate-orbit-reverse pointer-events-none" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="10 5"/>
-                            <circle cx="92" cy="50" r="4" fill="currentColor"/>
-                        </svg>
-
-                        <div class="flex items-center justify-between mb-5 relative z-10">
-                            <div class="flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-                            </div>
-                            <span class="text-xs font-en font-black px-3 py-1 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-300 border border-brand-500/30">
-                                MONAZZAM SMART ECOSYSTEM • 2026
-                            </span>
-                        </div>
-
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center relative z-10">
-                            <div class="p-4 rounded-2xl bg-gradient-to-b from-brand-500/15 to-brand-500/5 border border-brand-500/25 hover:scale-105 transition">
-                                <span class="text-3xl block mb-1.5">🤖</span>
-                                <span class="text-xs font-black block">مستشار AI</span>
-                                <span class="text-[10px] text-slate-400 font-bold">تخطيط ذكي</span>
-                            </div>
-                            <div class="p-4 rounded-2xl bg-gradient-to-b from-amber-500/15 to-amber-500/5 border border-amber-500/25 hover:scale-105 transition">
-                                <span class="text-3xl block mb-1.5">🎬</span>
-                                <span class="text-xs font-black block">كورسات وامتحانات</span>
-                                <span class="text-[10px] text-slate-400 font-bold">شرح وتصحيح فوري</span>
-                            </div>
-                            <div class="p-4 rounded-2xl bg-gradient-to-b from-sky-500/15 to-sky-500/5 border border-sky-500/25 hover:scale-105 transition">
-                                <span class="text-3xl block mb-1.5">💬</span>
-                                <span class="text-xs font-black block">غرفة التحدي</span>
-                                <span class="text-[10px] text-slate-400 font-bold">بث سحابي</span>
-                            </div>
-                            <div class="p-4 rounded-2xl bg-gradient-to-b from-purple-500/15 to-purple-500/5 border border-purple-500/25 hover:scale-105 transition">
-                                <span class="text-3xl block mb-1.5">🛡️</span>
-                                <span class="text-xs font-black block">حماية وأمان</span>
-                                <span class="text-[10px] text-slate-400 font-bold">حماية الحساب</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </section>
 
             <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1164,9 +1227,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             👑
                         </div>
                         <div class="space-y-1.5">
-                            <h3 class="text-lg font-black text-slate-900 dark:text-white">حماية وأمان حسابك</h3>
+                            <h3 class="text-lg font-black text-slate-900 dark:text-white">تحكم إداري حصري وأمان تام</h3>
                             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                                بياناتك الدراسية وخصوصيتك مهمة أثناء استخدام المنصة.
+                                تحكم كامل ومطلق في الأجهزة والمحتوى مخصص للمدير العام لمنع أي عبث.
                             </p>
                         </div>
                     </div>
@@ -1229,7 +1292,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 <!-- قسم التواصل المباشر في الأسفل بنفس ستايل الصورة -->
                 <div class="pt-4 space-y-3 max-w-md mx-auto">
                     <p class="text-sm font-black text-rose-500">تواصل مع الدعم من هنا 👇🏻</p>
-                    <a href="/privacy.html" class="inline-block text-xs font-black text-slate-500 dark:text-slate-400 hover:text-brand-500 hover:underline transition">🔒 سياسة الخصوصية</a>
+                    <a href="/privacy.html" class="inline-block text-xs font-black text-slate-500 dark:text-slate-400 hover:text-brand-500 hover:underline transition">سياسة الخصوصية</a>
                 </div>
             </div>
         </footer>
@@ -1240,9 +1303,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
     <!-- ===================================================================== -->
     <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white dark:bg-midnight-900 border border-brand-500/35 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl relative my-auto animate-fade-up">
-            <div class="bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 p-6 text-white text-center relative overflow-hidden">
-                <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
-                <button onclick="closeAuthModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-black transition cursor-pointer">✕</button>
+            <div class="bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 px-6 pt-5 pb-6 text-white text-center relative">
+                <button onclick="closeAuthModal()" aria-label="إغلاق" class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 <div class="ysr-logo ysr-logo-lg justify-center mb-3" style="margin-inline:auto;width:max-content">
                     <div class="ysr-logo-mark"><img src="logo-mark.png" alt="منظم"></div>
                     <div class="text-right">
@@ -1255,14 +1317,13 @@ a[href^="#"] { scroll-margin-top: 90px; }
             <div class="p-6 space-y-4">
                 <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-midnight-850 p-1.5 rounded-2xl">
                     <button type="button" id="auth-tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 rounded-xl text-xs font-black bg-brand-600 text-white shadow transition cursor-pointer">
-                        ✨ إنشاء حساب جديد
+                        <span class="inline-flex items-center gap-1.5"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.4 20c.5-3.1 2.9-5 5.6-5s5.1 1.9 5.6 5"/><path d="M18 7v6M15 10h6"/></svg> إنشاء حساب جديد</span>
                     </button>
                     <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 transition cursor-pointer">
-                        🔐 تسجيل الدخول
+                        <span class="inline-flex items-center gap-1.5"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.5 20 4v16l-6-4.5"/><path d="M4 6.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4z"/></svg> تسجيل الدخول</span>
                     </button>
                 </div>
 
-                <div id="monazzam-login-vault" class="monazzam-vault-wrap"></div>
                 <div id="auth-error-box" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-extrabold text-center"></div>
 
                 <!-- نموذج إنشاء حساب جديد -->
@@ -1300,11 +1361,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <label class="block text-xs font-black mb-1">كلمة المرور (6 أحرف على الأقل)</label>
                         <div class="relative">
                             <input type="password" id="signup-password" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-brand-500 text-left">
-                            <button type="button" onclick="togglePasswordVisibility('signup-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-brand-500">👁️</button>
+                            <button type="button" onclick="togglePasswordVisibility('signup-password')" aria-label="إظهار كلمة السر" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-500 cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></button>
                         </div>
                     </div>
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-black text-sm shadow-lg shadow-brand-600/30 transition cursor-pointer">
-                        إرسال بيانات الحساب
+                        <span class="inline-flex items-center justify-center gap-2">إنشاء الحساب والدخول للمنصة <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span>
                     </button>
                 </form>
 
@@ -1318,11 +1379,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         <label class="block text-xs font-black mb-1">كلمة المرور</label>
                         <div class="relative">
                             <input type="password" id="login-password" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-brand-500 text-left">
-                            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-brand-500">👁️</button>
+                            <button type="button" onclick="togglePasswordVisibility('login-password')" aria-label="إظهار كلمة السر" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-500 cursor-pointer"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></button>
                         </div>
                     </div>
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-black text-sm shadow-lg shadow-brand-600/30 transition cursor-pointer">
-                        تسجيل الدخول الآن 🔓
+                        <span class="inline-flex items-center justify-center gap-2">تسجيل الدخول الآن <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span>
                     </button>
                     <button type="button" onclick="ysrForgotPassword()" class="w-full py-1.5 text-[11px] font-black text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">نسيت كلمة السر؟</button>
                 </form>
@@ -1346,7 +1407,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 <span class="text-sm font-black">إنشاء حساب جديد</span>
                 <button onclick="acctClose()" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-rose-500 text-xs font-black transition cursor-pointer">✕</button>
             </div>
-            <div id="monazzam-signup-vault" class="monazzam-vault-wrap"></div>
             <div id="acct-form-view" class="p-5 space-y-2.5 overflow-y-auto">
                 <input id="acct-name" type="text" placeholder="الاسم بالكامل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
                 <input id="acct-email" type="email" dir="ltr" placeholder="الإيميل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500">
@@ -1359,11 +1419,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 </select>
                 <button id="acct-submit-btn" onclick="acctSubmit()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">إرسال طلب التسجيل</button>
                 <p id="acct-err" class="hidden text-[11px] font-bold text-rose-500 text-center"></p>
-                <p class="text-[10px] text-slate-400 leading-relaxed text-center">الحساب بيتفعّل بعد استكمال معالجة بياناتك.</p>
+                <p class="text-[10px] text-slate-400 leading-relaxed text-center">الحساب بيتفعّل بعد مراجعة المستر.</p>
             </div>
             <div id="acct-pending-view" class="hidden p-7 text-center space-y-3">
                 <p class="text-sm font-black text-brand-500">طلبك وصل</p>
-                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 leading-relaxed">تم استلام طلبك. تقدر تسجل الدخول بعد تفعيل الحساب.</p>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 leading-relaxed">سيتم الموافقة على حسابك خلال 24 ساعة، وبعدها تقدر تدخل من صفحة تسجيل الدخول.</p>
                 <button onclick="acctClose()" class="px-6 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">تمام</button>
             </div>
         </div>
@@ -1379,7 +1439,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             </div>
             <div class="space-y-1">
                 <span id="welcome-role-pill" class="inline-block text-[11px] font-black px-3 py-1 rounded-full bg-brand-500/15 text-brand-500 border border-brand-500/30">
-                    طالب في منظم
+                    عضو معتمد في منظم
                 </span>
                 <h3 class="text-xl font-black mt-2">أهلاً بك يا <span id="welcome-modal-name" class="text-brand-500">بطل</span>!</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 font-bold">تم تفعيل ملفك الدراسي بنجاح بالبيانات التالية:</p>
@@ -1421,6 +1481,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <img class="ysr-wordmark" src="logo-word.png" alt="منظم">
                         </div>
                     </div>
+                    <button type="button" id="ysr-avatar-btn" onclick="ysrOpenAccount()" aria-label="حسابي"
+                        class="w-10 h-10 rounded-full grid place-items-center font-black text-sm shrink-0 cursor-pointer"
+                        style="background:linear-gradient(180deg,#ff7a2f,#e85c10);color:#1a1210;box-shadow:0 10px 24px -12px rgba(255,106,26,.9)">
+                        <span id="ysr-avatar-initial">م</span>
+                    </button>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span id="header-grade-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-brand-400/20 text-brand-200 border border-brand-400/30">
@@ -1429,7 +1494,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <span id="header-year-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
                                 دفعة 2026 / 2027
                             </span>
-                            <span id="header-online" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30"><span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 align-middle ml-1"></span>متصل</span>
+                            
                         </div>
                         <p class="text-xs text-brand-200/85 mt-0.5">
                             <span id="header-greet" class="font-black text-amber-200">أهلاً بك</span> يا <strong id="header-user-name" class="text-white cursor-pointer select-none">منظم</strong> • مكتبك الذكي للتفوق
@@ -1476,8 +1541,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     </button>
 
                     <div class="flex items-center gap-0.5 rounded-full bg-white/10 border border-white/20 p-0.5" title="النور / الليل">
-                        <button onclick="setThemeMode('light')" data-mode="light" class="theme-seg-btn w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" title="الوضع الأبيض"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
-                        <button onclick="setThemeMode('dark')" data-mode="dark" class="theme-seg-btn w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" title="الوضع الأسود"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.9 6.9 0 0 0 10.7 10.7z"/></svg></button>
+                        <button onclick="setThemeMode('light', event)" data-mode="light" class="theme-seg-btn w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" title="الوضع الأبيض"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+                        <button onclick="setThemeMode('dark', event)" data-mode="dark" class="theme-seg-btn w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" title="الوضع الأسود"><svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.6 8.6 0 1 1 9.8 3.5a6.9 6.9 0 0 0 10.7 10.7z"/></svg></button>
                     </div>
 
                     <button onclick="exportBackup()" title="حفظ نسخة احتياطية" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition hidden lg:flex items-center gap-1 cursor-pointer">
@@ -1498,6 +1563,10 @@ a[href^="#"] { scroll-margin-top: 90px; }
         <!-- شريط التنقل الرئيسي بين أقسام منظم -->
         <nav id="main-nav-bar" class="bg-white/95 dark:bg-midnight-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-[68px] z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+                <button id="nav-tab-deen" onclick="switchAppPage('deen')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V6a2 2 0 0 1 2-2h5v15H6a2 2 0 0 1-2-2Z"/><path d="M20 19V6a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 0 2 2Z"/><path d="M11 9h2"/></svg>
+                    <span>الوِرد والقرآن</span>
+                </button>
                 <button id="nav-tab-study" onclick="switchAppPage('study')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs sm:text-sm font-black shadow transition shrink-0 cursor-pointer">
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 10v9h13v-9"/><path d="M10 19v-5h4v5"/></svg>
                     <span>مكتبي الدراسي</span>
@@ -1520,17 +1589,17 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H16l4 4v13.5A2.5 2.5 0 0 1 17.5 22h-11A2.5 2.5 0 0 1 4 19.5z"/><path d="M15 2v5h5"/><path d="M8 13h8M8 17h5"/></svg>
                     <span>ملاحظاتي</span>
                 </button>
-                <button id="nav-tab-settings" onclick="switchAppPage('settings')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
-                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-                    <span>إعدادات</span>
-                </button>
                 
             </div>
         </nav>
 
         <nav id="monazzam-mobile-nav" aria-label="التنقل الرئيسي" dir="rtl">
             <span class="monazzam-nav-orb" aria-hidden="true"></span>
-            <button type="button" data-monazzam-nav="today" aria-current="page" aria-controls="page-study-view">
+            <button type="button" data-monazzam-nav="deen" aria-current="page" aria-controls="page-deen-view">
+                <span class="monazzam-tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h5v15H6a2 2 0 0 1-2-2Z"/><path d="M20 19V6a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 0 2 2Z"/><path d="M11 9h2"/></svg></span>
+                <span>الوِرد</span>
+            </button>
+            <button type="button" data-monazzam-nav="today" aria-controls="page-study-view">
                 <span class="monazzam-tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.2 12 3l8.5 7.2V21h-6v-6.5h-5V21h-6z"/></svg></span>
                 <span>اليوم</span>
             </button>
@@ -1886,6 +1955,62 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 </div>
             </div>
 
+        </main>
+
+        <!-- ================================================================= -->
+
+        <!-- ================================================================= -->
+        <!-- قسم الوِرد والقرآن — قسم مستقل في التنقل -->
+        <!-- ================================================================= -->
+        <section id="page-deen-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+            <div class="rounded-3xl p-5 sm:p-6 border border-amber-500/25" style="background:radial-gradient(80% 60% at 50% 0%,rgba(255,150,60,.12),transparent 70%),#141313">
+                <p class="text-[12px] font-black text-amber-300/90 m-0">منظم — الوِرد والقرآن</p>
+                <h2 class="text-2xl sm:text-3xl font-black mt-1 mb-1">دقايق مع نفسك</h2>
+                <p class="text-xs sm:text-sm font-bold text-slate-400 leading-relaxed m-0">وِردك اليومي، أذكارك، وسبحتك — في مكان واحد هادي بعيد عن ضوضاء المذاكرة.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-3xl p-5 border border-white/8 bg-white/85 dark:bg-midnight-900 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black m-0">مواقيت الصلاة</h3>
+                        <span id="deen-prayer-city" class="text-[10px] font-bold" style="color:#8d8079">بنها</span>
+                    </div>
+                    <div id="deen-prayer-times" class="grid grid-cols-5 gap-1.5 text-center">
+                        <div class="rounded-xl py-2" style="background:rgba(255,255,255,.04)"><p class="text-[10px] font-bold m-0" style="color:#8d8079">الفجر</p><p class="text-[12px] font-black m-0" data-p="Fajr">—</p></div>
+                        <div class="rounded-xl py-2" style="background:rgba(255,255,255,.04)"><p class="text-[10px] font-bold m-0" style="color:#8d8079">الظهر</p><p class="text-[12px] font-black m-0" data-p="Dhuhr">—</p></div>
+                        <div class="rounded-xl py-2" style="background:rgba(255,255,255,.04)"><p class="text-[10px] font-bold m-0" style="color:#8d8079">العصر</p><p class="text-[12px] font-black m-0" data-p="Asr">—</p></div>
+                        <div class="rounded-xl py-2" style="background:rgba(255,255,255,.04)"><p class="text-[10px] font-bold m-0" style="color:#8d8079">المغرب</p><p class="text-[12px] font-black m-0" data-p="Maghrib">—</p></div>
+                        <div class="rounded-xl py-2" style="background:rgba(255,255,255,.04)"><p class="text-[10px] font-bold m-0" style="color:#8d8079">العشاء</p><p class="text-[12px] font-black m-0" data-p="Isha">—</p></div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] font-black">صلواتي النهاردة</span>
+                        <span id="deen-prayer-count" class="text-[11px] font-black" style="color:#ffa269">٠ / ٥</span>
+                    </div>
+                    <div id="deen-prayer-track" class="grid grid-cols-5 gap-1.5">
+                        <button type="button" data-s="fajr" onclick="ysrPrayerToggle(this)" class="py-2 rounded-xl text-[10.5px] font-black" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">فجر</button>
+                        <button type="button" data-s="dhuhr" onclick="ysrPrayerToggle(this)" class="py-2 rounded-xl text-[10.5px] font-black" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">ظهر</button>
+                        <button type="button" data-s="asr" onclick="ysrPrayerToggle(this)" class="py-2 rounded-xl text-[10.5px] font-black" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">عصر</button>
+                        <button type="button" data-s="maghrib" onclick="ysrPrayerToggle(this)" class="py-2 rounded-xl text-[10.5px] font-black" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">مغرب</button>
+                        <button type="button" data-s="isha" onclick="ysrPrayerToggle(this)" class="py-2 rounded-xl text-[10.5px] font-black" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)">عشاء</button>
+                    </div>
+                </div>
+                <div class="rounded-3xl p-5 border border-white/8 bg-white/85 dark:bg-midnight-900 space-y-3">
+                    <h3 class="text-sm font-black m-0">وِرد اليوم</h3>
+                    <p id="deen-ayah" class="text-[15px] leading-loose font-bold text-slate-700 dark:text-slate-200 m-0" style="font-family:Cairo,serif">
+                        ﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾
+                    </p>
+                    <p class="text-[11px] font-bold text-slate-400 m-0">سورة طه — آية ١١٤</p>
+                </div>
+                <div class="rounded-3xl p-5 border border-white/8 bg-white/85 dark:bg-midnight-900 space-y-3">
+                    <h3 class="text-sm font-black m-0">أذكار الصباح والمساء</h3>
+                    <div class="space-y-2 text-[12.5px] font-bold leading-relaxed text-slate-600 dark:text-slate-300">
+                        <p class="m-0">أَصْبَحْنَا وَأَصْبَحَ المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ.</p>
+                        <p class="m-0">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ المَصِيرُ.</p>
+                        <p class="m-0">سُبْحَانَ اللهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- 3. السبحة الإلكترونية -->
             <section id="tasbeeh-section" class="bg-gradient-to-l from-brand-950 via-midnight-900 to-midnight-950 text-white border border-brand-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl">
                 <div class="max-w-3xl mx-auto text-center space-y-5">
@@ -1921,9 +2046,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     </div>
                 </div>
             </section>
-        </main>
+        </section>
 
-        <!-- ================================================================= -->
         <!-- الصفحة 2: قسم الكورسات الاحترافي + الامتحانات الإلكترونية          -->
         <!-- ================================================================= -->
         <section id="page-courses-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
@@ -2247,7 +2371,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <div id="ysr-ai-key-block" class="hidden space-y-2.5">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
                                     <label class="block text-[11px] font-black text-slate-500">مفتاح المساعد (API)</label>
-                                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-midnight-950">إعداد المنصة</span>
+                                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-midnight-950">للمشرف فقط</span>
                                 </div>
                                 <input id="ai-cfg-key" type="password" dir="ltr" autocomplete="off" placeholder="AIza..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
                                 <label class="block text-[11px] font-black text-slate-500">رابط بروكسي (اختياري — بدل ما المفتاح يبقى على الجهاز)</label>
@@ -2256,7 +2380,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                                     <button onclick="aiTestKey()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">جرّب المفتاح</button>
                                     <button onclick="aiClearKey()" class="px-4 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-[11px] font-black cursor-pointer">مسح المفتاح</button>
                                 </div>
-                                <p class="text-[10px] text-slate-400 leading-relaxed">المفتاح محفوظ في إعدادات المنصة لتشغيل المساعد لجميع الطلاب. لا تشاركه في المحادثات.</p>
+                                <p class="text-[10px] text-slate-400 leading-relaxed">المفتاح بيتحفظ على سحابة المنصة من جهاز المشرف (زرار «مزامنة مفتاح المساعد للسحابة» في لوحة الإدارة)، فالمساعد بيشتغل عند كل الطلبة من غير ما حد يكتب مفتاح. مش جوه الملف. تجيبه من aistudio.google.com/apikey</p>
                             </div>
                             <label class="block text-[11px] font-black text-slate-500">ملاحظات من كتبي (اختياري) — الزق هنا نص الشرح والمساعد يستخدمه</label>
                             <textarea id="ai-cfg-notes" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500"></textarea>
@@ -2356,12 +2480,12 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 <!-- 3 خانات لتغيير الأسماء بحرية + 1 خانة ثابتة باسمك الأساسي -->
                 <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
                     <p class="text-xs font-black text-brand-600 dark:text-brand-400 mb-2.5">
-                        🎭 اختر هويتك في الدردشة (3 خانات لتغيير الأسماء بحرية + خانة ثابتة باسمك):
+                        اختر هويتك في الدردشة (3 خانات لتغيير الأسماء بحرية + خانة ثابتة باسمك):
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                         <div class="p-2.5 rounded-2xl bg-brand-500/10 border-2 border-brand-500/50 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-black text-brand-600 dark:text-brand-300 block">🔒 الاسم الثابت (الرسمي)</span>
+                                <span class="text-[10px] font-black text-brand-600 dark:text-brand-300 block">الاسم الثابت (الرسمي)</span>
                                 <span id="fixed-chat-name-display" class="text-xs font-black truncate block">منظم</span>
                             </div>
                             <button type="button" onclick="selectFixedChatSlot()" class="px-2.5 py-1 rounded-xl bg-brand-600 text-white text-[11px] font-black shrink-0 cursor-pointer">
@@ -2412,7 +2536,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                                     </span>
                                     <!-- مؤشر الكتابة المباشر في الهيدر -->
                                     <span id="partner-typing-indicator" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-midnight-950 animate-pulse shadow">
-                                        ✍️ يكتب الآن...
+                                        يكتب الآن…
                                     </span>
                                 </div>
                                 <p class="text-[11px] text-brand-200/80">علامتين صح حمرا (✓✓) عند المشاهدة، وفاضية (✓✓) قبل المشاهدة</p>
@@ -2758,7 +2882,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <a href="https://wa.me/201152633486?s=t" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-6 rounded-2xl border-2 border-slate-300 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-500/10 text-sm font-black text-slate-700 dark:text-slate-200 transition shadow-sm">
                         المساعدة والتواصل عبر واتساب 💬
                     </a>
-                    <a href="/privacy.html" class="inline-block text-xs font-black text-slate-500 dark:text-slate-400 hover:text-brand-500 hover:underline transition">🔒 سياسة الخصوصية</a>
+                    <a href="/privacy.html" class="inline-block text-xs font-black text-slate-500 dark:text-slate-400 hover:text-brand-500 hover:underline transition">سياسة الخصوصية</a>
                     <button id="admin-edit-social-btn" onclick="openSocialLinksModal()" class="hidden mx-auto px-4 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 text-xs font-black hover:bg-amber-500 hover:text-midnight-950 transition cursor-pointer">
                         ⚙️ تعديل روابط السوشيال ميديا (للمشرف)
                     </button>
@@ -2969,7 +3093,15 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 b.classList.toggle('is-on', b.getAttribute('data-mode') === (dark ? 'dark' : 'light'));
             });
         }
-        function setThemeMode(mode) {
+        function setThemeMode(mode, ev) {
+            var btn = (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect) ? ev.currentTarget : null;
+            if (!btn) { try { btn = document.querySelector('.theme-seg-btn[data-mode="' + mode + '"]'); } catch (e) {} }
+            var apply = function () { ysrApplyThemeMode(mode); };
+            var hopped = false;
+            try { hopped = !!(window.ysrThemeHop && window.ysrThemeHop(mode, btn, apply)); } catch (e) { hopped = false; }
+            if (!hopped) apply();
+        }
+        function ysrApplyThemeMode(mode) {
             const html = document.documentElement;
             const wantDark = mode !== 'light';
             html.classList.add('theme-anim');
@@ -3028,6 +3160,13 @@ a[href^="#"] { scroll-margin-top: 90px; }
             setThemeMode(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
         }
         document.addEventListener('DOMContentLoaded', syncThemeSeg);
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                if (typeof window.switchAppPage === 'function' && typeof activeAppPage === 'string' && activeAppPage !== 'study') {
+                    window.switchAppPage(activeAppPage);
+                }
+            } catch (e) {}
+        });
         setTimeout(syncThemeSeg, 150);
         setTimeout(syncThemeSeg, 900);
 
@@ -3067,7 +3206,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         const ACCOUNTS_ENABLED = true;
 
         // التبويب الحالي — لازم يكون في السكوب العام عشان كل الاسكريبتات تشوفه
-        var activeAppPage = 'study';
+        var activeAppPage = 'deen';
 
         function acctReady() { return !!(window.__ysrApi && window.__ysrApi.auth); }
 
@@ -3109,9 +3248,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             }
         };
 
-        function monazzamAuthVisual(kind, state) {
-            try { document.dispatchEvent(new CustomEvent('monazzam-auth-state', { detail: { kind: kind, state: state } })); } catch (e) {}
-        }
+        function monazzamAuthVisual(kind, state) {}
 
         function acctShowErr(msg) {
             if (msg) monazzamAuthVisual('signup', 'error');
@@ -3394,6 +3531,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             courses: ['nav-tab-courses', 'page-courses-view'],
             ai: ['nav-tab-ai', 'page-ai-view'],
             room: ['nav-tab-room', 'page-room-view'],
+            deen: ['nav-tab-deen', 'page-deen-view'],
             notes: ['nav-tab-notes', 'page-notes-view'],
             settings: ['nav-tab-settings', 'page-settings-view']
         };
@@ -4083,7 +4221,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
             try { api.update(api.ref(api.db, 'users/' + uid + '/progress'), appState.watchProgress); } catch (e) {}
             // نخزّن محليًا ونرفع تليمتري الجهاز (سجل المشاهدة/الدقايق) عشان الأدمن يشوفه صح
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-            try { if (typeof window.syncDeviceTelemetryToCloud === 'function') window.syncDeviceTelemetryToCloud(); } catch (e) {}
         }
         function ysrPushProgressSoon() {
             var now = Date.now();
@@ -4125,9 +4262,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (typeof window.syncMyPresenceToCloud === 'function') {
                 window.syncMyPresenceToCloud();
             }
-            if (typeof window.syncDeviceTelemetryToCloud === 'function') {
-                window.syncDeviceTelemetryToCloud();
-            }
             if (typeof window.ysrPushContentSnapshot === 'function') {
                 try { window.ysrPushContentSnapshot(); } catch (e) {}
             }
@@ -4164,13 +4298,51 @@ a[href^="#"] { scroll-margin-top: 90px; }
         }
 
         // الرسم البياني التفاعلي للنشاط التعليمي الأسبوعي
+        // سجل النشاط الحقيقي: دقايق المذاكرة لكل يوم (محلي)
+        window.ysrActivityLog = (function () {
+            var KEY = 'ysr_activity_log_v1';
+            function read() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+            function dayKey(d) { var x = d || new Date(); return x.getFullYear() + '-' + ('0'+(x.getMonth()+1)).slice(-2) + '-' + ('0'+x.getDate()).slice(-2); }
+            function add(minutes) {
+                var log = read(), k = dayKey();
+                log[k] = Math.max(0, (Number(log[k]) || 0) + (Number(minutes) || 0));
+                var keys = Object.keys(log).sort();
+                while (keys.length > 60) { delete log[keys.shift()]; }
+                try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {}
+                return log[k];
+            }
+            return { read: read, add: add, dayKey: dayKey };
+        })();
+
+        window.ysrWeeklyReal = function () {
+            var log = (window.ysrActivityLog ? window.ysrActivityLog.read() : {});
+            var out = [0, 0, 0, 0, 0, 0, 0];
+            var today = new Date();
+            for (var i = 0; i < 7; i++) {
+                var d = new Date(today.getTime() - i * 86400000);
+                var idx = (d.getDay() + 1) % 7;   // 0=السبت .. 6=الجمعة
+                var k = window.ysrActivityLog.dayKey(d);
+                out[idx] = Math.round(Number(log[k]) || 0);
+            }
+            return out;
+        };
+
         function renderLearningActivityChart() {
             const svg = document.getElementById('learning-activity-svg');
             if (!svg) return;
 
             const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
-            const cur = (appState.weeklyActivity && appState.weeklyActivity.currentWeek) || [20, 45, 35, 70, 55, 85, 60];
-            const prev = (appState.weeklyActivity && appState.weeklyActivity.lastWeek) || [15, 30, 40, 50, 45, 60, 50];
+            const real = (typeof window.ysrWeeklyReal === 'function') ? window.ysrWeeklyReal() : [0,0,0,0,0,0,0];
+            const realMax = Math.max.apply(null, real.concat([60]));
+            const cur = real.map(v => Math.round((v / realMax) * 100));
+            const prev = (appState.weeklyActivity && appState.weeklyActivity.lastWeek) || [0,0,0,0,0,0,0];
+            const totalMin = real.reduce((a, b) => a + b, 0);
+            const hintEl = document.getElementById('learning-activity-hint');
+            if (hintEl) {
+                hintEl.textContent = totalMin > 0
+                    ? ('إجمالي الأسبوع: ' + totalMin + ' دقيقة مذاكرة — أعلى يوم: ' + Math.max.apply(null, real) + ' دقيقة')
+                    : 'لسه مفيش نشاط مسجّل الأسبوع ده — أول دقيقة مذاكرة هتظهر هنا على طول.';
+            }
 
             const w = 700, h = 140, padX = 45, padY = 18;
             const plotW = w - padX * 2;
@@ -5834,7 +6006,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     }
                 }
                 if (!aiHasModel()) {
-                    return aiCannedAnswer(text) + aiNote('المساعد مش جاهز دلوقتي، جرب تسأل تاني بعد شوية.');
+                    return aiCannedAnswer(text) + aiNote('المساعد بيتظبط من المشرف دلوقتي — جرب تسألني تاني بعد شوية.');
                 }
                 const res = await aiAskModel(text, { search: aiWantsSearch(text) });
                 aiHistory.push({ role: 'user', text: text });
@@ -5962,7 +6134,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             '18) التنسيق على الموبايل: سطر فاضي بين النقاط، والقانون أو المعادلة في سطر لوحدها، والنتيجة النهائية واضحة في الآخر في سطر «النتيجة:».',
             '19) في المذاكرة والامتحانات: اقترح خطة عملية (وقت + اللي يذاكره + إزاي يراجع)، واسأله عن مستواه ووقته المتاح قبل ما تحط الخطة، وخليها واقعية مش مثالية.',
             '20) لو هو متوتر أو زعلان أو حاسس إنه متأخر: طمّنه بجملة صادقة قصيرة، وبعدين ادّيه خطوة واحدة صغيرة يعملها دلوقتي. متبقاش خطيب ومتبالغش في المدح.',
-            '21) لو طلب حاجة من المنصة (امتحان، ملزمة، درس، كود اشتراك، جلسة تركيز): قوله فين بالظبط في المنصة خطوة بخطوة، ولو مش متاح قوله إنه مش متاح دلوقتي.',
+            '21) لو طلب حاجة من المنصة (امتحان، ملزمة، درس، كود اشتراك، جلسة تركيز): قوله فين بالظبط في المنصة خطوة بخطوة، ولو مش متاح قوله يتكلم مع المشرف.',
             '22) متذكرش اسم صاحب المنصة ولا إيميله ولا أي بيانات شخصية عنه، ولو حد سأل: «كلّم الدعم من المنصة».',
             '23) قاعدة الطول: الرد الافتراضي قصير ومباشر — 3 أسطر كتير على سؤال بسيط، ولو محتاج شرح طويل اعمله على خطوات مرقّمة قصيرة، كل خطوة سطر واحد.',
             '24) ممنوع أي مقدمة أو خاتمة زيادة: ادخل في الإجابة على طول، ومفيش جملة تكرر السؤال ولا تعيد آخر رد قلته قبل كده.',
@@ -7015,9 +7187,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
         window.addEventListener('beforeunload', () => {
             try {
                 localStorage.setItem('yousry_last_closed_at', String(Date.now()));
-                if (typeof window.syncDeviceTelemetryToCloud === 'function') {
-                    window.syncDeviceTelemetryToCloud(true);
-                }
             } catch (e) {}
         });
         window.ysrEmptyHTML = function (icon, title, sub) {
@@ -7155,7 +7324,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             var lb = base.toLowerCase();
             var OWNER = ['يسري خالد عيد 1', 'يسري خالد عيد', 'يسري خالد', 'يسري خايد', 'الباشمهندس يسري', 'يسري',
                          'yousry khalid', 'eng. yousry khalid', 'yousry', 'منصة يسري'];
-            if (OWNER.indexOf(base) !== -1 || OWNER.indexOf(lb) !== -1) return 'فريق الدعم';
+            if (OWNER.indexOf(base) !== -1 || OWNER.indexOf(lb) !== -1) return 'المشرف';
             return raw;
         };
         let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || '';
@@ -7724,7 +7893,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     onValue(devRef, (snap) => {
                         const existing = snap.val();
                         if (existing && existing.blocked && !isAdminDev) {
-                            alert('⛔ تعذر الدخول من هذا الجهاز. تواصل مع الدعم.');
+                            alert('⛔ تم حظر هذا الجهاز من قِبل المشرف العام للمنصة.');
                             logoutUser();
                             return;
                         }
@@ -7745,10 +7914,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
             const aiView = document.getElementById('page-ai-view');
             const coursesView = document.getElementById('page-courses-view');
             const roomView = document.getElementById('page-room-view');
+            const deenView = document.getElementById('page-deen-view');
             const notesView = document.getElementById('page-notes-view');
             const settingsView = document.getElementById('page-settings-view');
 
-            [studyView, aiView, coursesView, roomView, notesView, settingsView].forEach(el => {
+            [studyView, aiView, coursesView, roomView, deenView, notesView, settingsView].forEach(el => {
                 if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
             });
 
@@ -7776,7 +7946,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
 
             if (pageName === 'study') showOnly(studyView);
             else if (pageName === 'ai') showOnly(aiView);
-            else if (pageName === 'notes') {
+            else if (pageName === 'deen') {
+                showOnly(deenView);
+            } else if (pageName === 'notes') {
                 showOnly(notesView);
                 try { if (window.ysrNotesOpen) window.ysrNotesOpen(); } catch (e) {}
             } else if (pageName === 'settings') {
@@ -7895,7 +8067,14 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 : messages;
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-slate-400">${(window.ysrEmptyHTML ? window.ysrEmptyHTML('💬', 'مفيش رسائل مطابقة', 'ابدأ المحادثة مع زملائك، أو جرّب كلمة بحث تانية.') : 'لا توجد رسائل مطابقة')}</div>`;
+                const welcome = !searchQ ? `
+                  <div class="ysr-welcome">
+                    <h4>الغرفة فتحت أبوابها</h4>
+                    <p>هنا بنذاكر مع بعض. اسأل في أي حاجة واقفة قدامك، أو افتح موضوع، أو سيب سطر يشجّع اللي جاي بعده.
+                       مفيش سؤال صغير، ومفيش حد بيتحاسب على إنه مش فاهم.</p>
+                    <p class="sig">— منظم</p>
+                  </div>` : '';
+                container.innerHTML = welcome + `<div class="text-slate-400">${(window.ysrEmptyHTML ? window.ysrEmptyHTML('', searchQ ? 'مفيش رسالة بالكلمة دي' : 'ابعت أول رسالة', searchQ ? 'جرّب كلمة تانية، أو امسح البحث وشوف الغرفة كلها.' : 'الغرفة مستنية أول سطر منك.') : 'لا توجد رسائل مطابقة')}</div>`;
                 return;
             }
 
@@ -8089,7 +8268,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <div class="min-w-0">
                                 <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(window.ysrSafeName(isMe ? myChatDisplayName : m.displayName, isMe ? 'أنت' : 'عضو'))}${isMe ? ' (أنت)' : ''}</span>
                                 <span class="text-[11px] ${isTypingNow ? 'text-amber-500 font-black' : 'text-slate-400 font-semibold'} block truncate">
-                                    ${isTypingNow ? '✍️ يكتب الآن...' : (m.doneLessons ? 'خلص ' + m.doneLessons + ' درس 📚' : 'متصل الآن')}
+                                    ${isTypingNow ? 'يكتب الآن…' : (m.doneLessons ? 'خلص ' + m.doneLessons + ' درس 📚' : 'متصل الآن')}
                                 </span>
                             </div>
                         </div>
@@ -8399,7 +8578,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 latestDevicesMap = normalized;
                 const myDev = latestDevicesMap[myDeviceId];
                 if (myDev && myDev.blocked && !false) {
-                    alert('⛔ تعذر الدخول من هذا الجهاز. تواصل مع الدعم.');
+                    alert('⛔ تم حظر جهازك من الدخول للمنصة بواسطة المشرف العام.');
                     logoutUser();
                     return;
                 }
@@ -8412,7 +8591,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 remove(ref(rtdb, `yousry_deleted_devices/${myDeviceId}`)).catch(() => {});
                 if (currentUser && !false) {
                     window.__suppressTelemetry = true;
-                    alert('🗑️ تم حذف بيانات هذا الجهاز. تقدر تسجل من جديد.');
+                    alert('🗑️ تم حذف حسابك من المنصة بواسطة المشرف. تقدر تسجل من جديد.');
                     logoutUser();
                     setTimeout(() => { window.__suppressTelemetry = false; }, 4000);
                 }
@@ -8473,7 +8652,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     if (ex.length) {
                         const e0 = window.myEnrollments[ex[0]] || {};
                         const c0 = (appState.courses || []).find(c => String(c.id) === String(ex[0])) || {};
-                        showToast(`⏳ اشتراكك في كورس «${e0.courseTitle || c0.title || 'الكورس'}» خلص — تواصل مع الدعم للتجديد`, '⏳');
+                        showToast(`⏳ اشتراكك في كورس «${e0.courseTitle || c0.title || 'الكورس'}» خلص — كلّم المشرف للتجديد`, '⏳');
                         ex.forEach(k => { try { localStorage.setItem('ysr_exp_notice_' + k + '_' + ((window.myEnrollments[k] || {}).code || ''), '1'); } catch (err) {} });
                     }
                 } catch (e) {}
@@ -8578,6 +8757,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     }
                 });
 
+                setInterval(() => {
+                    window.syncMyPresenceToCloud();
+                }, 15000);
             } catch (err) {
                 if (statusBadge) statusBadge.textContent = 'وضع محلي 🟠';
                 renderRoomMembersAndLeaderboard();
@@ -8648,9 +8830,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <div class="p-5 space-y-4 text-xs sm:text-sm">
                         <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1">
                             <p class="font-black">سعر الكورس: <span id="redeem-price" class="text-amber-500"></span></p>
-                            <p class="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">تواصل مع الدعم عبر واتساب، وبعد الدفع أدخل كود الاشتراك الذي يصلك هنا.</p>
+                            <p class="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">1) كلّم المشرف واتساب وادفع. 2) هيبعتلك كود من 8 أرقام. 3) اكتب الكود هنا، والمشرف يفعّل اشتراكك.</p>
                         </div>
-                        <a id="redeem-wa-link" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow transition">💬 تواصل مع الدعم عبر واتساب</a>
+                        <a id="redeem-wa-link" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow transition">💬 كلّم المشرف على واتساب</a>
                         <div class="space-y-2">
                             <label class="text-xs font-black">كود الاشتراك (8 أرقام)</label>
                             <input id="redeem-code-input" type="text" inputmode="numeric" maxlength="8" dir="ltr" placeholder="12345678" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-center text-xl tracking-[.4em] font-en font-black focus:outline-none focus:border-amber-400">
@@ -8703,11 +8885,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!data) { redeemMsg('الكود ده غلط ❌ اتأكد منه', 'err'); return; }
             if (String(data.courseId) !== String(redeemCourseId)) { redeemMsg('الكود ده لكورس تاني ❌', 'err'); return; }
             if (data.status === 'active') { redeemMsg('الكود ده اتستخدم قبل كده ❌', 'err'); return; }
-            if (data.status === 'rejected' || data.status === 'revoked') { redeemMsg('الكود ده مش صالح دلوقتي، تواصل مع الدعم ❌', 'err'); return; }
+            if (data.status === 'rejected' || data.status === 'revoked') { redeemMsg('الكود ده اتلغى — كلّم المشرف ❌', 'err'); return; }
             if (data.status === 'pending' && data.requestedBy && data.requestedBy.deviceId !== myDeviceId) { redeemMsg('الكود ده مستخدم من حد تاني ❌', 'err'); return; }
             try {
                 await update(codeRef, { status: 'pending', requestedBy: { deviceId: myDeviceId, name: currentUser.name || '', at: Date.now() } });
-                redeemMsg('تم إرسال الكود ✅ — هيتم تفعيل الاشتراك قريبًا، وبعدها هتقدر تدخل للكورس', 'wait');
+                redeemMsg('تم إرسال الكود ✅ — في انتظار تفعيل المشرف، وهيفتحلك الكورس تلقائياً أول ما يفعّله', 'wait');
                 try { window.ysrSlack('🎟️ طلب تفعيل كود اشتراك', 'الطالب: ' + ((currentUser && currentUser.name) || '') + '\nالكود: ' + code + '\nالكورس: ' + (redeemCourseId || '')); } catch (e) {}
             } catch (e) { redeemMsg('حصلت مشكلة وإحنا بنرسل الكود، جرّب تاني', 'err'); }
         };
@@ -10738,6 +10920,23 @@ window.ysrTomb = (function () {
                 enabled: remState.enabled, time: remState.time, lastFired: remState.lastFired || ''
             });
         } catch (e) {}
+        // جدولة إشعار حقيقي على السيرفر: يتنفّذ حتى لو التطبيق مقفول (محتاج /api/push?mode=tick)
+        try {
+            if (remState.enabled === false) return;
+            var parts = String(remState.time || '18:00').split(':');
+            var d = new Date();
+            d.setHours(Number(parts[0]) || 18, Number(parts[1]) || 0, 0, 0);
+            if (d.getTime() <= Date.now()) d = new Date(d.getTime() + 86400000);
+            var dayKey = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+            a.set(a.ref(a.db, 'settings/platform/pushQueue/rem-' + uid + '-' + dayKey), {
+                title: 'منظم',
+                body: 'منظم بيقولك: ذاكر النهاردة',
+                at: d.getTime(),
+                uid: uid,
+                tag: 'ysr-reminder'
+            });
+        } catch (e) {}
+        try { window.ysrScheduleLocalReminder && window.ysrScheduleLocalReminder(); } catch (e) {}
     }
     function remCloudLoad() {
         var a = remApi(), uid = remUid();
@@ -10955,6 +11154,24 @@ window.ysrTomb = (function () {
 
     window.ysrReminderTick = function () { try { tick(); } catch (e) {} };
 
+    // fallback محلي: إشعار في الميعاد بالظبط طول ما التطبيق مفتوح
+    window.ysrScheduleLocalReminder = function () {
+        try {
+            if (remState.enabled === false) return;
+            if (window.__ysrRemTimer) clearTimeout(window.__ysrRemTimer);
+            var parts = String(remState.time || '18:00').split(':');
+            var d = new Date();
+            d.setHours(Number(parts[0]) || 18, Number(parts[1]) || 0, 0, 0);
+            var ms = d.getTime() - Date.now();
+            if (ms <= 0) ms += 86400000;
+            if (ms > 86400000) return;
+            window.__ysrRemTimer = setTimeout(function () {
+                try { tick(); } catch (e) {}
+                try { window.ysrScheduleLocalReminder(); } catch (e) {}
+            }, ms + 500);
+        } catch (e) {}
+    };
+
     function boot() {
         try { window.ysrRenderStreak(); } catch (e) {}
         try { window.ysrRenderReminder(); } catch (e) {}
@@ -11003,96 +11220,6 @@ window.ysrTomb = (function () {
 
     /* ---------- مزامنة مفتاح المساعد للسحابة (للمشرف فقط) ---------- */
     /* ---------- حفظ مفتاح المساعد من لوحة الأدمن ورفعه للسحابة فورًا ---------- */
-    /* ---------- كود اعتماد الجهاز ---------- */
-    window.ysrCodeOpen = function () {
-        var m = document.getElementById('ysr-code-modal');
-        if (!m) return;
-        m.classList.remove('hidden'); m.classList.add('flex');
-        var e = document.getElementById('ysr-code-err'); if (e) e.classList.add('hidden');
-        var i = document.getElementById('ysr-code-input'); if (i) { i.value = ''; setTimeout(function () { try { i.focus(); } catch (x) {} }, 120); }
-    };
-    window.ysrCodeClose = function () {
-        var m = document.getElementById('ysr-code-modal');
-        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-    };
-    window.ysrCodeSubmit = async function () {
-        var inp = document.getElementById('ysr-code-input');
-        var code = ((inp && inp.value) || '').trim().toUpperCase();
-        var err = document.getElementById('ysr-code-err');
-        var a = api();
-        if (!code || !a) { if (err) err.classList.remove('hidden'); return; }
-        try {
-            var snap = await a.get(a.ref(a.db, 'yousry_device_codes/' + code));
-            var val = (snap && snap.exists && snap.exists()) ? snap.val() : null;
-            if (!val || !val.deviceId) { if (err) err.classList.remove('hidden'); return; }
-            localStorage.setItem('yousry_academy_device_id_v1', val.deviceId);
-            localStorage.setItem('ysr_device_code_v1', code);
-            toast('الجهاز اتفعّل بالكود ✅ — بجاري إعادة التحميل', '✅');
-            setTimeout(function () { location.reload(); }, 800);
-        } catch (e) {
-            if (err) err.classList.remove('hidden');
-        }
-    };
-
-    /* ---------- الأدمن: إنشاء كود لجهاز ---------- */
-    window.ysrSaveDeviceCode = async function () {
-        var c = (document.getElementById('ysr-code-new') || {}).value || '';
-        var d = (document.getElementById('ysr-code-dev') || {}).value || '';
-        var code = c.trim().toUpperCase(), dev = d.trim().toUpperCase();
-        var msg = document.getElementById('ysr-code-admin-msg');
-        if (!/^[A-Z0-9\-_]{4,32}$/.test(code) || !/^[A-Z0-9\-_]{3,40}$/.test(dev)) {
-            if (msg) { msg.className = 'text-[11px] font-black text-rose-500'; msg.textContent = 'الكود لازم 4 حروف/أرقام على الأقل، ومعرّف الجهاز 3 على الأقل.'; msg.classList.remove('hidden'); }
-            return;
-        }
-        var a = api();
-        if (!a) { toast('الاتصال لسه بيجهز', '⚠️'); return; }
-        try {
-            await a.set(a.ref(a.db, 'yousry_device_codes/' + code), { deviceId: dev, at: Date.now() });
-            await a.update(a.ref(a.db, 'yousry_platform_devices/' + dev), {
-                deviceId: dev, studentName: 'جهاز معتمد بكود', lastSeen: Date.now()
-            });
-            if (msg) { msg.className = 'text-[11px] font-black text-emerald-500'; msg.textContent = 'الكود ' + code + ' اتفعّل على الجهاز ' + dev + ' ✅'; msg.classList.remove('hidden'); }
-            toast('الكود اتحفظ ✅', '🔑');
-        } catch (e) {
-            if (msg) { msg.className = 'text-[11px] font-black text-rose-500'; msg.textContent = 'مش قادر أحفظ الكود — جرب تاني.'; msg.classList.remove('hidden'); }
-        }
-    };
-
-    /* ---------- الأدمن: تغيير معرّف جهاز ---------- */
-    window.ysrEditDeviceId = async function (oldId) {
-        if (!false) { toast('للمشرف بس 🔒', '🔒'); return; }
-        var nv = prompt('معرّف الجهاز الجديد لـ ' + oldId + ':', oldId);
-        if (nv === null) return;
-        nv = String(nv).trim().toUpperCase();
-        if (!/^[A-Z0-9\-_]{3,40}$/.test(nv) || nv === oldId) { toast('معرّف غير صالح', '⚠️'); return; }
-        var a = api();
-        if (!a) return;
-        try {
-            var snap = await a.get(a.ref(a.db, 'yousry_platform_devices/' + oldId));
-            var rec = (snap && snap.exists && snap.exists()) ? snap.val() : {};
-            rec.deviceId = nv;
-            await a.set(a.ref(a.db, 'yousry_platform_devices/' + nv), rec);
-            await a.set(a.ref(a.db, 'yousry_platform_devices/' + oldId), null);
-            try {
-                var pr = JSON.parse(localStorage.getItem('yousry_promoted_admins_v1') || '[]');
-                if (pr.indexOf(oldId) !== -1) {
-                    pr = pr.filter(function (x) { return x !== oldId; }); pr.push(nv);
-                    localStorage.setItem('yousry_promoted_admins_v1', JSON.stringify(pr));
-                    await a.set(a.ref(a.db, 'yousry_promoted_admins/' + nv), true);
-                    await a.set(a.ref(a.db, 'yousry_promoted_admins/' + oldId), null);
-                }
-            } catch (e) {}
-            if (oldId === devId()) {
-                localStorage.setItem('yousry_academy_device_id_v1', nv);
-                toast('معرّف جهازك اتغير — بجاري إعادة التحميل', '✅');
-                setTimeout(function () { location.reload(); }, 900);
-                return;
-            }
-            toast('المعرّف اتغير من ' + oldId + ' لـ ' + nv + ' ✅', '✅');
-            if (window.refreshDevicesViewUI) window.refreshDevicesViewUI();
-        } catch (e) { toast('مش قادر أعدّل المعرّف', '⚠️'); }
-    };
-
     /* ---------- تسجيل نشاط الطالب في RTDB ---------- */
     async function actSet(path, value) {
         var a = api(), uid = curUid();
@@ -11216,6 +11343,7 @@ window.ysrTomb = (function () {
 
     /* ---------- المشرف واحد بس: نشيل أي جهاز مشرف تاني ---------- */
     window.ysrActivityTick = function () {
+        try { if (window.ysrActivityLog) window.ysrActivityLog.add(1); } catch (e) {}
         var a = api(), uid = curUid();
         if (!a || !uid) return;
         var st = Number(sessionStorage.getItem('ysr_session_start') || 0);
@@ -12056,7 +12184,7 @@ window.ysrTomb = (function () {
             var u = uid();
             if (!u) return false;
             var key = await vapidKey();
-            if (!key) { if (!silent) toast('الإشعارات غير جاهزة دلوقتي، حاول تاني لاحقًا', '⚠️'); return false; }
+            if (!key) { if (!silent) toast('الإشعارات لسه مش متظبطة من إعدادات المشرف', '⚠️'); return false; }
             var appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
             var msgMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js');
             var app = appMod.getApps()[0];
@@ -12416,7 +12544,7 @@ window.ysrTomb = (function () {
     var section = 'today';
     var openingKey = '';
     var scheduled = false, lastSlot = -1;
-    var order = ['today', 'schedule', 'assistant', 'focus', 'more'];
+    var order = ['deen', 'today', 'schedule', 'assistant', 'focus', 'more'];
 
     function currentPage() { return typeof activeAppPage === 'string' ? activeAppPage : 'study'; }
     function sectionDisabled(page) {
@@ -12428,7 +12556,7 @@ window.ysrTomb = (function () {
         placeAssistant();
         var page = currentPage();
         var active = body.classList.contains('focus-mode-active') ? 'focus' :
-            page === 'study' ? section : page === 'ai' ? 'assistant' : 'more';
+            page === 'study' ? section : page === 'ai' ? 'assistant' : page === 'deen' ? 'deen' : 'more';
         if (body.classList.contains('monazzam-more-open')) active = 'more';
         var slot = order.indexOf(active);
         if (slot !== lastSlot) {
@@ -12480,7 +12608,11 @@ window.ysrTomb = (function () {
             return;
         }
         closeMore(false);
-        if (name === 'assistant') {
+        if (name === 'deen') {
+            useFocus(false);
+            if (sectionDisabled('deen')) return;
+            window.switchAppPage('deen');
+        } else if (name === 'assistant') {
             if (sectionDisabled('ai')) return;
             useFocus(false);
             window.switchAppPage('ai');
@@ -12537,74 +12669,172 @@ window.ysrTomb = (function () {
     sync();
 })();
 </script>
-    <template id="monazzam-vault-template">
-        <div class="monazzam-vault" data-state="idle">
-            <svg viewBox="0 0 128 128" aria-hidden="true" fill="none">
-                <circle class="monazzam-vault-wash" cx="64" cy="64" r="51"/>
-                <circle class="monazzam-vault-track" cx="64" cy="64" r="51" stroke-width="1"/>
-                <circle class="monazzam-vault-track" cx="64" cy="64" r="41" stroke-width="1"/>
-                <circle class="monazzam-vault-rotor" cx="64" cy="64" r="46" stroke-width="2" stroke-dasharray="2 7.6" stroke-linecap="round"/>
-                <g class="monazzam-vault-sweep" stroke-width="3.3" stroke-linecap="round">
-                    <path d="M64 9a55 55 0 0 1 40 17M64 119a55 55 0 0 1-40-17"/>
-                    <circle cx="64" cy="9" r="2.8" fill="currentColor" stroke="none"/>
-                </g>
-                <g class="monazzam-vault-core" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
-                    <path class="monazzam-vault-latch" d="M53 61V52a11 11 0 0 1 22 0v9"/>
-                    <rect class="monazzam-vault-lock" x="46" y="60" width="36" height="27" rx="7"/>
-                    <path class="monazzam-vault-mark vault-keyhole" d="M64 71v6"/>
-                    <path class="monazzam-vault-mark vault-check" d="m58 74 4 4 8-9"/>
-                    <path class="monazzam-vault-mark vault-x" d="m60 70 8 8m0-8-8 8"/>
-                    <path class="monazzam-vault-mark vault-wait" stroke-width="2.5" d="M64 70v4l3 2"/>
-                </g>
-            </svg>
-            <p class="monazzam-vault-label" role="status" aria-live="polite" aria-atomic="true"></p>
+
+    <!-- حسابي: الأفاتار + الاسم + الرقم (تعديل الاسم بس) -->
+    <div id="ysr-account-modal" class="hidden fixed inset-0 z-[160] bg-black/80 backdrop-blur-md items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-3xl overflow-hidden" style="background:#161413;border:1px solid rgba(255,255,255,.08)">
+        <div class="px-5 py-4 flex items-center justify-between" style="border-bottom:1px solid rgba(255,255,255,.07)">
+          <span class="text-sm font-black">حسابي</span>
+          <button onclick="ysrCloseAccount()" class="w-8 h-8 rounded-full grid place-items-center" style="background:rgba(255,255,255,.08)">✕</button>
         </div>
-    </template>
-    <div class="monazzam-vault-approved" id="monazzam-vault-approved" hidden dir="rtl"></div>
+        <div class="p-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div id="ysr-account-avatar" class="w-16 h-16 rounded-2xl grid place-items-center text-2xl font-black" style="background:linear-gradient(180deg,#ff7a2f,#e85c10);color:#1a1210">م</div>
+            <div class="min-w-0">
+              <p id="ysr-account-name" class="text-base font-black m-0 truncate">—</p>
+              <p id="ysr-account-phone" class="text-xs font-bold m-0" style="color:#8d8079" dir="ltr">—</p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-black mb-1.5" style="color:#8d8079">الاسم (تقدر تغيّره)</label>
+            <input id="ysr-account-name-input" type="text" maxlength="40" class="w-full px-4 py-3 rounded-2xl text-sm font-bold outline-none"
+                   style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff">
+          </div>
+          <button onclick="ysrSaveAccountName()" class="w-full py-3 rounded-2xl font-black text-sm" style="background:linear-gradient(180deg,#ff7a2f,#e85c10);color:#1a1210">حفظ الاسم</button>
+          <p class="text-[10.5px] font-bold text-center" style="color:#6f625b">الرقم والإيميل مش بيتغيّروا من هنا.</p>
+        </div>
+      </div>
+    </div>
+
+
 <script>
-    (function () {
-        'use strict';
-        var doc = document;
-        var template = doc.getElementById('monazzam-vault-template');
-        var portal = doc.getElementById('monazzam-vault-approved');
-        var roots = { login: doc.getElementById('monazzam-login-vault'), signup: doc.getElementById('monazzam-signup-vault') };
-        var labels = {
-            login: { idle: 'دخول آمن', verifying: 'جاري التحقق…', error: 'الدخول ما تمّش', approved: 'تم تسجيل الدخول' },
-            signup: { idle: 'إنشاء حساب', verifying: 'جاري إنشاء الحساب…', error: 'الطلب ما تمّش', pending: 'جاري تجهيز حسابك', approved: 'تم تفعيل حسابك' }
-        };
-        var timers = null;
-        function fill(root, kind, state, previous) {
-            var node = root.querySelector('.monazzam-vault');
-            if (!node) {
-                root.appendChild(template.content.cloneNode(true));
-                node = root.querySelector('.monazzam-vault');
-            }
-            if (previous) node.dataset.state = previous;
-            node.querySelector('.monazzam-vault-label').textContent = labels[kind][state] || '';
-            if (previous) {
-                requestAnimationFrame(function () { requestAnimationFrame(function () {
-                    if (!portal.hidden && portal.contains(node)) node.dataset.state = state;
-                }); });
-            } else {
-                if (state === 'error' && node.dataset.state === 'error') { node.dataset.state = 'idle'; void node.offsetWidth; }
-                node.dataset.state = state;
-            }
-        }
-        doc.addEventListener('monazzam-auth-state', function (e) {
-            var d = e.detail || {};
-            if (!roots[d.kind] || !labels[d.kind][d.state]) return;
-            if (d.state === 'approved') {
-                clearTimeout(timers);
-                portal.hidden = false;
-                fill(portal, d.kind, d.state, 'idle');
-                timers = setTimeout(function () { portal.hidden = true; }, 2200);
-            } else {
-                fill(roots[d.kind], d.kind, d.state);
-            }
-        });
-        fill(roots.login, 'login', 'idle');
-        fill(roots.signup, 'signup', 'idle');
-    })();
+(function(){
+  function u(){ try { return window.currentUser || null; } catch(e){ return null; } }
+  function initial(n){ n=String(n||'م').trim(); return n ? n.charAt(0) : 'م'; }
+  function paint(){
+    var x=u(); var name=(x&&x.name)||'طالب';
+    var ini=initial(name);
+    var a=document.getElementById('ysr-avatar-initial'); if(a) a.textContent=ini;
+    var b=document.getElementById('ysr-account-avatar'); if(b) b.textContent=ini;
+    var n1=document.getElementById('ysr-account-name'); if(n1) n1.textContent=name;
+    var ph=document.getElementById('ysr-account-phone'); if(ph) ph.textContent=(x&&(x.phone||x.email))||'—';
+    var inp=document.getElementById('ysr-account-name-input'); if(inp && !inp.dataset.touched) inp.value=name;
+  }
+  window.ysrOpenAccount=function(){
+    paint();
+    var m=document.getElementById('ysr-account-modal'); if(m){ m.classList.remove('hidden'); m.classList.add('flex'); }
+  };
+  window.ysrCloseAccount=function(){
+    var m=document.getElementById('ysr-account-modal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); }
+  };
+  window.ysrSaveAccountName=async function(){
+    var inp=document.getElementById('ysr-account-name-input');
+    var name=String((inp&&inp.value)||'').trim();
+    if(name.length<2){ try{ showToast('الاسم قصير جدًا','⚠️'); }catch(e){} return; }
+    try{
+      if(window.currentUser) window.currentUser.name=name;
+      try{ var s=JSON.parse(localStorage.getItem('yousry_academy_session_v4')||'{}'); s.name=name; localStorage.setItem('yousry_academy_session_v4',JSON.stringify(s)); }catch(e){}
+      var api=window.__ysrApi, uid=(window.currentUser&&(window.currentUser.uid||window.currentUser.email))||'';
+      if(api&&api.update&&uid) await api.update(api.ref(api.db,'users/'+uid),{name:name});
+      var hn=document.getElementById('header-user-name'); if(hn) hn.textContent=name;
+      paint();
+      try{ showToast('الاسم اتحدّث','✅'); }catch(e){}
+      window.ysrCloseAccount();
+    }catch(e){ try{ showToast('مش قادر أحفظ الاسم','⚠️'); }catch(x){} }
+  };
+  document.addEventListener('DOMContentLoaded',function(){ setTimeout(paint,1500); });
+  window.ysrAccountPaint=paint;
+})();
+</script>
+
+
+<script>
+(function(){
+  var KEY='ysr_prayers_v1';
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function load(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'{}'); return o[today()]||{}; }catch(e){ return {}; } }
+  function save(o){ try{ var all=JSON.parse(localStorage.getItem(KEY)||'{}'); all[today()]=o; localStorage.setItem(KEY,JSON.stringify(all)); }catch(e){} }
+  function paint(){
+    var st=load(), n=0;
+    document.querySelectorAll('#deen-prayer-track button').forEach(function(b){
+      var on=!!st[b.getAttribute('data-s')];
+      if(on) n++;
+      b.style.background = on ? 'linear-gradient(180deg,#ff7a2f,#e85c10)' : 'rgba(255,255,255,.05)';
+      b.style.color = on ? '#1a1210' : '#c9bbb1';
+      b.style.borderColor = on ? 'transparent' : 'rgba(255,255,255,.1)';
+    });
+    var c=document.getElementById('deen-prayer-count');
+    if(c) c.textContent = n + ' / 5';
+  }
+  window.ysrPrayerToggle=function(btn){
+    var st=load(), k=btn.getAttribute('data-s');
+    st[k]=!st[k]; save(st); paint();
+  };
+  function setTimes(t){
+    document.querySelectorAll('#deen-prayer-times [data-p]').forEach(function(el){
+      var v=t[el.getAttribute('data-p')]; if(v) el.textContent=String(v).slice(0,5);
+    });
+  }
+  function loadTimes(){
+    var cached=null;
+    try{ cached=JSON.parse(localStorage.getItem('ysr_prayer_times_v1')||'null'); }catch(e){}
+    if(cached && cached.date===today() && cached.t){ setTimes(cached.t); return; }
+    try{
+      fetch('https://api.aladhan.com/v1/timingsByCity?city=Banha&country=Egypt&method=5')
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          var t=j && j.data && j.data.timings; if(!t) return;
+          setTimes(t);
+          try{ localStorage.setItem('ysr_prayer_times_v1', JSON.stringify({date:today(),t:t})); }catch(e){}
+        }).catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ paint(); loadTimes(); },1200); });
+  window.ysrDeenPaint=paint;
+})();
+</script>
+
+
+<script id="ysr-theme-fx-script">
+(function () {
+    'use strict';
+    var PERSON = '<svg class="fx-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + '<circle cx="12" cy="4.4" r="2.7" fill="currentColor" stroke="none"/>'
+        + '<path d="M12 8.1v5.2"/>'
+        + '<path d="M12 9.7 7.4 11.6"/><path d="M12 9.7l4.6 1.9"/>'
+        + '<path d="M12 13.3 9 18.1"/><path d="M12 13.3l3 4.8"/>'
+        + '</svg>';
+    var timers = [];
+    function clearFx() {
+        timers.forEach(function (t) { clearTimeout(t); });
+        timers = [];
+        var n = document.getElementById('ysr-theme-fx');
+        if (n && n.parentNode) n.parentNode.removeChild(n);
+    }
+    window.ysrThemeHop = function (mode, btn, apply) {
+        if (!btn || !btn.getBoundingClientRect) return false;
+        try {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+        } catch (e) {}
+        var capsule = btn.parentElement;
+        var other = capsule ? capsule.querySelector('[data-mode="' + (mode === 'dark' ? 'light' : 'dark') + '"]') : null;
+        if (!other) return false;
+        var a = other.getBoundingClientRect(), b = btn.getBoundingClientRect();
+        if (!a.width || !b.width) return false;
+        clearFx();
+        var bx = b.left + b.width / 2, by = b.top + b.height / 2;
+        var capsuleRect = capsule.getBoundingClientRect();
+        var vw = window.innerWidth || 390;
+        var ax = Math.max(capsuleRect.right + 120, vw - 20);
+        var ay = capsuleRect.top + capsuleRect.height / 2;
+        var fx = document.createElement('div');
+        var scale = Number(window.__ysrFxScale) > 0 ? Number(window.__ysrFxScale) : 1;
+        fx.id = 'ysr-theme-fx';
+        if (scale !== 1) fx.style.setProperty('--fx-scale', String(scale));
+        fx.style.setProperty('--fx-x', ax.toFixed(1) + 'px');
+        fx.style.setProperty('--fx-y', ay.toFixed(1) + 'px');
+        fx.style.setProperty('--fx-dx', (bx - ax).toFixed(1) + 'px');
+        fx.style.setProperty('--fx-dy', (by - ay).toFixed(1) + 'px');
+        fx.innerHTML = '<span class="fx-ring fx-ring-from"></span>'
+            + '<span class="fx-hop">' + PERSON + '</span>'
+            + '<span class="fx-ring fx-ring-to" style="left:calc(var(--fx-x) + var(--fx-dx));top:calc(var(--fx-y) + var(--fx-dy))"></span>';
+        document.body.appendChild(fx);
+        timers.push(setTimeout(function () { try { apply(); } catch (e) {} }, Math.round(2550 * scale)));
+        timers.push(setTimeout(clearFx, Math.round(5200 * scale)));
+        return true;
+    };
+    window.addEventListener('pagehide', clearFx);
+})();
 </script>
 </body>
 </html>

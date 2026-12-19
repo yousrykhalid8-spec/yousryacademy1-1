@@ -1104,7 +1104,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <div class="p-4 rounded-2xl bg-gradient-to-b from-purple-500/15 to-purple-500/5 border border-purple-500/25 hover:scale-105 transition">
                                 <span class="text-3xl block mb-1.5">🛡️</span>
                                 <span class="text-xs font-black block">حماية وأمان</span>
-                                <span class="text-[10px] text-slate-400 font-bold">إدارة حصرية</span>
+                                <span class="text-[10px] text-slate-400 font-bold">حماية الحساب</span>
                             </div>
                         </div>
                     </div>
@@ -1164,9 +1164,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             👑
                         </div>
                         <div class="space-y-1.5">
-                            <h3 class="text-lg font-black text-slate-900 dark:text-white">تحكم إداري حصري وأمان تام</h3>
+                            <h3 class="text-lg font-black text-slate-900 dark:text-white">حماية وأمان حسابك</h3>
                             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                                تحكم كامل ومطلق في الأجهزة والمحتوى مخصص للمدير العام لمنع أي عبث.
+                                بياناتك الدراسية وخصوصيتك مهمة أثناء استخدام المنصة.
                             </p>
                         </div>
                     </div>
@@ -1304,7 +1304,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         </div>
                     </div>
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-black text-sm shadow-lg shadow-brand-600/30 transition cursor-pointer">
-                        إنشاء الحساب والدخول للمنصة 🚀
+                        إرسال بيانات الحساب
                     </button>
                 </form>
 
@@ -1325,24 +1325,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
                         تسجيل الدخول الآن 🔓
                     </button>
                     <button type="button" onclick="ysrForgotPassword()" class="w-full py-1.5 text-[11px] font-black text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">نسيت كلمة السر؟</button>
-                    <button type="button" onclick="ysrCodeOpen()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-black text-xs transition cursor-pointer">
-                        🔑 عندي كود اعتماد جهاز
-                    </button>
                 </form>
             </div>
-        </div>
-    </div>
-
-    <div id="ysr-code-modal" class="hidden fixed inset-0 z-[150] bg-black/85 backdrop-blur-md items-center justify-center p-4">
-        <div class="w-full max-w-sm bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-                <h3 class="text-sm font-black">🔑 كود اعتماد الجهاز</h3>
-                <button onclick="ysrCodeClose()" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-midnight-800 text-slate-600 dark:text-slate-300 font-black cursor-pointer">✕</button>
-            </div>
-            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-relaxed">اكتب الكود اللي المستر اداه لك. الجهاز هيتسجل على نفس سجل الجهاز المعتمد، من غير سجل جديد.</p>
-            <input id="ysr-code-input" type="text" dir="ltr" placeholder="DEV-XXXX" onkeydown="if(event.key==='Enter')ysrCodeSubmit()" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-center text-base font-black tracking-widest focus:outline-none focus:border-brand-500">
-            <p id="ysr-code-err" class="hidden text-[11px] font-bold text-rose-500 text-center">الكود غلط أو مش موجود</p>
-            <button onclick="ysrCodeSubmit()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-black text-sm shadow cursor-pointer">تفعيل الجهاز</button>
         </div>
     </div>
 
@@ -1375,11 +1359,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 </select>
                 <button id="acct-submit-btn" onclick="acctSubmit()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black cursor-pointer">إرسال طلب التسجيل</button>
                 <p id="acct-err" class="hidden text-[11px] font-bold text-rose-500 text-center"></p>
-                <p class="text-[10px] text-slate-400 leading-relaxed text-center">الحساب بيتفعّل بعد مراجعة المستر.</p>
+                <p class="text-[10px] text-slate-400 leading-relaxed text-center">الحساب بيتفعّل بعد استكمال معالجة بياناتك.</p>
             </div>
             <div id="acct-pending-view" class="hidden p-7 text-center space-y-3">
                 <p class="text-sm font-black text-brand-500">طلبك وصل</p>
-                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 leading-relaxed">سيتم الموافقة على حسابك خلال 24 ساعة، وبعدها تقدر تدخل من صفحة تسجيل الدخول.</p>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-300 leading-relaxed">تم استلام طلبك. تقدر تسجل الدخول بعد تفعيل الحساب.</p>
                 <button onclick="acctClose()" class="px-6 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-black cursor-pointer">تمام</button>
             </div>
         </div>
@@ -1395,7 +1379,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             </div>
             <div class="space-y-1">
                 <span id="welcome-role-pill" class="inline-block text-[11px] font-black px-3 py-1 rounded-full bg-brand-500/15 text-brand-500 border border-brand-500/30">
-                    عضو معتمد في منظم
+                    طالب في منظم
                 </span>
                 <h3 class="text-xl font-black mt-2">أهلاً بك يا <span id="welcome-modal-name" class="text-brand-500">بطل</span>!</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 font-bold">تم تفعيل ملفك الدراسي بنجاح بالبيانات التالية:</p>
@@ -2263,7 +2247,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                             <div id="ysr-ai-key-block" class="hidden space-y-2.5">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
                                     <label class="block text-[11px] font-black text-slate-500">مفتاح المساعد (API)</label>
-                                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-midnight-950">للمشرف فقط</span>
+                                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-midnight-950">إعداد المنصة</span>
                                 </div>
                                 <input id="ai-cfg-key" type="password" dir="ltr" autocomplete="off" placeholder="AIza..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500">
                                 <label class="block text-[11px] font-black text-slate-500">رابط بروكسي (اختياري — بدل ما المفتاح يبقى على الجهاز)</label>
@@ -2272,7 +2256,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                                     <button onclick="aiTestKey()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-black cursor-pointer">جرّب المفتاح</button>
                                     <button onclick="aiClearKey()" class="px-4 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-[11px] font-black cursor-pointer">مسح المفتاح</button>
                                 </div>
-                                <p class="text-[10px] text-slate-400 leading-relaxed">المفتاح بيتحفظ على سحابة المنصة من جهاز المشرف (زرار «مزامنة مفتاح المساعد للسحابة» في لوحة الإدارة)، فالمساعد بيشتغل عند كل الطلبة من غير ما حد يكتب مفتاح. مش جوه الملف. تجيبه من aistudio.google.com/apikey</p>
+                                <p class="text-[10px] text-slate-400 leading-relaxed">المفتاح محفوظ في إعدادات المنصة لتشغيل المساعد لجميع الطلاب. لا تشاركه في المحادثات.</p>
                             </div>
                             <label class="block text-[11px] font-black text-slate-500">ملاحظات من كتبي (اختياري) — الزق هنا نص الشرح والمساعد يستخدمه</label>
                             <textarea id="ai-cfg-notes" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-brand-500"></textarea>
@@ -5850,7 +5834,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     }
                 }
                 if (!aiHasModel()) {
-                    return aiCannedAnswer(text) + aiNote('المساعد بيتظبط من المشرف دلوقتي — جرب تسألني تاني بعد شوية.');
+                    return aiCannedAnswer(text) + aiNote('المساعد مش جاهز دلوقتي، جرب تسأل تاني بعد شوية.');
                 }
                 const res = await aiAskModel(text, { search: aiWantsSearch(text) });
                 aiHistory.push({ role: 'user', text: text });
@@ -5978,7 +5962,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             '18) التنسيق على الموبايل: سطر فاضي بين النقاط، والقانون أو المعادلة في سطر لوحدها، والنتيجة النهائية واضحة في الآخر في سطر «النتيجة:».',
             '19) في المذاكرة والامتحانات: اقترح خطة عملية (وقت + اللي يذاكره + إزاي يراجع)، واسأله عن مستواه ووقته المتاح قبل ما تحط الخطة، وخليها واقعية مش مثالية.',
             '20) لو هو متوتر أو زعلان أو حاسس إنه متأخر: طمّنه بجملة صادقة قصيرة، وبعدين ادّيه خطوة واحدة صغيرة يعملها دلوقتي. متبقاش خطيب ومتبالغش في المدح.',
-            '21) لو طلب حاجة من المنصة (امتحان، ملزمة، درس، كود اشتراك، جلسة تركيز): قوله فين بالظبط في المنصة خطوة بخطوة، ولو مش متاح قوله يتكلم مع المشرف.',
+            '21) لو طلب حاجة من المنصة (امتحان، ملزمة، درس، كود اشتراك، جلسة تركيز): قوله فين بالظبط في المنصة خطوة بخطوة، ولو مش متاح قوله إنه مش متاح دلوقتي.',
             '22) متذكرش اسم صاحب المنصة ولا إيميله ولا أي بيانات شخصية عنه، ولو حد سأل: «كلّم الدعم من المنصة».',
             '23) قاعدة الطول: الرد الافتراضي قصير ومباشر — 3 أسطر كتير على سؤال بسيط، ولو محتاج شرح طويل اعمله على خطوات مرقّمة قصيرة، كل خطوة سطر واحد.',
             '24) ممنوع أي مقدمة أو خاتمة زيادة: ادخل في الإجابة على طول، ومفيش جملة تكرر السؤال ولا تعيد آخر رد قلته قبل كده.',
@@ -7171,7 +7155,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
             var lb = base.toLowerCase();
             var OWNER = ['يسري خالد عيد 1', 'يسري خالد عيد', 'يسري خالد', 'يسري خايد', 'الباشمهندس يسري', 'يسري',
                          'yousry khalid', 'eng. yousry khalid', 'yousry', 'منصة يسري'];
-            if (OWNER.indexOf(base) !== -1 || OWNER.indexOf(lb) !== -1) return 'المشرف';
+            if (OWNER.indexOf(base) !== -1 || OWNER.indexOf(lb) !== -1) return 'فريق الدعم';
             return raw;
         };
         let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || '';
@@ -7740,7 +7724,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     onValue(devRef, (snap) => {
                         const existing = snap.val();
                         if (existing && existing.blocked && !isAdminDev) {
-                            alert('⛔ تم حظر هذا الجهاز من قِبل المشرف العام للمنصة.');
+                            alert('⛔ تعذر الدخول من هذا الجهاز. تواصل مع الدعم.');
                             logoutUser();
                             return;
                         }
@@ -8415,7 +8399,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 latestDevicesMap = normalized;
                 const myDev = latestDevicesMap[myDeviceId];
                 if (myDev && myDev.blocked && !false) {
-                    alert('⛔ تم حظر جهازك من الدخول للمنصة بواسطة المشرف العام.');
+                    alert('⛔ تعذر الدخول من هذا الجهاز. تواصل مع الدعم.');
                     logoutUser();
                     return;
                 }
@@ -8428,7 +8412,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                 remove(ref(rtdb, `yousry_deleted_devices/${myDeviceId}`)).catch(() => {});
                 if (currentUser && !false) {
                     window.__suppressTelemetry = true;
-                    alert('🗑️ تم حذف حسابك من المنصة بواسطة المشرف. تقدر تسجل من جديد.');
+                    alert('🗑️ تم حذف بيانات هذا الجهاز. تقدر تسجل من جديد.');
                     logoutUser();
                     setTimeout(() => { window.__suppressTelemetry = false; }, 4000);
                 }
@@ -8489,7 +8473,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     if (ex.length) {
                         const e0 = window.myEnrollments[ex[0]] || {};
                         const c0 = (appState.courses || []).find(c => String(c.id) === String(ex[0])) || {};
-                        showToast(`⏳ اشتراكك في كورس «${e0.courseTitle || c0.title || 'الكورس'}» خلص — كلّم المشرف للتجديد`, '⏳');
+                        showToast(`⏳ اشتراكك في كورس «${e0.courseTitle || c0.title || 'الكورس'}» خلص — تواصل مع الدعم للتجديد`, '⏳');
                         ex.forEach(k => { try { localStorage.setItem('ysr_exp_notice_' + k + '_' + ((window.myEnrollments[k] || {}).code || ''), '1'); } catch (err) {} });
                     }
                 } catch (e) {}
@@ -8594,10 +8578,6 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     }
                 });
 
-                setInterval(() => {
-                    window.syncMyPresenceToCloud();
-                    window.syncDeviceTelemetryToCloud();
-                }, 15000);
             } catch (err) {
                 if (statusBadge) statusBadge.textContent = 'وضع محلي 🟠';
                 renderRoomMembersAndLeaderboard();
@@ -8668,9 +8648,9 @@ a[href^="#"] { scroll-margin-top: 90px; }
                     <div class="p-5 space-y-4 text-xs sm:text-sm">
                         <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1">
                             <p class="font-black">سعر الكورس: <span id="redeem-price" class="text-amber-500"></span></p>
-                            <p class="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">1) كلّم المشرف واتساب وادفع. 2) هيبعتلك كود من 8 أرقام. 3) اكتب الكود هنا، والمشرف يفعّل اشتراكك.</p>
+                            <p class="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">تواصل مع الدعم عبر واتساب، وبعد الدفع أدخل كود الاشتراك الذي يصلك هنا.</p>
                         </div>
-                        <a id="redeem-wa-link" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow transition">💬 كلّم المشرف على واتساب</a>
+                        <a id="redeem-wa-link" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow transition">💬 تواصل مع الدعم عبر واتساب</a>
                         <div class="space-y-2">
                             <label class="text-xs font-black">كود الاشتراك (8 أرقام)</label>
                             <input id="redeem-code-input" type="text" inputmode="numeric" maxlength="8" dir="ltr" placeholder="12345678" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-midnight-850 border border-slate-200 dark:border-slate-700 text-center text-xl tracking-[.4em] font-en font-black focus:outline-none focus:border-amber-400">
@@ -8723,11 +8703,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
             if (!data) { redeemMsg('الكود ده غلط ❌ اتأكد منه', 'err'); return; }
             if (String(data.courseId) !== String(redeemCourseId)) { redeemMsg('الكود ده لكورس تاني ❌', 'err'); return; }
             if (data.status === 'active') { redeemMsg('الكود ده اتستخدم قبل كده ❌', 'err'); return; }
-            if (data.status === 'rejected' || data.status === 'revoked') { redeemMsg('الكود ده اتلغى — كلّم المشرف ❌', 'err'); return; }
+            if (data.status === 'rejected' || data.status === 'revoked') { redeemMsg('الكود ده مش صالح دلوقتي، تواصل مع الدعم ❌', 'err'); return; }
             if (data.status === 'pending' && data.requestedBy && data.requestedBy.deviceId !== myDeviceId) { redeemMsg('الكود ده مستخدم من حد تاني ❌', 'err'); return; }
             try {
                 await update(codeRef, { status: 'pending', requestedBy: { deviceId: myDeviceId, name: currentUser.name || '', at: Date.now() } });
-                redeemMsg('تم إرسال الكود ✅ — في انتظار تفعيل المشرف، وهيفتحلك الكورس تلقائياً أول ما يفعّله', 'wait');
+                redeemMsg('تم إرسال الكود ✅ — هيتم تفعيل الاشتراك قريبًا، وبعدها هتقدر تدخل للكورس', 'wait');
                 try { window.ysrSlack('🎟️ طلب تفعيل كود اشتراك', 'الطالب: ' + ((currentUser && currentUser.name) || '') + '\nالكود: ' + code + '\nالكورس: ' + (redeemCourseId || '')); } catch (e) {}
             } catch (e) { redeemMsg('حصلت مشكلة وإحنا بنرسل الكود، جرّب تاني', 'err'); }
         };
@@ -12076,7 +12056,7 @@ window.ysrTomb = (function () {
             var u = uid();
             if (!u) return false;
             var key = await vapidKey();
-            if (!key) { if (!silent) toast('الإشعارات لسه مش متظبطة من إعدادات المشرف', '⚠️'); return false; }
+            if (!key) { if (!silent) toast('الإشعارات غير جاهزة دلوقتي، حاول تاني لاحقًا', '⚠️'); return false; }
             var appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
             var msgMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js');
             var app = appMod.getApps()[0];
@@ -12590,7 +12570,7 @@ window.ysrTomb = (function () {
         var roots = { login: doc.getElementById('monazzam-login-vault'), signup: doc.getElementById('monazzam-signup-vault') };
         var labels = {
             login: { idle: 'دخول آمن', verifying: 'جاري التحقق…', error: 'الدخول ما تمّش', approved: 'تم تسجيل الدخول' },
-            signup: { idle: 'إنشاء حساب', verifying: 'جاري إنشاء الحساب…', error: 'الطلب ما تمّش', pending: 'في انتظار موافقة الإدارة', approved: 'تم تفعيل حسابك' }
+            signup: { idle: 'إنشاء حساب', verifying: 'جاري إنشاء الحساب…', error: 'الطلب ما تمّش', pending: 'جاري تجهيز حسابك', approved: 'تم تفعيل حسابك' }
         };
         var timers = null;
         function fill(root, kind, state, previous) {

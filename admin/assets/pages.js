@@ -24,6 +24,7 @@ const NAV = [
   { k: "reports", t: "التقارير", href: "reports.html", i: "chart" },
   { k: "audit", t: "سجل العمليات", href: "audit.html", i: "list" },
   { k: "errors", t: "سجل الأخطاء", href: "errors.html", i: "alert" },
+  { k: "support", t: "طلبات المساعدة", href: "support.html", i: "pulse" },
   { k: "settings", t: "الإعدادات", href: "settings.html", i: "gear" }
 ];
 

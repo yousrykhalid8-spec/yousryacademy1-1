@@ -700,9 +700,18 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             try {
                 var __api0 = window.__ysrApi;
                 if (__api0 && __api0.onValue) {
-                    __api0.onValue(__api0.ref(__api0.db, 'settings/platform/assistantAdmins'), function (snap) {
-                        window.__ysrAssistants = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+                    var __newAssistants = {}, __legacyAssistants = {};
+                    var __syncAssistants = function () {
+                        window.__ysrAssistants = Object.assign({}, __legacyAssistants, __newAssistants);
                         try { if (typeof window.refreshDevicesViewUI === 'function') window.refreshDevicesViewUI(); } catch (e) {}
+                    };
+                    __api0.onValue(__api0.ref(__api0.db, 'settings/assistantAdmins'), function (snap) {
+                        __newAssistants = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+                        __syncAssistants();
+                    });
+                    __api0.onValue(__api0.ref(__api0.db, 'settings/platform/assistantAdmins'), function (snap) {
+                        __legacyAssistants = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+                        __syncAssistants();
                     });
                     __api0.onValue(__api0.ref(__api0.db, 'settings/platform/adminPerms'), function (snap) {
                         window.__ysrPerms = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};

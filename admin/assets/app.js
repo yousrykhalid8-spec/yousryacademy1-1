@@ -642,11 +642,9 @@ export async function openAccount(uid) {
   if (assistSw) assistSw.onclick = async () => {
     const next = !assistSw.classList.contains("on");
     assistSw.classList.toggle("on", next);
-    const ok = next
-      ? await writePath("settings/platform/assistantAdmins/" + uid, true)
-      : await writePath("settings/platform/assistantAdmins/" + uid, null);
+    const ok = await writePath("settings/assistantAdmins/" + uid, next);
     if (!ok) { assistSw.classList.toggle("on", !next); return; }
-    STATE.assistants[uid] = next ? true : undefined;
+    STATE.assistants[uid] = next;
     toast(next ? "بقى مشرف مساعد" : "اتشالت صلاحية المشرف", "ok");
     openAccount(uid);
     renderList();
@@ -822,13 +820,14 @@ export async function mountAccounts(session) {
   }
   $("#list").innerHTML = skeletonRows(5);
 
-  const [users, devices, enr, courses, settings, perms, assist, rejected] = await Promise.all([
+  const [users, devices, enr, courses, settings, perms, assist, legacyAssist, rejected] = await Promise.all([
     readPath("users"),
     readPath("yousry_platform_devices"),
     readPath("yousry_enrollments"),
     readPath("yousry_platform_courses"),
     readPath("settings/platform"),
     readPath("settings/platform/adminPerms"),
+    readPath("settings/assistantAdmins"),
     readPath("settings/platform/assistantAdmins"),
     readPath("yousry_rejected_users")
   ]);
@@ -839,7 +838,7 @@ export async function mountAccounts(session) {
   STATE.courses = courses || {};
   STATE.settings = settings || {};
   STATE.perms = perms || {};
-  STATE.assistants = assist || {};
+  STATE.assistants = Object.assign({}, legacyAssist || {}, assist || {});
   STATE.rejected = rejected || {};
 
   const isOwner = me && String(STATE.settings.ownerUid || "") === String(me.uid || "");

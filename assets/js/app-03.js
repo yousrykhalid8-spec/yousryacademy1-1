@@ -934,6 +934,8 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             document.getElementById('header-user-name').textContent = displayName;
             document.getElementById('header-grade-badge').textContent = grade;
             document.getElementById('header-year-badge').textContent = `دفعة ${year}`;
+            var ownerAdminLink = document.getElementById('ysr-owner-admin-link');
+            if (ownerAdminLink) ownerAdminLink.classList.toggle('hidden', !(currentUser && currentUser.uid === YSR_OWNER_UID));
             document.getElementById('banner-grade-text').textContent = grade;
             document.getElementById('banner-year-text').textContent = `دفعة ${year}`;
             document.getElementById('current-device-id-badge').textContent = CURRENT_DEVICE_ID;

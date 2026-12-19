@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الكورسات والنشر · لوحة إدارة منظم</title>
+<meta name="theme-color" content="#121212">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="titles">
+        <h1>الكورسات والنشر</h1>
+        <div class="sub">إضافة وتعديل، نشر فوري أو في معاد</div>
+      </div>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn primary sm" id="newCourse">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        كورس جديد
+      </button>
+    </header>
+
+    <div class="content">
+      <div class="banner hide" id="banner"></div>
+
+      <div class="toolbar">
+        <div class="chips" id="chips"></div>
+        <div class="spacer"></div>
+        <span class="count" id="count">—</span>
+      </div>
+
+      <div class="course-grid" id="grid"></div>
+
+      <p style="color:#5f5852;font-size:11.5px;margin-top:18px;line-height:1.9">
+        الكورس اللي بتنشره بيظهر في تطبيق الطلبة على طول من نفس قاعدة البيانات. الكورس المجدول بيفضل مخفي لحد معاده.
+      </p>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" style="width:min(560px,100%)" role="dialog" aria-modal="true">
+  <div class="drawer-head" id="drawerHead"></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<script type="module">
+import { onUser, mountCourses } from "./assets/courses.js";
+import { renderShell } from "./assets/pages.js";
+import { toast, $ } from "./assets/app.js";
+
+renderShell("courses");
+
+onUser((u) => {
+  if (!u) { location.replace("index.html"); return; }
+  mountCourses(u);
+});
+
+document.querySelectorAll("[data-soon]").forEach((a) => {
+  a.onclick = (e) => { e.preventDefault(); toast("القسم ده في النسخة اللي بعد المعاينة"); };
+});
+</script>
+</body>
+</html>

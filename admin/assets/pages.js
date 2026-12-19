@@ -1,0 +1,611 @@
+/* ============================================================
+   منظم — لوحة الإدارة / الصفحات الباقية
+   devices · activity · codes · announcements · errors · settings
+   ============================================================ */
+
+import {
+  $, $$, esc, fmtDate, ago, toast, icon, initial,
+  readPath, watchPath, writePath, updatePath, onUser, signOutNow,
+  pinHash, clearPinOk, currentUser
+} from "./app.js";
+
+/* ---------------- shell ---------------- */
+const NAV = [
+  { grp: "الإدارة" },
+  { k: "accounts", t: "الحسابات", href: "accounts.html", i: "users" },
+  { k: "devices", t: "الأجهزة", href: "devices.html", i: "device" },
+  { k: "activity", t: "مين دخل", href: "activity.html", i: "pulse" },
+  { grp: "المحتوى" },
+  { k: "courses", t: "الكورسات والنشر", href: "courses.html", i: "book" },
+  { k: "codes", t: "أكواد الاشتراك", href: "codes.html", i: "ticket" },
+  { k: "announce", t: "الإعلانات", href: "announcements.html", i: "megaphone" },
+  { grp: "النظام" },
+  { k: "errors", t: "سجل الأخطاء", href: "errors.html", i: "alert" },
+  { k: "settings", t: "الإعدادات", href: "settings.html", i: "gear" }
+];
+
+export function renderShell(active) {
+  const side = $("#side");
+  if (!side) return;
+  side.innerHTML =
+    '<div class="brand"><svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="15"/>' +
+    '<path d="M11 39V19l8 10 8-10v20"/><path d="M34 19h13L34 39h13"/></svg>' +
+    '<div class="wordmark"><span class="wm-ar">منظم</span><span class="wm-en">MONAZZEM</span></div></div>' +
+    '<nav class="nav">' + NAV.map((n) => n.grp
+      ? '<div class="grp">' + n.grp + '</div>'
+      : '<a class="nav-item' + (n.k === active ? " on" : "") + '" href="' + n.href + '">' + icon(n.i, 18) + ' ' + n.t + '</a>'
+    ).join("") + '</nav>' +
+    '<div class="me"><div class="av" id="meAv">م</div>' +
+    '<div class="who"><b>صاحب المنصة</b><span id="meMail">—</span></div>' +
+    '<button class="icon-btn" id="outBtn" title="خروج" aria-label="خروج">' + icon("logout", 16) + '</button></div>';
+
+  $("#outBtn").onclick = async () => { clearPinOk(); await signOutNow(); location.replace("index.html"); };
+  $$("[data-refresh]").forEach((b) => b.onclick = () => location.reload());
+  const mb = $("#menuBtn");
+  if (mb) mb.onclick = () => {
+    side.classList.toggle("on");
+    $("#scrim").classList.toggle("on", side.classList.contains("on"));
+    $("#scrim").onclick = () => { side.classList.remove("on"); $("#scrim").classList.remove("on"); };
+  };
+  onUser((u) => {
+    if (!u) { location.replace("index.html"); return; }
+    const m = $("#meMail"); if (m) m.textContent = u.email || u.uid;
+    const a = $("#meAv"); if (a) a.textContent = initial(u.email);
+  });
+}
+
+const statePill = (t, c) => '<span class="pill ' + c + '">' + t + '</span>';
+
+/* ============================================================
+   الأجهزة
+   ============================================================ */
+const DST = { devices: {}, users: {}, q: "", filter: "all" };
+
+export async function mountDevices() {
+  renderShell("devices");
+  $("#list").innerHTML = '<div class="empty">' + icon("device", 28) + '<b>بنجيب الأجهزة…</b></div>';
+  await loadDevices();
+  if (!mountDevices._w) {
+    mountDevices._w = 1;
+    watchPath("yousry_platform_devices", (v) => { DST.devices = v || {}; paintDevices(); });
+    watchPath("users", (v) => { DST.users = v || {}; paintDevices(); });
+  }
+  const s = $("#searchInput");
+  if (s) s.oninput = () => { DST.q = s.value; paintDevices(); };
+  $$("[data-df]").forEach((b) => b.onclick = () => {
+    DST.filter = b.dataset.df;
+    $$("[data-df]").forEach((x) => x.classList.toggle("on", x === b));
+    paintDevices();
+  });
+}
+
+async function loadDevices() {
+  const [devices, users] = await Promise.all([readPath("yousry_platform_devices"), readPath("users")]);
+  DST.devices = devices || {}; DST.users = users || {};
+  paintDevices();
+}
+
+function deviceOwnerName(d) {
+  if (d.studentName) return d.studentName;
+  const u = Object.values(DST.users || {}).find((x) => x && String(x.name || "") && String(x.name) === String(d.studentName || ""));
+  return (u && u.name) || "جهاز من غير حساب";
+}
+
+function paintDevices() {
+  const list = Object.keys(DST.devices || {}).map((k) => Object.assign({ id: k }, DST.devices[k] || {}));
+  const online = list.filter((d) => d.isOnlineNow).length;
+  const admins = list.filter((d) => d.isAdminDevice).length;
+
+  const st = $("#stats");
+  if (st) st.innerHTML =
+    '<div class="stat accent"><div class="lbl"><span class="dot"></span> داخلين دلوقتي</div><div class="val num">' + online + '<small>جهاز</small></div></div>' +
+    '<div class="stat"><div class="lbl">' + icon("device", 13) + ' كل الأجهزة</div><div class="val num">' + list.length + '</div></div>' +
+    '<div class="stat"><div class="lbl">أجهزة إشراف</div><div class="val num">' + admins + '</div></div>' +
+    '<div class="stat"><div class="lbl">' + icon("clock", 13) + ' نشِطة آخر ٢٤ ساعة</div><div class="val num">' +
+      list.filter((d) => Date.now() - (Number(d.lastSeen) || 0) < 86400000).length + '</div></div>';
+
+  let rows = list;
+  if (DST.filter === "online") rows = rows.filter((d) => d.isOnlineNow);
+  if (DST.filter === "admin") rows = rows.filter((d) => d.isAdminDevice);
+  const q = DST.q.trim().toLowerCase();
+  if (q) rows = rows.filter((d) => (String(deviceOwnerName(d)) + " " + d.id + " " + (d.deviceInfo || "")).toLowerCase().includes(q));
+  rows.sort((a, b) => (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0));
+
+  const c = $("#count"); if (c) c.textContent = rows.length + " جهاز";
+  const box = $("#list");
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty">' + icon("device", 28) + '<b>مفيش أجهزة بالفلتر ده</b><span>الجهاز بيتسجل أول ما صاحبه يدخل المنصة</span></div>';
+    return;
+  }
+  box.innerHTML = rows.map((d) =>
+    '<div class="row" style="cursor:default">' +
+    '<div class="who"><div class="av' + (d.isOnlineNow ? " brand" : "") + '">' + icon("device", 16) + '</div>' +
+    '<div class="nm"><b>' + esc(deviceOwnerName(d)) + '</b>' +
+    '<span dir="ltr">' + esc(d.id) + (d.deviceInfo ? " · " + esc(String(d.deviceInfo).slice(0, 42)) : "") + '</span></div></div>' +
+    '<div class="meta">' +
+    (d.isAdminDevice ? statePill("إشراف", "owner") : "") +
+    (d.isOnlineNow ? statePill("داخل دلوقتي", "ok") : statePill("آخر ظهور " + ago(d.lastSeen), "soft")) +
+    '<button class="btn sm danger" data-kick="' + esc(d.id) + '">طرد</button>' +
+    '</div></div>').join("");
+
+  $$("[data-kick]", box).forEach((b) => b.onclick = async () => {
+    const id = b.dataset.kick;
+    if (!confirm("تطرد الجهاز " + id + "؟ صاحبه هيطلع برّه ويقدر يسجّل تاني.")) return;
+    const ok = await writePath("yousry_deleted_devices/" + id, Date.now());
+    if (ok) toast("الجهاز اطّرد", "ok");
+  });
+}
+
+/* ============================================================
+   مين دخل
+   ============================================================ */
+const AST = { users: {}, devices: {}, filter: "all" };
+
+export async function mountActivity() {
+  renderShell("activity");
+  await loadActivity();
+  if (!mountActivity._w) {
+    mountActivity._w = 1;
+    watchPath("users", (v) => { AST.users = v || {}; paintActivity(); });
+  }
+  $$("[data-af]").forEach((b) => b.onclick = () => {
+    AST.filter = b.dataset.af;
+    $$("[data-af]").forEach((x) => x.classList.toggle("on", x === b));
+    paintActivity();
+  });
+}
+
+async function loadActivity() {
+  const [users, devices] = await Promise.all([readPath("users"), readPath("yousry_platform_devices")]);
+  AST.users = users || {}; AST.devices = devices || {};
+  paintActivity();
+}
+
+function lastSeenOfUser(uid) {
+  const u = AST.users[uid] || {};
+  let t = Number((u.activity || {}).lastSeen) || 0;
+  Object.values(u.pushTokens || {}).forEach((d) => { t = Math.max(t, Number((d || {}).at) || 0); });
+  Object.keys(AST.devices || {}).forEach((k) => {
+    const d = AST.devices[k] || {};
+    if (d.studentName && String(d.studentName) === String(u.name || "")) t = Math.max(t, Number(d.lastSeen) || 0);
+  });
+  return t;
+}
+
+function paintActivity() {
+  const rows = Object.keys(AST.users || {}).map((uid) => {
+    const u = AST.users[uid] || {};
+    const act = u.activity || {};
+    const sessions = Array.isArray(act.sessions) ? act.sessions : [];
+    const mins = sessions.reduce((a, s) => a + (Number((s || {}).minutes) || 0), 0);
+    const devs = Object.keys(u.pushTokens || {}).length;
+    return { uid, name: u.name || "بدون اسم", email: u.email || "", seen: lastSeenOfUser(uid), mins, sessions: sessions.length, devs };
+  });
+
+  const now = Date.now();
+  const online = Object.keys(AST.devices || {}).filter((k) => (AST.devices[k] || {}).isOnlineNow).length;
+  const today = rows.filter((r) => now - r.seen < 86400000).length;
+  const week = rows.filter((r) => now - r.seen < 7 * 86400000).length;
+
+  const st = $("#stats");
+  if (st) st.innerHTML =
+    '<div class="stat accent"><div class="lbl"><span class="dot"></span> داخلين دلوقتي</div><div class="val num">' + online + '<small>جهاز</small></div></div>' +
+    '<div class="stat"><div class="lbl">' + icon("clock", 13) + ' دخلوا النهارده</div><div class="val num">' + today + '</div></div>' +
+    '<div class="stat"><div class="lbl">' + icon("pulse", 13) + ' آخر ٧ أيام</div><div class="val num">' + week + '</div></div>' +
+    '<div class="stat"><div class="lbl">' + icon("users", 13) + ' كل الحسابات</div><div class="val num">' + rows.length + '</div></div>';
+
+  let list = rows.slice();
+  if (AST.filter === "today") list = list.filter((r) => now - r.seen < 86400000);
+  if (AST.filter === "week") list = list.filter((r) => now - r.seen < 7 * 86400000);
+  if (AST.filter === "never") list = list.filter((r) => !r.seen);
+  list.sort((a, b) => b.seen - a.seen);
+
+  const c = $("#count"); if (c) c.textContent = list.length + " حساب";
+  const box = $("#list");
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">' + icon("pulse", 28) + '<b>مفيش حد في الفلتر ده</b></div>';
+    return;
+  }
+  box.innerHTML = list.map((r) =>
+    '<div class="row" style="cursor:default">' +
+    '<div class="who"><div class="av">' + esc(initial(r.name)) + '</div>' +
+    '<div class="nm"><b>' + esc(r.name) + '</b><span>' + esc(r.email || "—") + '</span></div></div>' +
+    '<div class="meta">' +
+    '<span class="pill soft hide-sm">' + r.sessions + ' جلسة</span>' +
+    '<span class="pill soft hide-sm">' + r.mins + ' دقيقة</span>' +
+    '<span class="pill ' + (now - r.seen < 300000 && r.seen ? "ok" : "soft") + '">' +
+      (r.seen ? (now - r.seen < 300000 ? "دلوقتي" : "آخر ظهور " + ago(r.seen)) : "لسه ما دخلش") + '</span>' +
+    '</div></div>').join("");
+}
+
+/* ============================================================
+   أكواد الاشتراك
+   ============================================================ */
+const CST = { codes: {}, courses: [] };
+
+export async function mountCodes() {
+  renderShell("codes");
+  await loadCodes();
+  $("#newCode").onclick = () => openCodeSheet();
+  if (!mountCodes._w) {
+    mountCodes._w = 1;
+    watchPath("yousry_codes", (v) => { CST.codes = v || {}; paintCodes(); });
+  }
+}
+
+async function loadCodes() {
+  const [codes, courses] = await Promise.all([readPath("yousry_codes"), readPath("yousry_platform_courses")]);
+  CST.codes = codes || {};
+  CST.courses = (Array.isArray(courses) ? courses : Object.values(courses || {})).filter((c) => c && c.id !== undefined);
+  paintCodes();
+}
+
+function randCode() {
+  // تطبيق الطلبة بيقبل ٨ أرقام بالظبط — أي حاجة تانية مش هتتفعّل
+  let c;
+  do { c = String(Math.floor(Math.random() * 90000000) + 10000000); } while (CST.codes && CST.codes[c]);
+  return c;
+}
+
+function paintCodes() {
+  const list = Object.keys(CST.codes || {}).map((k) => Object.assign({ key: k }, CST.codes[k] || {}));
+  list.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+  const used = list.filter((c) => c.status === "active" || c.status === "used").length;
+
+  const st = $("#stats");
+  if (st) st.innerHTML =
+    '<div class="stat accent"><div class="lbl">' + icon("ticket", 13) + ' مستخدمة</div><div class="val num">' + used + '</div></div>' +
+    '<div class="stat"><div class="lbl">لسه متستخدمتش</div><div class="val num">' + (list.length - used) + '</div></div>' +
+    '<div class="stat"><div class="lbl">كل الأكواد</div><div class="val num">' + list.length + '</div></div>' +
+    '<div class="stat"><div class="lbl">كورسات متاحة</div><div class="val num">' + CST.courses.length + '</div></div>';
+
+  const c = $("#count"); if (c) c.textContent = list.length + " كود";
+  const box = $("#list");
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">' + icon("ticket", 28) + '<b>مفيش أكواد لسه</b><span>اعمل كود وابعته للطالب يفعّل بيه كورس</span></div>';
+    return;
+  }
+  const pending = list.filter((x) => x.status === "pending" && x.requestedBy);
+  box.innerHTML = (pending.length ? '<div class="panel-head" style="border-top:0"><h2>طلبات مستنية التفعيل</h2><span class="hint">' + pending.length + ' طلب</span></div>' +
+    pending.map((c3) => '<div class="row" style="cursor:default;background:rgba(255,176,32,.04)">' +
+      '<div class="who"><div class="av brand">' + icon("clock", 15) + '</div>' +
+      '<div class="nm"><b>' + esc(c3.code) + ' · ' + esc(c3.courseTitle || "كورس") + '</b>' +
+      '<span>' + esc((c3.requestedBy || {}).name || "طالب") + ' · ' + ago((c3.requestedBy || {}).at) + '</span></div></div>' +
+      '<div class="meta"><button class="btn sm ok" data-actcode="' + esc(c3.code) + '">فعّل</button>' +
+      '<button class="btn sm danger" data-rejcode="' + esc(c3.code) + '">رفض</button></div></div>').join("") +
+    '<div class="panel-head"><h2>كل الأكواد</h2></div>' : "") + list.map((c2) => {
+    const on = c2.status === "active" || c2.status === "used";
+    return '<div class="row" style="cursor:default">' +
+      '<div class="who"><div class="av' + (on ? "" : " brand") + '">' + icon("ticket", 15) + '</div>' +
+      '<div class="nm"><b dir="ltr" style="text-align:right;font-family:ui-monospace,monospace;font-size:13px">' + esc(c2.code || c2.key) + '</b>' +
+      '<span>' + esc(c2.courseTitle || "كورس") + ' · ' + fmtDate(c2.createdAt) + '</span></div></div>' +
+      '<div class="meta">' + (on ? statePill("مستخدم", "no") : statePill("متستخدمش", "wait")) +
+      '<button class="btn sm" data-copy="' + esc(c2.code || c2.key) + '">نسخ</button>' +
+      (on ? "" : '<button class="btn sm danger" data-delcode="' + esc(c2.key) + '">حذف</button>') +
+      '</div></div>';
+  }).join("");
+
+  $$("[data-copy]", box).forEach((b) => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast("الكود اتنسخ", "ok"); }
+    catch (e) { toast("انسخه بإيدك: " + b.dataset.copy); }
+  });
+  $$("[data-actcode]", box).forEach((b) => b.onclick = async () => {
+    const code = b.dataset.actcode;
+    const c4 = (CST.codes || {})[code] || {};
+    const rb = c4.requestedBy || {};
+    const dd = Math.max(0, parseInt(c4.durationDays, 10) || 0);
+    const expiresAt = dd > 0 ? Date.now() + dd * 86400000 : 0;
+    b.disabled = true; b.textContent = "…";
+    const ok1 = await updatePath("yousry_codes/" + code, { status: "active", activatedAt: Date.now(), expiresAt: expiresAt || null });
+    if (!ok1) { b.disabled = false; b.textContent = "فعّل"; return; }
+    const ok2 = await writePath("yousry_enrollments/" + rb.deviceId + "/" + c4.courseId, {
+      code, at: Date.now(), name: rb.name || "", courseTitle: c4.courseTitle || "", durationDays: dd, expiresAt
+    });
+    if (ok2) toast("الكورس اتفعّل لـ " + (rb.name || "الطالب"), "ok");
+    await loadCodes();
+  });
+  $$("[data-rejcode]", box).forEach((b) => b.onclick = async () => {
+    if (!confirm("ترفض الطلب ده؟")) return;
+    if (await updatePath("yousry_codes/" + b.dataset.rejcode, { status: "unused", requestedBy: null })) toast("الطلب اترفض", "ok");
+    await loadCodes();
+  });
+  $$("[data-delcode]", box).forEach((b) => b.onclick = async () => {
+    if (!confirm("تحذف الكود؟")) return;
+    const ok = await writePath("yousry_codes/" + b.dataset.delcode, null);
+    if (ok) toast("الكود اتمسح", "ok");
+  });
+}
+
+function openCodeSheet() {
+  const drawer = $("#drawer"), scrim = $("#scrim");
+  $("#drawerHead").innerHTML = '<div class="av brand">' + icon("ticket", 18) + '</div>' +
+    '<div class="id"><b>كود اشتراك جديد</b><span>الطالب بيدخله في المنصة عشان يفتح الكورس</span></div>' +
+    '<button class="icon-btn" id="cdClose">' + icon("x", 16) + '</button>';
+  $("#drawerBody").innerHTML =
+    '<div class="field2"><label>الكورس</label><select class="input" id="cdCourse">' +
+    CST.courses.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.title) + '</option>').join("") +
+    '</select>' + (CST.courses.length ? "" : '<div class="hint">مفيش كورسات — اعمل كورس الأول من صفحة الكورسات.</div>') + '</div>' +
+    '<div class="field2"><label>مدة الاشتراك (يوم)</label><input class="input ltr" id="cdDays" type="number" min="0" placeholder="0 = مفتوح" value="0">' +
+    '<div class="hint">سيبه ٠ لو الاشتراك مفتوح من غير تاريخ انتهاء.</div></div>' +
+    '<div class="field2"><label>عدد الأكواد</label><input class="input ltr" id="cdCount" type="number" min="1" max="20" value="1"></div>';
+  $("#drawerFoot").innerHTML = '<button class="btn primary" id="cdSave" style="flex:1">اعمل الأكواد</button>';
+  scrim.classList.add("on"); drawer.classList.add("on");
+  const close = () => { scrim.classList.remove("on"); drawer.classList.remove("on"); };
+  scrim.onclick = close; $("#cdClose").onclick = close;
+
+  $("#cdSave").onclick = async () => {
+    const cid = $("#cdCourse").value;
+    const course = CST.courses.find((c) => String(c.id) === String(cid));
+    if (!course) { toast("اختار كورس", "bad"); return; }
+    const days = Math.max(0, parseInt($("#cdDays").value, 10) || 0);
+    const n = Math.max(1, Math.min(20, parseInt($("#cdCount").value, 10) || 1));
+    const btn = $("#cdSave"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنعمل…';
+    const made = [];
+    for (let i = 0; i < n; i++) {
+      const code = randCode();
+      const rec = { code, courseId: course.id, courseTitle: course.title, status: "unused", createdAt: Date.now() };
+      if (days) rec.durationDays = days;
+      const ok = await writePath("yousry_codes/" + code, rec);
+      if (!ok) break;
+      made.push(code);
+    }
+    btn.disabled = false; btn.textContent = "اعمل الأكواد";
+    if (made.length) { toast("اتعمل " + made.length + " كود: " + made[0], "ok"); close(); await loadCodes(); }
+  };
+}
+
+/* ============================================================
+   الإعلانات / الإشعارات
+   Contract: users/{uid}/notifications/{id} = {title, body, type:'broadcast', createdAt, read:false}
+   Push: settings/platform/pushQueue/bc-* (الطريقة اللي api/push بيقراها)
+   ============================================================ */
+const BST = { users: {}, log: {} };
+
+export async function mountAnnouncements() {
+  renderShell("announce");
+  await loadAnnouncements();
+  if (!mountAnnouncements._w) {
+    mountAnnouncements._w = 1;
+    watchPath("settings/platform/notifLog", (v) => { BST.log = v || {}; paintLog(); });
+  }
+}
+
+async function loadAnnouncements() {
+  const [users, log] = await Promise.all([readPath("users"), readPath("settings/platform/notifLog")]);
+  BST.users = users || {};
+  BST.log = log || {};
+  paintComposer();
+  paintLog();
+}
+
+const approvedUsers = () => Object.keys(BST.users || {})
+  .map((uid) => Object.assign({ uid }, BST.users[uid] || {}))
+  .filter((u) => u.status === "approved");
+
+function paintComposer() {
+  const box = $("#composer");
+  if (!box) return;
+  const grades = Array.from(new Set(approvedUsers().map((u) => String(u.grade || "").trim()).filter(Boolean))).sort();
+  box.innerHTML =
+    '<div class="panel-head"><h2>إعلان جديد</h2><span class="hint">بيوصل جوه التطبيق + إشعار للموبايل</span></div>' +
+    '<div style="padding:16px 18px">' +
+    '<div class="field2"><label>العنوان</label><input class="input" id="annTitle" maxlength="120" placeholder="مثال: امتحان الباب الأول يوم الخميس"></div>' +
+    '<div class="field2"><label>النص</label><textarea class="input" id="annBody" maxlength="400" placeholder="اكتب الرسالة اللي هتوصل للطلبة"></textarea></div>' +
+    '<div class="field2"><label>المستلمين</label><select class="input" id="annTarget">' +
+    '<option value="all">كل الطلبة (' + approvedUsers().length + ')</option>' +
+    '<option value="grade">صف معيّن</option>' +
+    '<option value="one">حساب واحد</option></select></div>' +
+    '<div class="field2" id="annGradeWrap" style="display:none"><label>الصف</label><select class="input" id="annGrade">' +
+    grades.map((g) => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join("") + '</select></div>' +
+    '<div class="field2" id="annUserWrap" style="display:none"><label>الحساب</label><select class="input" id="annUser">' +
+    approvedUsers().map((u) => '<option value="' + esc(u.uid) + '">' + esc(u.name || u.email || u.uid) + '</option>').join("") + '</select></div>' +
+    '<div style="display:flex;align-items:center;gap:10px;margin-top:4px">' +
+    '<button class="btn primary" id="sendAnn">ابعت الإعلان</button>' +
+    '<span class="hint" id="annCount" style="margin:0">هيوصل لـ ' + approvedUsers().length + ' حساب</span>' +
+    '</div></div>';
+
+  const t = $("#annTarget");
+  const refreshCount = () => {
+    const v = t.value;
+    $("#annGradeWrap").style.display = v === "grade" ? "" : "none";
+    $("#annUserWrap").style.display = v === "one" ? "" : "none";
+    const n = v === "all" ? approvedUsers().length
+      : v === "grade" ? approvedUsers().filter((u) => String(u.grade || "") === $("#annGrade").value).length
+      : 1;
+    $("#annCount").textContent = "هيوصل لـ " + n + " حساب";
+  };
+  t.onchange = refreshCount;
+  const g = $("#annGrade");
+  if (g) g.onchange = refreshCount;
+  $("#sendAnn").onclick = sendAnnouncement;
+}
+
+async function sendAnnouncement() {
+  const title = String($("#annTitle").value || "").trim();
+  const body = String($("#annBody").value || "").trim();
+  const mode = $("#annTarget").value;
+  if (!title || !body) { toast("اكتب عنوان ونص الإعلان", "bad"); return; }
+
+  let targets = approvedUsers();
+  let label = "كل الطلبة";
+  if (mode === "grade") {
+    const g = $("#annGrade").value;
+    targets = targets.filter((u) => String(u.grade || "") === g);
+    label = "صف " + g;
+  } else if (mode === "one") {
+    const uid = $("#annUser").value;
+    targets = targets.filter((u) => u.uid === uid);
+    label = (targets[0] && (targets[0].name || targets[0].email)) || "حساب";
+  }
+  if (!targets.length) { toast("مفيش حسابات في الاختيار ده", "bad"); return; }
+
+  const btn = $("#sendAnn"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنبعت…';
+  const me = currentUser();
+  const stamp = Date.now();
+  let sent = 0;
+
+  for (const u of targets) {
+    const id = "bc-" + stamp + "-" + Math.random().toString(36).slice(2, 7);
+    const ok = await writePath("users/" + u.uid + "/notifications/" + id, {
+      title: title.slice(0, 120), body: body.slice(0, 400),
+      type: "broadcast", createdAt: stamp, read: false
+    });
+    if (ok) sent++;
+  }
+
+  // push: القناة الحالية بتقرا settings/platform/pushQueue وتبعتها للكل
+  let push = false;
+  if (mode === "all" && sent) {
+    push = await writePath("settings/platform/pushQueue/bc-" + stamp, {
+      title: title.slice(0, 120), body: body.slice(0, 400), at: stamp,
+      by: (me && me.email) || "admin"
+    });
+  }
+
+  await writePath("settings/platform/notifLog/" + stamp, {
+    title: title.slice(0, 120), body: body.slice(0, 400), target: mode,
+    targetLabel: label, count: sent, push: !!push, at: stamp, by: (me && me.email) || "admin"
+  });
+
+  btn.disabled = false; btn.textContent = "ابعت الإعلان";
+  $("#annTitle").value = ""; $("#annBody").value = "";
+  toast("الإعلان وصل لـ " + sent + " حساب" + (push ? " + إشعار موبايل" : ""), "ok");
+  await loadAnnouncements();
+}
+
+function paintLog() {
+  const list = Object.keys(BST.log || {}).map((k) => Object.assign({ key: k }, BST.log[k] || {}))
+    .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+  const c = $("#count"); if (c) c.textContent = list.length + " إعلان";
+  const box = $("#list");
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">' + icon("megaphone", 28) + '<b>مفيش إعلانات لسه</b><span>أول إعلان هيوصل للطلبة في التطبيق</span></div>';
+    return;
+  }
+  box.innerHTML = list.map((a) =>
+    '<div class="row" style="cursor:default">' +
+    '<div class="who"><div class="av brand">' + icon("megaphone", 15) + '</div>' +
+    '<div class="nm"><b>' + esc(a.title || "إعلان") + '</b><span>' + esc(String(a.body || "").slice(0, 90)) + '</span></div></div>' +
+    '<div class="meta"><span class="pill soft hide-sm">' + esc(a.targetLabel || "") + '</span>' +
+    '<span class="pill ok">' + (Number(a.count) || 0) + ' حساب</span>' +
+    '<span class="pill soft hide-sm">' + fmtDate(a.at) + '</span></div></div>').join("");
+}
+
+/* ============================================================
+   سجل الأخطاء
+   ============================================================ */
+export async function mountErrors() {
+  renderShell("errors");
+  const box = $("#list");
+  box.innerHTML = '<div class="empty">' + icon("alert", 28) + '<b>بنجيب السجل…</b></div>';
+  await loadErrors();
+  const b = $("#retryErrors");
+  if (b) b.onclick = loadErrors;
+}
+
+async function loadErrors() {
+  const box = $("#list");
+  const me = currentUser();
+  let rows = null, why = "";
+  try {
+    const token = me ? await me.getIdToken() : "";
+    const r = await fetch("https://yousryacademy1-1.vercel.app/api/push", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "errors-list", idToken: token })
+    });
+    const j = await r.json();
+    if (j && j.ok && Array.isArray(j.rows)) rows = j.rows;
+    else why = "السيرفر رفض الطلب (" + ((j && j.error) || "unknown") + ").";
+  } catch (e) {
+    why = "المتصفح منع القراءة من سيرفر المنصة (CORS).";
+  }
+
+  const c = $("#count"); if (c) c.textContent = rows ? rows.length + " نوع خطأ" : "—";
+  if (!rows) {
+    box.innerHTML = '<div class="empty">' + icon("alert", 28) +
+      '<b>السجل مش متاح من هنا</b>' +
+      '<span>' + esc(why) + '</span>' +
+      '<span style="display:block;margin-top:10px;max-width:46ch;margin-inline:auto;line-height:1.9">' +
+      'سجل الأخطاء متخزّن في دالة السيرفر بتاعة المنصة، مش في قاعدة البيانات. عشان يشتغل من الموقع الإداري، لازم الدالة تتظبط تقبل الطلبات من الدومين الجديد أو تتكرر في نفس مشروع الرفع.</span></div>';
+    return;
+  }
+  box.innerHTML = rows.length ? rows.map((e) =>
+    '<div class="row" style="cursor:default">' +
+    '<div class="who"><div class="av">' + icon("alert", 15) + '</div>' +
+    '<div class="nm"><b>' + esc(e.kind || "خطأ") + (Number(e.count) > 1 ? " ×" + e.count : "") + '</b>' +
+    '<span dir="auto">' + esc(String(e.msg || "").slice(0, 110)) + '</span></div></div>' +
+    '<div class="meta"><span class="pill soft">' + fmtDate(e.lastAt) + '</span></div></div>').join("")
+    : '<div class="empty">' + icon("check", 28) + '<b>مفيش أخطاء مسجلة</b></div>';
+}
+
+/* ============================================================
+   الإعدادات
+   ============================================================ */
+const SST = { s: {} };
+
+export async function mountSettings() {
+  renderShell("settings");
+  SST.s = (await readPath("settings/platform")) || {};
+  const s = SST.s;
+  const owner = String(s.ownerUid || "");
+  const me = currentUser();
+
+  $("#panel").innerHTML =
+    '<div class="panel" style="margin-bottom:14px"><div class="panel-head"><h2>بيانات المنصة</h2></div>' +
+    '<div style="padding:16px 18px">' +
+    '<div class="field2"><label>اسم المنصة</label><input class="input" id="sName" value="' + esc(s.name || "") + '"></div>' +
+    '<div class="field2"><label>الجملة تحت الاسم</label><input class="input" id="sTag" value="' + esc(s.tagline || "") + '"></div>' +
+    '<div class="field2"><label>رسالة الترحيب في الدخول</label><input class="input" id="sGreet" value="' + esc(s.greet || "") + '"></div>' +
+    '<div class="field2"><label>نص تذكير المذاكرة</label><input class="input" id="sRemind" value="' + esc(s.reminderText || "") + '"></div>' +
+    '<button class="btn primary" id="saveMeta">حفظ</button>' +
+    '</div></div>' +
+
+    '<div class="panel" style="margin-bottom:14px"><div class="panel-head"><h2>الحماية</h2></div>' +
+    '<div style="padding:16px 18px">' +
+    '<div class="toggle-row"><div class="tx"><b>الدخول بحساب معتمد بس</b><span>الحساب لازم يكون مقبول قبل ما يدخل المنصة</span></div>' +
+    '<div class="sw' + (s.strictAuthV2 ? " on" : "") + '" id="swStrict"></div></div>' +
+    '<div class="field2" style="margin-top:14px"><label>رمز لوحة الإدارة (PIN)</label>' +
+    '<input class="input ltr" id="sPin" type="password" inputmode="numeric" maxlength="10" placeholder="' + (s.admPinHash ? "•••• موجود — اكتب رمز جديد لتغييره" : "مفيش رمز — اكتب 4 أرقام أو أكتر") + '">' +
+    '<div class="hint">الرمز بيقفل اللوحة على الجهاز بعد الدخول. مش بديل عن تسجيل الدخول.</div>' +
+    '<div style="display:flex;gap:8px;margin-top:10px">' +
+    '<button class="btn sm primary" id="savePin">احفظ الرمز</button>' +
+    (s.admPinHash ? '<button class="btn sm danger" id="clearPin">شيل الرمز</button>' : '') +
+    '</div></div></div></div>' +
+
+    '<div class="panel"><div class="panel-head"><h2>الحساب والقاعدة</h2></div>' +
+    '<div style="padding:16px 18px">' +
+    '<dl class="kv">' +
+    '<dt>صاحب المنصة</dt><dd style="font-size:11px">' + esc(owner || "—") + '</dd>' +
+    '<dt>الحساب الداخل</dt><dd style="font-size:11px">' + esc((me && me.uid) || "—") + '</dd>' +
+    '<dt>قاعدة البيانات</dt><dd style="font-size:11px">yousrychat</dd>' +
+    '</dl>' +
+    '<p class="hint" style="margin-top:12px">الموقع الإداري بيقرا ويكتب على نفس القاعدة دي. الطلبة بيشوفوا التغييرات على طول.</p>' +
+    '</div></div>';
+
+  $("#saveMeta").onclick = async () => {
+    const patch = {
+      name: $("#sName").value.trim(), tagline: $("#sTag").value.trim(),
+      greet: $("#sGreet").value.trim(), reminderText: $("#sRemind").value.trim()
+    };
+    if (await updatePath("settings/platform", patch)) toast("اتحفظ", "ok");
+  };
+  $("#swStrict").onclick = async (e) => {
+    const next = !e.currentTarget.classList.contains("on");
+    e.currentTarget.classList.toggle("on", next);
+    if (await updatePath("settings/platform", { strictAuthV2: next })) toast(next ? "اتفعّل" : "اتقفل", "ok");
+    else e.currentTarget.classList.toggle("on", !next);
+  };
+  $("#savePin").onclick = async () => {
+    const v = String($("#sPin").value || "").trim();
+    if (v.length < 4) { toast("الرمز 4 أرقام على الأقل", "bad"); return; }
+    if (await updatePath("settings/platform", { admPinHash: await pinHash(v) })) {
+      $("#sPin").value = ""; toast("الرمز اتحفظ", "ok");
+    }
+  };
+  const cp = $("#clearPin");
+  if (cp) cp.onclick = async () => {
+    if (!confirm("تشيل رمز اللوحة؟")) return;
+    if (await writePath("settings/platform/admPinHash", null)) toast("الرمز اتشال", "ok");
+  };
+}

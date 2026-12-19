@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>دخول الإدارة · منظم</title>
+<meta name="theme-color" content="#121212">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<div class="login-wrap">
+
+  <aside class="login-side">
+    <div class="top">
+      <svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
+        <rect width="56" height="56" rx="15"/>
+        <path d="M11 39V19l8 10 8-10v20"/>
+        <path d="M34 19h13L34 39h13"/>
+      </svg>
+      <div class="wordmark">
+        <span class="wm-ar">منظم</span>
+        <span class="wm-en">MONAZZEM</span>
+      </div>
+    </div>
+
+    <div>
+      <h1>لوحة الإدارة<br><em>كل حاجة في مكان واحد</em></h1>
+      <p class="lede">موقع منفصل لإدارة المنصة: الحسابات، الأجهزة، الكورسات، الأكواد، والإعلانات. الطلبة مش بيشوفوه.</p>
+      <ul>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>قبول ورفض الحسابات، وصلاحيات المشرفين</span></li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>الأجهزة الداخلة، وطرد أي جهاز بكبسة</span></li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>نشر الكورسات والدروس فورًا أو في معاد</span></li>
+        <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>أكواد الاشتراك، الإعلانات، وسجل الأخطاء</span></li>
+      </ul>
+    </div>
+
+    <div class="foot">منظم · لوحة الإدارة — نسخة تجريبية</div>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-card" id="card">
+
+      <!-- دخول بالإيميل -->
+      <div id="viewLogin">
+        <div class="brandline">
+          <svg class="mark" viewBox="0 0 56 56" width="34" height="34" aria-hidden="true">
+            <rect width="56" height="56" rx="15"/>
+            <path d="M11 39V19l8 10 8-10v20"/>
+            <path d="M34 19h13L34 39h13"/>
+          </svg>
+          <span style="font-size:12px;color:var(--mut)">لوحة الإدارة</span>
+        </div>
+        <h2>دخول الإدارة</h2>
+        <p class="sub">بإيميل وكلمة السر بتوع حساب صاحب المنصة.</p>
+
+        <form id="loginForm" autocomplete="on">
+          <div class="field">
+            <label for="email">الإيميل</label>
+            <input class="input ltr" id="email" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required>
+          </div>
+          <div class="field">
+            <label for="pass">كلمة السر</label>
+            <input class="input ltr" id="pass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          </div>
+          <button class="btn primary block" id="loginBtn" type="submit">دخول</button>
+          <p class="form-msg" id="loginMsg"></p>
+        </form>
+
+        <div class="login-foot">
+          <a href="#" id="forgot">نسيت كلمة السر؟</a>
+          <span style="font-size:11.5px;color:#5f5852">صاحب المنصة بس</span>
+        </div>
+      </div>
+
+      <!-- رمز الدخول -->
+      <div id="viewPin" class="hide">
+        <div class="brandline">
+          <svg class="mark" viewBox="0 0 56 56" width="34" height="34" aria-hidden="true">
+            <rect width="56" height="56" rx="15"/>
+            <path d="M11 39V19l8 10 8-10v20"/>
+            <path d="M34 19h13L34 39h13"/>
+          </svg>
+          <span style="font-size:12px;color:var(--mut)">لوحة الإدارة</span>
+        </div>
+        <h2>اكتب رمز الدخول</h2>
+        <p class="sub" id="pinWho">الجلسة مفتوحة على الجهاز ده.</p>
+
+        <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="pad" id="pad">
+          <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+          <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+          <button class="alt" data-k="back">مسح</button><button data-k="0">0</button>
+          <button class="alt" data-k="ok">دخول</button>
+        </div>
+        <p class="form-msg" id="pinMsg"></p>
+        <div class="login-foot">
+          <a href="#" id="pinOut">خروج من الحساب</a>
+          <a href="#" id="pinMail" style="direction:ltr">—</a>
+        </div>
+      </div>
+
+      <!-- تحميل -->
+      <div id="viewBoot" class="hide" style="text-align:center;padding:40px 0">
+        <div style="display:inline-flex;align-items:center;gap:10px;color:var(--mut);font-size:13px">
+          <span class="spin" style="border-color:#332d2d;border-top-color:var(--brand)"></span> بنفتح اللوحة…
+        </div>
+      </div>
+
+    </div>
+    <p style="margin:16px auto 0;max-width:392px;text-align:center;color:#5f5852;font-size:11.5px;line-height:1.9">
+      لوحة الإدارة منفصلة عن منصة الطلبة — الطلبة بيدخلوا من لينك المنصة.
+    </p>
+  </main>
+</div>
+
+<script type="module">
+import { onUser, currentUser, signIn, signOutNow, resetPassword, authError, readPath, pinHash, pinUnlocked, markPinOk, clearPinOk, $, esc } from "./assets/app.js";
+
+const views = { login: $("#viewLogin"), pin: $("#viewPin"), boot: $("#viewBoot") };
+const show = (k) => Object.keys(views).forEach((v) => views[v].classList.toggle("hide", v !== k));
+
+let pinBuf = "", pinTarget = "", whoEmail = "";
+
+function go() { location.replace("accounts.html"); }
+
+async function route(user) {
+  if (!user) { show("login"); $("#email").focus(); return; }
+  whoEmail = user.email || user.uid;
+  const hash = await readPath("settings/platform/admPinHash");
+  if (hash && !pinUnlocked()) {
+    pinTarget = String(hash);
+    pinBuf = "";
+    $("#pinWho").textContent = "الجلسة مفتوحة على " + whoEmail;
+    $("#pinMail").textContent = whoEmail;
+    drawPin();
+    show("pin");
+    return;
+  }
+  go();
+}
+
+onUser((u) => { if (u) route(u); else show("login"); });
+
+/* ---- login form ---- */
+$("#loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const email = String($("#email").value || "").trim().toLowerCase();
+  const pass = String($("#pass").value || "");
+  const msg = $("#loginMsg"), btn = $("#loginBtn");
+  msg.className = "form-msg"; msg.textContent = "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = "form-msg bad"; msg.textContent = "اكتب الإيميل صح."; return; }
+  if (pass.length < 6) { msg.className = "form-msg bad"; msg.textContent = "كلمة السر 6 حروف على الأقل."; return; }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> بندخل…';
+  try {
+    await signIn(email, pass);
+    msg.className = "form-msg ok"; msg.textContent = "تم الدخول — بنفتح اللوحة…";
+  } catch (err) {
+    msg.className = "form-msg bad"; msg.textContent = authError(err);
+    btn.disabled = false; btn.textContent = "دخول";
+  }
+};
+
+$("#forgot").onclick = async (e) => {
+  e.preventDefault();
+  const email = String($("#email").value || "").trim().toLowerCase();
+  const msg = $("#loginMsg");
+  if (!email) { msg.className = "form-msg bad"; msg.textContent = "اكتب الإيميل الأول وبعدين دوس نسيت كلمة السر."; return; }
+  try { await resetPassword(email); msg.className = "form-msg ok"; msg.textContent = "بعتنالك لينك تغيير كلمة السر على " + email; }
+  catch (err) { msg.className = "form-msg bad"; msg.textContent = authError(err); }
+};
+
+/* ---- pin pad ---- */
+function drawPin() {
+  const dots = $("#pinDots");
+  const n = Math.max(6, pinBuf.length);
+  dots.innerHTML = Array.from({ length: n }, (_, i) => '<i class="' + (i < pinBuf.length ? "on" : "") + '"></i>').join("");
+}
+function pinBad(txt) {
+  const dots = $("#pinDots");
+  dots.classList.add("err");
+  const card = $("#card");
+  card.classList.add("shake");
+  const msg = $("#pinMsg");
+  msg.className = "form-msg bad"; msg.textContent = txt;
+  setTimeout(() => { dots.classList.remove("err"); card.classList.remove("shake"); }, 500);
+}
+async function pinSubmit() {
+  if (pinBuf.length < 4) { pinBad("الرمز 4 أرقام على الأقل."); return; }
+  const h = await pinHash(pinBuf);
+  if (h && h === pinTarget) { markPinOk(); go(); }
+  else { pinBuf = ""; drawPin(); pinBad("الرمز غلط — جرّب تاني."); }
+}
+$("#pad").onclick = (e) => {
+  const b = e.target.closest("button[data-k]");
+  if (!b) return;
+  const k = b.dataset.k;
+  if (k === "back") { pinBuf = pinBuf.slice(0, -1); $("#pinMsg").textContent = ""; drawPin(); return; }
+  if (k === "ok") { pinSubmit(); return; }
+  if (pinBuf.length >= 10) return;
+  pinBuf += k; drawPin();
+};
+document.addEventListener("keydown", (e) => {
+  if (views.pin.classList.contains("hide")) return;
+  if (/^[0-9]$/.test(e.key) && pinBuf.length < 10) { pinBuf += e.key; drawPin(); }
+  else if (e.key === "Backspace") { pinBuf = pinBuf.slice(0, -1); drawPin(); }
+  else if (e.key === "Enter") pinSubmit();
+});
+$("#pinOut").onclick = async (e) => { e.preventDefault(); clearPinOk(); await signOutNow(); show("login"); };
+$("#pinMail").onclick = (e) => e.preventDefault();
+
+show("boot");
+setTimeout(() => { if (!currentUser()) show("login"); }, 1200);
+</script>
+</body>
+</html>

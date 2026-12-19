@@ -1182,7 +1182,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
     <!-- ===================================================================== -->
     <!-- 1. الصفحة الخارجية الفخمة والمتحركة (YOUSRY ACADEMY - قبل الدخول)       -->
     <!-- ===================================================================== -->
-    <div id="external-landing-view" class="min-h-screen flex flex-col justify-between relative overflow-hidden bg-gradient-to-b from-[#0d0c0c] via-[#0f0d0c] to-[#0a0a0a]">
+    <div id="external-landing-view" class="min-h-screen flex flex-col justify-between relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-100 dark:from-[#03050a] dark:via-midnight-950 dark:to-[#070e1c] hero-grid-pattern">
 
         <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
             <div class="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-brand-500/25 dark:bg-brand-500/15 blur-3xl animate-blob"></div>
@@ -1200,11 +1200,6 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
 
         <div class="pt-4 px-4 sm:px-6 sticky top-0 z-40">
             <header class="max-w-5xl mx-auto rounded-full bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 text-white px-3 sm:px-6 py-2.5 sm:py-3 shadow-2xl shadow-brand-600/35 border border-white/20 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-3">
-                <button onclick="openAuthModal('login')" class="px-2.5 sm:px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-black transition flex items-center gap-1.5 shadow-inner cursor-pointer shrink-0">
-                    <span>🔐</span>
-                    <span class="hidden sm:inline">تسجيل الدخول</span>
-                </button>
-
                 <div class="ysr-logo select-none cursor-pointer" >
                     <div class="ysr-logo-mark"><img src="logo-mark.webp" alt="منظم" width="128" height="138"></div>
                     <div class="text-right">
@@ -1224,65 +1219,85 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
         </div>
 
         <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-14">
-<style>
-/* لوجين: هيدر زجاجي فحمي بدل الشريط البرتقالي */
-#external-landing-view > div:first-child header{
-  background:rgba(20,18,17,.72)!important;backdrop-filter:blur(14px);
-  border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 18px 40px -28px #000!important}
-#external-landing-view > div:first-child header *{color:#f2e9e2!important}
-#external-landing-view > div:first-child header .ysr-logo{background:#FFF9F3!important;padding:4px 10px;border-radius:16px}
-#external-landing-view > div:first-child header .ysr-logo *{color:inherit!important}
-#ysr-lp{--o1:#ff7a2f;--o2:#e85c10;position:relative;padding:26px 0 10px;margin:-8px -14px 0;border-radius:30px;
-  background:radial-gradient(70% 46% at 50% 0%,rgba(255,106,26,.20),transparent 72%),linear-gradient(180deg,#100e0d 0%,#0d0c0c 60%,transparent 100%)}
-#ysr-lp:before{content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;
-  background:radial-gradient(40% 30% at 82% 6%,rgba(255,140,60,.16),transparent 70%)}
-#ysr-lp .lp-wrap{max-width:430px;margin:0 auto}
-#ysr-lp .lp-eyebrow{font-size:12px;font-weight:800;color:#ffa269;letter-spacing:.2px;margin:0 0 9px}
-#ysr-lp h1.lp-title{margin:0;font-size:clamp(26px,7vw,34px);line-height:1.2;font-weight:900;letter-spacing:-.3px;color:#f7f1eb}
-#ysr-lp h1.lp-title .lp-grad{background:linear-gradient(100deg,#ff8a3d,#ffb877 55%,#ff6a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
-#ysr-lp .lp-sub{margin:10px 0 0;font-size:13px;line-height:1.7;color:#b6a79c;font-weight:700}
-#ysr-lp .lp-card{margin-top:18px;padding:18px 16px 16px;border-radius:24px;background:linear-gradient(180deg,rgba(30,27,25,.94),rgba(20,18,17,.96));
-  border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 60px -32px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden}
-#ysr-lp .lp-tabs{display:flex;background:rgba(255,255,255,.05);border-radius:15px;padding:4px;position:relative;margin-bottom:15px}
-#ysr-lp .lp-ink{position:absolute;top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:11px;background:linear-gradient(180deg,var(--o1),var(--o2));box-shadow:0 8px 20px -8px rgba(255,106,26,.9);transition:transform .38s cubic-bezier(.16,1,.3,1)}
-#ysr-lp.signup .lp-ink{transform:translateX(calc(-100% - 0px))}
-#ysr-lp .lp-tabs button{flex:1;position:relative;z-index:1;border:0;background:0;color:#a99c93;font-family:inherit;font-weight:900;font-size:13.5px;padding:11px 0;border-radius:11px;cursor:pointer;transition:color .3s}
-#ysr-lp .lp-tabs button.on{color:#1a1210}
-#ysr-lp .lp-field{position:relative;margin-bottom:11px}
-#ysr-lp .lp-field label{position:absolute;right:14px;top:12px;font-size:13px;font-weight:800;color:#8d8079;pointer-events:none;transition:.24s cubic-bezier(.16,1,.3,1)}
-#ysr-lp .lp-field input{width:100%;padding:22px 14px 10px;border-radius:15px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);
-  color:#fff;font-family:inherit;font-size:14px;font-weight:700;outline:none;transition:.25s}
-#ysr-lp .lp-field input:focus{border-color:var(--o1);background:rgba(255,106,26,.07);box-shadow:0 0 0 4px rgba(255,106,26,.13)}
-#ysr-lp .lp-field input:focus + label,#ysr-lp .lp-field input:not(:placeholder-shown) + label{top:7px;font-size:10.5px;color:#ffa269}
-#ysr-lp .lp-field svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6f625b;transition:.2s}
-#ysr-lp .lp-field input:focus ~ svg{color:#ff8a3d}
-#ysr-lp .lp-btn{width:100%;margin-top:5px;padding:15px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--o1),var(--o2));color:#1a1210;font-family:inherit;
-  font-size:15px;font-weight:900;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 16px 34px -14px rgba(255,106,26,.95);transition:transform .16s}
-#ysr-lp .lp-btn:active{transform:scale(.985)}
-#ysr-lp .lp-btn .lbl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px}
-#ysr-lp .lp-alt{margin:12px 0 0;text-align:center;font-size:12px;color:#8d8079;font-weight:700}
-#ysr-lp .lp-alt b{color:#ffa269;cursor:pointer}
-#ysr-lp .lp-err{margin:10px 0 0;font-size:12px;font-weight:800;color:#ff8a8a;text-align:center;min-height:0}
-#ysr-lp .lp-trust{display:flex;justify-content:center;gap:14px;margin-top:14px;font-size:10.5px;color:#7d716a;font-weight:700}
-#ysr-lp .lp-trust span{display:flex;align-items:center;gap:5px}
-</style>
-<div id="ysr-lp"><div class="lp-wrap">
-  <p class="lp-eyebrow">منظم — مكتبك الذكي للتفوق</p>
-  <h1 class="lp-title">ادخل <span class="lp-grad">عالمك</span><br>وابدأ من مكانك</h1>
-  <p class="lp-sub">كل كورساتك، جدولك، امتحاناتك، ومساعدك الذكي في مكان واحد.</p>
+            <section class="text-center max-w-3xl mx-auto space-y-6 animate-fade-up">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/15 border border-brand-500/40 text-brand-700 dark:text-brand-300 text-xs font-black shadow-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping"></span>
+                    <span class="font-en tracking-wider">منظم • إنجازك يبدأ من هنا</span>
+                </div>
 
-  <div class="lp-card lp-entry-card">
-      <div class="lp-entry-actions">
-        <button type="button" class="lp-btn" onclick="openAuthModal('login')">تسجيل الدخول</button>
-        <button type="button" class="lp-btn secondary" onclick="openAuthModal('signup')">انضم للمنصة</button>
-      </div>
-    </div>
-</div></div>
-<script src="assets/js/app-02.js" defer></script>
+                                <div class="flex flex-col items-center gap-3 mt-6 mb-2">
+                    <p id="hero-greet" class="text-sm sm:text-lg font-black text-brand-600 dark:text-brand-300">أهلا بك يا بطل 🎉</p>
+                </div>
+
+<h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight text-slate-900 dark:text-white">
+                    هنا تُصنع الأوائل.. وتُكتب
+                    <span class="text-transparent bg-clip-text bg-gradient-to-l from-brand-400 via-amber-400 to-brand-600 text-shimmer block sm:inline">
+                        أسطورة تفوقك
+                    </span>
+                </h1>
+
+                <p class="text-sm sm:text-lg text-slate-600 dark:text-slate-300 font-bold leading-relaxed max-w-2xl mx-auto">
+                    أهلاً بك في الصرح التعليمي الأذكى لطلاب الثانوية؛ حيث يلتقي التخطيط الاستراتيجي مع الذكاء الاصطناعي، وغرف التحدي المباشرة، والكورسات والامتحانات الإلكترونية لتصل إلى حلمك بأعلى الدرجات.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+                    <button onclick="openAuthModal('signup')" class="group px-8 py-4 rounded-2xl bg-gradient-to-l from-brand-600 via-brand-500 to-brand-700 hover:from-brand-500 hover:to-brand-400 text-white font-black text-base shadow-2xl shadow-brand-600/40 transform hover:-translate-y-1 transition-all cursor-pointer flex items-center gap-2">
+                        <span>انضم للمنصة</span>
+                        <span class="group-hover:-translate-x-1 transition-transform">←</span>
+                    </button>
+                    <button onclick="openAuthModal('login')" class="px-7 py-4 rounded-2xl bg-white/90 dark:bg-midnight-900/90 backdrop-blur-md border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 font-black text-sm shadow-lg transition cursor-pointer">
+                        تسجيل الدخول
+                    </button>
+                </div>
 
 
 
+                <div class="pt-6 flex justify-center">
+                    <div class="relative w-full max-w-2xl p-6 sm:p-8 rounded-3xl bg-white/85 dark:bg-midnight-900/85 backdrop-blur-xl border border-brand-500/35 shadow-2xl animate-float overflow-hidden">
+                        <svg class="absolute -top-16 -left-16 w-48 h-48 text-brand-500/20 animate-orbit pointer-events-none" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="8 6"/>
+                            <circle cx="50" cy="8" r="4" fill="currentColor"/>
+                        </svg>
+                        <svg class="absolute -bottom-16 -right-16 w-48 h-48 text-amber-500/20 animate-orbit-reverse pointer-events-none" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="10 5"/>
+                            <circle cx="92" cy="50" r="4" fill="currentColor"/>
+                        </svg>
 
+                        <div class="flex items-center justify-between mb-5 relative z-10">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            </div>
+                            <span class="text-xs font-en font-black px-3 py-1 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-300 border border-brand-500/30">
+                                MONAZZAM SMART ECOSYSTEM • 2026
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center relative z-10">
+                            <div class="p-4 rounded-2xl bg-gradient-to-b from-brand-500/15 to-brand-500/5 border border-brand-500/25 hover:scale-105 transition">
+                                <span class="text-3xl block mb-1.5">🤖</span>
+                                <span class="text-xs font-black block">مستشار AI</span>
+                                <span class="text-[10px] text-slate-400 font-bold">تخطيط ذكي</span>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-gradient-to-b from-amber-500/15 to-amber-500/5 border border-amber-500/25 hover:scale-105 transition">
+                                <span class="text-3xl block mb-1.5">🎬</span>
+                                <span class="text-xs font-black block">كورسات وامتحانات</span>
+                                <span class="text-[10px] text-slate-400 font-bold">شرح وتصحيح فوري</span>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-gradient-to-b from-sky-500/15 to-sky-500/5 border border-sky-500/25 hover:scale-105 transition">
+                                <span class="text-3xl block mb-1.5">💬</span>
+                                <span class="text-xs font-black block">غرفة التحدي</span>
+                                <span class="text-[10px] text-slate-400 font-bold">بث سحابي</span>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-gradient-to-b from-purple-500/15 to-purple-500/5 border border-purple-500/25 hover:scale-105 transition">
+                                <span class="text-3xl block mb-1.5">🛡️</span>
+                                <span class="text-xs font-black block">حماية وأمان</span>
+                                <span class="text-[10px] text-slate-400 font-bold">حماية الحساب</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1338,9 +1353,9 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                             👑
                         </div>
                         <div class="space-y-1.5">
-                            <h3 class="text-lg font-black text-slate-900 dark:text-white">دروس مرتبة ومتابعة تقدمك</h3>
+                            <h3 class="text-lg font-black text-slate-900 dark:text-white">حماية وأمان حسابك</h3>
                             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                                تابع مذاكرتك وكورساتك من مكان واحد.
+                                بياناتك الدراسية وخصوصيتك مهمة أثناء استخدام المنصة.
                             </p>
                         </div>
                     </div>
@@ -1353,7 +1368,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                 <!-- الشعار ثلاثي الأبعاد بنفس ستايل الصورة -->
                 <div class="select-none py-2">
                     <div class="inline-flex flex-col items-center">
-                        <img class="logo-word-light" src="logo-word.webp" alt="منظم" width="256" height="116"><img class="logo-word-dark" src="logo-word-dark.webp" alt="منظم" width="256" height="116">
+                        <img class="logo-word-light" src="logo-word.webp" alt="منظم"><img class="logo-word-dark" src="logo-word-dark.webp" alt="منظم">
                     </div>
                 </div>
 
@@ -1369,8 +1384,6 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                         <ul class="space-y-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300">
                             <li><button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="hover:text-brand-500 transition cursor-pointer">الرئيسية</button></li>
                             
-                            <li><button onclick="openAuthModal('signup')" class="text-rose-500 hover:underline transition cursor-pointer">انشاء حساب جديد</button></li>
-                            <li><button onclick="openAuthModal('login')" class="hover:text-brand-500 transition cursor-pointer">تسجيل الدخول</button></li>
                         </ul>
                     </div>
 
@@ -1403,7 +1416,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                 <!-- قسم التواصل المباشر في الأسفل بنفس ستايل الصورة -->
                 <div class="pt-4 space-y-3 max-w-md mx-auto">
                     <p class="text-sm font-black text-rose-500">تواصل مع الدعم من هنا 👇🏻</p>
-                    <a href="/privacy.html" class="inline-block text-xs font-black text-slate-500 dark:text-slate-400 hover:text-brand-500 hover:underline transition">سياسة الخصوصية</a>
+                    <a href="/privacy.html" class="inline-block text-xs font-black text-slate-500 dark:text-slate-400 hover:text-brand-500 hover:underline transition">🔒 سياسة الخصوصية</a>
                 </div>
             </div>
         </footer>

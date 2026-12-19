@@ -11,6 +11,8 @@
   }
   window.ysrForgotPassword = function () { window.openRecoverySheet(); };
   window.openRecoverySheet = function () {
+    var modal = field('auth-modal');
+    if (modal) modal.classList.remove('hidden');
     var login = field('login-form'), signup = field('signup-form'), sheet = field('recovery-sheet');
     if (login) login.classList.add('hidden');
     if (signup) signup.classList.add('hidden');

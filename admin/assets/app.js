@@ -695,8 +695,9 @@ async function restoreAccount(uid) {
 
 async function setBlocked(uid, on) {
   const u = STATE.users[uid] || {};
-  const ok = await updatePath("users/" + uid, on ? { status: "blocked", blockedAt: Date.now() } : { status: "approved", blockedAt: null });
+  const ok = await writePath("users/" + uid + "/status", on ? "blocked" : "approved");
   if (!ok) return;
+  await writePath("users/" + uid + "/blockedAt", on ? Date.now() : null);
   const devs = userDevices(uid).map((d) => d.id);
   for (const d of devs) {
     await updatePath("yousry_platform_devices/" + d, on ? { blocked: true } : { blocked: null });
@@ -716,8 +717,9 @@ async function accountAction(uid, act) {
   }
   if (act === "unblock") { await setBlocked(uid, false); return; }
   if (act === "approve") {
-    const ok = await updatePath("users/" + uid, { status: "approved", reviewedAt: Date.now() });
+    const ok = await writePath("users/" + uid + "/status", "approved");
     if (!ok) return;
+    await writePath("users/" + uid + "/reviewedAt", Date.now());
     audit("approve", (u.name || "") + " · " + (u.email || uid));
     STATE.users[uid] = Object.assign({}, STATE.users[uid], { status: "approved" });
     toast("الحساب اتفعّل", "ok");

@@ -181,104 +181,6 @@ async function chatPush(body, at) {
     return { ok: true, room, members: memberDevices.size, sent, failed, skipped };
 }
 
-/* ---------- أجهزة المدير/المشرفين ---------- */
-async function adminDeviceSet(users, at) {
-    const promoted = (await dbGet('yousry_promoted_admins', at)) || {};
-    const set = new Set(Object.keys(promoted || {}));
-    for (const uid of Object.keys(users || {})) {
-        const u = users[uid] || {};
-        if (u.isAdmin) set.add(uid);
-        for (const tk of tokensOf(u)) {
-            if (u.isAdmin) set.add(tk.device);
-        }
-    }
-    return set;
-}
-
-/* ---------- إشعار المدير بحساب جديد ---------- */
-async function newAccountNotify(body, at) {
-    const users = (await dbGet('users', at)) || {};
-    const adminDevs = await adminDeviceSet(users, at);
-    const name = String(body.name || 'طالب جديد').slice(0, 60);
-    const email = String(body.email || '').slice(0, 80);
-    const title = 'حساب جديد على منظم 👤';
-    const text = `${name} سجّل حساب جديد${email ? ' — ' + email : ''}. افتح لوحة الأدمن ووافق عليه.`;
-    let sent = 0, failed = 0;
-    for (const uid of Object.keys(users)) {
-        const u = users[uid] || {};
-        for (const tk of tokensOf(u)) {
-            if (!(adminDevs.has(tk.device) || adminDevs.has(uid) || u.isAdmin)) continue;
-            if (body.uid && tk.device === body.uid) continue;
-            const r = await sendPush(tk.token, title, text, at);
-            if (r.ok) sent++; else failed++;
-        }
-    }
-    return { ok: true, sent, failed };
-}
-
-/* ---------- إشعار المدير برسالة طالب مستنية موافقة ---------- */
-async function reviewNotify(body, at) {
-    const room = String(body.review || '').trim();
-    const msgId = String(body.msgId || '').trim();
-    if (!room || !msgId) return { ok: false, error: 'review/msgId مطلوبين' };
-    const msg = await dbGet(`yousry_rooms/${room}/pending/${msgId}`, at);
-    if (!msg) return { ok: false, error: 'الرسالة مش موجودة' };
-    if (msg.reviewPushedAt) return { ok: true, skipped: 'already' };
-    await dbPatch(`yousry_rooms/${room}/pending/${msgId}`, { reviewPushedAt: Date.now() }, at);
-    const users = (await dbGet('users', at)) || {};
-    const adminDevs = await adminDeviceSet(users, at);
-    const title = 'رسالة طالب مستنية موافقتك 💬';
-    const text = `${msg.sender || 'طالب'}: ${summaryOf(msg)}`;
-    let sent = 0, failed = 0;
-    for (const uid of Object.keys(users)) {
-        const u = users[uid] || {};
-        for (const tk of tokensOf(u)) {
-            if (!(adminDevs.has(tk.device) || adminDevs.has(uid) || u.isAdmin)) continue;
-            const r = await sendPush(tk.token, title, text, at);
-            if (r.ok) sent++; else failed++;
-        }
-    }
-    return { ok: true, sent, failed };
-}
-
-/* ---------- سجل الأخطاء: قراءة ومسح لصاحب المنصة بس ---------- */
-async function whoIs(idToken) {
-    if (!idToken || typeof idToken !== 'string') return null;
-    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken })
-    });
-    const j = await r.json().catch(() => ({}));
-    const u = (j && j.users && j.users[0]) || null;
-    return (u && u.localId) ? { uid: String(u.localId), email: String(u.email || '') } : null;
-}
-async function isAdminUid(uid, at) {
-    try {
-        const owner = String((await dbGet('settings/platform/ownerUid', at)) || '');
-        if (owner && owner === uid) return true;
-        const u = await dbGet('users/' + uid, at);
-        return !!(u && u.isAdmin === true);
-    } catch (e) { return false; }
-}
-async function errorsList(body, at) {
-    const me = await whoIs(body.idToken);
-    if (!me) return { ok: false, error: 'login' };
-    if (!(await isAdminUid(me.uid, at))) return { ok: false, error: 'admin' };
-    const all = (await dbGet('errors', at)) || {};
-    const rows = Object.keys(all).map((k) => Object.assign({ id: k }, all[k] || {}))
-        .sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0))
-        .slice(0, 40);
-    return { ok: true, rows };
-}
-async function errorsClear(body, at) {
-    const me = await whoIs(body.idToken);
-    if (!me) return { ok: false, error: 'login' };
-    if (!(await isAdminUid(me.uid, at))) return { ok: false, error: 'admin' };
-    await dbPut('errors', null, at);
-    return { ok: true };
-}
-
 /* ---------- إشعار صاحب المنصة لما يحصل خطأ ---------- */
 const KIND_AR = {
     script: 'خطأ في الصفحة',
@@ -332,28 +234,6 @@ async function errorReport(body, at) {
         firstAt: Number(cur.firstAt) || Date.now(),
         lastAt: Date.now()
     }, at);
-
-    // الإشعار: مرة كل دقيقتين بالكتير، عشان الخطأ المتكرر مايغرقش الموبايل
-    let pushed = false;
-    try {
-        const settings = (await dbGet('settings/platform', at)) || {};
-        const last = Number(settings.lastErrorPushAt) || 0;
-        if (Date.now() - last > 120000) {
-            const users = (await dbGet('users', at)) || {};
-            const adminDevs = await adminDeviceSet(users, at);
-            const title = 'خطأ على المنصة 🐞';
-            const text = `${KIND_AR[kind] || kind}: ${msg.slice(0, 120)}${count > 1 ? ` (×${count})` : ''}`;
-            for (const u of Object.keys(users)) {
-                const usr = users[u] || {};
-                for (const tk of tokensOf(usr)) {
-                    if (!(adminDevs.has(tk.device) || adminDevs.has(u) || usr.isAdmin)) continue;
-                    const r = await sendPush(tk.token, title, text, at);
-                    if (r.ok) pushed = true;
-                }
-            }
-            if (pushed) await dbPatch('settings/platform', { lastErrorPushAt: Date.now() }, at);
-        }
-    } catch (e) {}
 
     // السجل مايكبرش: نحتفظ بأحدث 120 نوع خطأ
     try {
@@ -464,6 +344,28 @@ async function tick(at) {
     return { ok: true, date: now.date, time: now.hm, users: Object.keys(users).length, sent, failed, expired };
 }
 
+/* ===================== السلاق (Slack) =====================
+   أي خطأ أو رسالة مهمة بتوصل هنا وبعدها على قناة #تحديثات.
+   المطلوب: متغير بيئة SLACK_WEBHOOK_URL في إعدادات فيرسل (Incoming Webhook).
+   لو المتغير مش موجود، الدالة بتكمل شغلها عادي من غير ما تفشل.
+   ========================================================== */
+function slackText(title, lines) {
+    return ['*' + title + '*'].concat((lines || []).filter(Boolean)).join('\n');
+}
+
+async function slack(title, lines) {
+    const url = String(process.env.SLACK_WEBHOOK_URL || '').trim();
+    if (!url) return false;
+    try {
+        const r = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: slackText(title, lines) })
+        });
+        return !!r.ok;
+    } catch (e) { return false; }
+}
+
 export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     try {
@@ -492,12 +394,34 @@ export default async function handler(req, res) {
             if (body.event === 'error') {
                 if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
                 if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                await slack('🐞 خطأ في منظم', [
+                    'النوع: ' + String(body.kind || 'other').slice(0, 30),
+                    'الرسالة: ' + String(body.msg || '').slice(0, 300),
+                    body.name ? 'المستخدم: ' + String(body.name).slice(0, 60) : '',
+                    body.page ? 'الصفحة: ' + String(body.page).slice(0, 30) : '',
+                    body.build ? 'الإصدار: ' + String(body.build).slice(0, 20) : ''
+                ]);
                 return res.status(200).json(await errorReport(body, at));
             }
-            if (body.event === 'errors-list') return res.status(200).json(await errorsList(body, at));
-            if (body.event === 'errors-clear') return res.status(200).json(await errorsClear(body, at));
-            if (body.event === 'new-account') return res.status(200).json(await newAccountNotify(body, at));
-            if (body.review) return res.status(200).json(await reviewNotify(body, at));
+            if (body.event === 'notice') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                await slack(String(body.title || '📣 من منظم').slice(0, 120), String(body.detail || '').split('\n').slice(0, 8).map(function (l) { return String(l).slice(0, 300); }));
+                return res.status(200).json({ ok: true });
+            }
+            if (body.event === 'new-account') {
+                await slack('👤 طلب حساب جديد على منظم', [
+                    'الاسم: ' + String(body.name || '').slice(0, 60),
+                    'الإيميل: ' + String(body.email || '').slice(0, 80)
+                ]);
+                return res.status(200).json({ ok: true });
+            }
+            if (body.review) {
+                await slack('💬 رسالة محتاجة مراجعة في منظم', [
+                    String(body.room || '').slice(0, 40) ? 'الغرفة: ' + String(body.room).slice(0, 40) : '',
+                    String(body.text || body.preview || '').slice(0, 300)
+                ]);
+                return res.status(200).json({ ok: true });
+            }
             const out = await chatPush(body, at);
             return res.status(200).json(out);
         }

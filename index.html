@@ -55,7 +55,8 @@
 
         html.dark body { background-color: #060a12; color: #f1f5f9; }
         html { overflow-x: clip; }
-        body { font-family: 'Cairo', sans-serif; overflow-x: hidden; background-color: #f1f5f9; color: #1e293b; }
+        /* Keep the document as the single vertical scroll container on touch devices. */
+        body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; color: #1e293b; -webkit-overflow-scrolling: touch; }
 
         .lined-paper {
             background-image: linear-gradient(to bottom, transparent 35px, rgba(148, 163, 184, 0.14) 36px);
@@ -1642,6 +1643,10 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                         style="background:linear-gradient(180deg,#ff7a2f,#e85c10);color:#1a1210;box-shadow:0 10px 24px -12px rgba(255,106,26,.9)">
                         <span id="ysr-avatar-initial">م</span>
                     </button>
+                    <button type="button" id="ysr-header-logout" onclick="logoutUser()" aria-label="تسجيل خروج" class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-rose-400/40 bg-rose-500/20 px-2 py-1.5 text-[10px] font-black text-rose-100 hover:bg-rose-500 hover:text-white cursor-pointer whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 12H4"/><path d="m7.5 8.5-3.5 3.5 3.5 3.5"/><path d="M11 4.5h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6"/></svg>
+                        <span>تسجيل خروج</span>
+                    </button>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span id="header-grade-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-brand-400/20 text-brand-200 border border-brand-400/30">
@@ -1709,9 +1714,6 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                         <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
                     </label>
 
-                    <button onclick="logoutUser()" title="تسجيل الخروج" class="px-3 py-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white border border-rose-500/30 text-xs font-black transition cursor-pointer">
-                        <svg class="w-4 h-4 inline-block align-middle ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 12H4"/><path d="m7.5 8.5-3.5 3.5 3.5 3.5"/><path d="M11 4.5h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6"/></svg>
-                    </button>
                 </div>
             </div>
         </header>
@@ -1744,6 +1746,10 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                 <button id="nav-tab-notes" onclick="switchAppPage('notes')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer">
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H16l4 4v13.5A2.5 2.5 0 0 1 17.5 22h-11A2.5 2.5 0 0 1 4 19.5z"/><path d="M15 2v5h5"/><path d="M8 13h8M8 17h5"/></svg>
                     <span>ملاحظاتي</span>
+                </button>
+                <button type="button" id="nav-tab-logout" onclick="logoutUser()" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-300 hover:bg-rose-500/20 text-xs sm:text-sm font-black transition shrink-0 cursor-pointer" aria-label="تسجيل خروج">
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 12H4"/><path d="m7.5 8.5-3.5 3.5 3.5 3.5"/><path d="M11 4.5h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6"/></svg>
+                    <span>تسجيل خروج</span>
                 </button>
                 
             </div>

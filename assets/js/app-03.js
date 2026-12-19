@@ -899,7 +899,12 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             ysrSyncOnlineBadge();
             setInterval(ysrSyncOnlineBadge, 4000);
         });
+        function restoreDocumentScroll() {
+            try { if (document.body) { document.body.style.removeProperty('overflow'); document.body.style.removeProperty('overflow-y'); } } catch (e) {}
+            try { if (document.documentElement) { document.documentElement.style.removeProperty('overflow'); document.documentElement.style.removeProperty('overflow-y'); } } catch (e) {}
+        }
         function enterInternalPlatform() {
+            restoreDocumentScroll();
             try { window.currentUser = currentUser; } catch (e) {}
             try { setTimeout(function () { try { window.ysrActivitySessionStart && window.ysrActivitySessionStart(); } catch (e) {} }, 900); } catch (e) {}
             try { setTimeout(function () { try { window.ysrActivityTick && window.ysrActivityTick(); } catch (e) {} }, 4000); } catch (e) {}
@@ -962,17 +967,25 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         }
 
         function logoutUser() {
+            try { if (window.ysrActivitySessionEnd) window.ysrActivitySessionEnd(); } catch (e) {}
             try { const w = document.getElementById('floating-wa'); if (w) w.style.display = 'none'; } catch (e) {}
-            try { var __a = window.__ysrApi; if (__a && __a.signOut && __a.auth) __a.signOut(__a.auth); } catch (e) {}
-            localStorage.removeItem(SESSION_KEY);
+            try {
+                var __a = window.__ysrApi;
+                if (__a && __a.signOut && __a.auth) Promise.resolve(__a.signOut(__a.auth)).catch(function () {});
+            } catch (e) {}
+            try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
             currentUser = null;
             try { window.currentUser = null; } catch (e) {}
-            document.body.classList.remove('focus-mode-active');
-            document.getElementById('internal-platform-wrapper').classList.add('hidden');
-            document.getElementById('external-landing-view').classList.remove('hidden');
+            restoreDocumentScroll();
+            document.body.classList.remove('focus-mode-active', 'monazzam-more-open');
+            var wrapper = document.getElementById('internal-platform-wrapper');
+            var landing = document.getElementById('external-landing-view');
+            if (wrapper) wrapper.classList.add('hidden');
+            if (landing) landing.classList.remove('hidden');
+            try { closeAuthModal(); } catch (e) {}
             document.title = 'منظم | منصة المذاكرة والامتحانات';
+            try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
             showToast('تم تسجيل الخروج بنجاح 👋', '🚪');
-            try { openAuthModal('login'); } catch (e) {}
         }
 
         function checkInitialSession() {

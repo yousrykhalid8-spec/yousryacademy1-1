@@ -50,22 +50,4 @@
         });
     };
 
-    // رفع مفتاح المساعد للسحابة من جهاز المشرف (لوحده، من غير ما يضغط حاجة)
-    window.ysrPushKeyIfAdmin = async function (silent) {
-        try {
-            if (!false) return;
-            var local = '';
-            try { local = String((JSON.parse(localStorage.getItem('yousry_ai_cfg_v1') || '{}') || {}).key || '').trim(); } catch (e) { return; }
-            if (!local) return;
-            if (String(window.__ysrAssistantKey || '').trim() === local) return;
-            var a = (typeof api === 'function') ? api() : null;
-            if (!a || !a.db || !a.ref || !a.set) return;
-            await a.set(a.ref(a.db, 'settings/assistantKey'), local);
-            window.__ysrAssistantKey = local;
-            try { if (typeof window.ysrOnCloudKey === 'function') window.ysrOnCloudKey(local); } catch (e) {}
-            if (!silent) { try { toast('مفتاح المساعد بقى شغال عند كل الطلبة والزوار ✅', '☁️'); } catch (e) {} }
-        } catch (e) {}
-    };
-    setTimeout(function () { try { window.ysrPushKeyIfAdmin(true); } catch (e) {} }, 6000);
-    setTimeout(function () { try { window.ysrPushKeyIfAdmin(true); } catch (e) {} }, 12000);
 })();

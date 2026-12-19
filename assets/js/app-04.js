@@ -1522,17 +1522,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                 } catch (e) { console.warn('auth init', e); }
 
 
-                // -------- مفتاح المساعد في السحابة: settings/assistantKey --------
-                try {
-                    const keyRef = ref(rtdb, 'settings/assistantKey');
-                    onValueWithTimeout(keyRef, function (snap) {
-                        let v = '';
-                        try { v = (snap && snap.exists && snap.exists()) ? String(snap.val() || '') : ''; } catch (e) { v = ''; }
-                        window.__ysrAssistantKey = v.trim();
-                        try { if (typeof window.ysrOnCloudKey === 'function') window.ysrOnCloudKey(window.__ysrAssistantKey); } catch (e) {}
-                    }, function () {});
-                } catch (e) { console.warn('assistantKey', e); }
-
                 const connectedRef = ref(rtdb, '.info/connected');
                 onValueWithTimeout(connectedRef, (snap) => {
                     if (snap.val() === true) {

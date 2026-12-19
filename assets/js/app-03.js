@@ -3028,24 +3028,19 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         const AI_CFG_STORE = 'yousry_ai_cfg_v1';
         const AI_DEFAULT_MODEL = 'gemini-3-flash-preview';
         const AI_FALLBACK_MODELS = ['gemini-3.5-flash-lite'];
-        // ===== مفتاح المساعد الافتراضي =====
-        // سيبه فاضي وخلي المفتاح يتكتب من ⚙️ إعدادات المساعد (بيتحفظ على الجهاز)،
-        // أو حط المفتاح هنا بين العلامتين لو عايزه شغال من غير إدخال.
-        const DEFAULT_GEMINI_KEY = "";
         const AI_MAX_TURNS = 10;
         const AI_TIMEOUT_MS = 60000;
 
         function aiLoadCfg() {
-            const base = { key: '', model: AI_DEFAULT_MODEL, proxy: '', notes: '' };
+            const base = { model: AI_DEFAULT_MODEL, notes: '' };
             try {
                 const raw = JSON.parse(localStorage.getItem(AI_CFG_STORE) || '{}');
                 if (raw && typeof raw === 'object') {
-                    if (typeof raw.key === 'string') base.key = raw.key;
                     if (typeof raw.model === 'string' && raw.model.trim()) base.model = raw.model.trim();
-                    if (typeof raw.proxy === 'string') base.proxy = raw.proxy;
                     if (typeof raw.notes === 'string') base.notes = raw.notes;
                 }
             } catch (e) {}
+            try { localStorage.setItem(AI_CFG_STORE, JSON.stringify(base)); } catch (e) {}
             return base;
         }
 
@@ -3056,31 +3051,11 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         function aiModelName() {
             return (aiCfg.model || AI_DEFAULT_MODEL).trim() || AI_DEFAULT_MODEL;
         }
-        function aiCloudKey() {
-            try { return String(window.__ysrAssistantKey || '').trim(); } catch (e) { return ''; }
-        }
-        function aiHasModel() {
-            return !!(aiCfg.proxy || aiCloudKey() || aiCfg.key || DEFAULT_GEMINI_KEY);
-        }
-        // أولوية القراءة: مفتاح السحابة، ولو مفيش، المفتاح المحفوظ على الجهاز
-        function aiActiveKey() {
-            return aiCloudKey() || aiCfg.key || DEFAULT_GEMINI_KEY || '';
-        }
-        window.ysrOnCloudKey = function () {
-            try { aiRefreshStatus(); } catch (e) {}
-            try { aiResetCfgStatus(); } catch (e) {}
-            try {
-                var st = document.getElementById('ysr-key-sync-status');
-                if (st) st.textContent = aiCloudKey()
-                    ? '✅ المفتاح موجود في السحابة — المساعد شغال عند كل الطلبة والزوار.'
-                    : '⚠️ مفيش مفتاح في السحابة لحد دلوقتي — احفظ المفتاح هنا أو اضغط المزامنة.';
-            } catch (e) {}
-        };
+        let aiProxyReady = false;
+        function aiHasModel() { return aiProxyReady; }
         function aiSaveCfg() {
             try { localStorage.setItem(AI_CFG_STORE, JSON.stringify(aiCfg)); } catch (e) {}
             aiRefreshStatus();
-            // مفتاح المشرف بيطلع للسحابة لوحده عشان المساعد يشتغل عند الكل
-            try { if (aiCfg.key && typeof window.ysrPushKeyIfAdmin === 'function') window.ysrPushKeyIfAdmin(false); } catch (e) {}
         }
 
         // مساعد الزائر: نفس العقل، من غير جلسة ولا أدمن
@@ -3310,9 +3285,7 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         }
 
         function aiEndpoint(model) {
-            if (aiCfg.proxy) return aiCfg.proxy;
-            return 'https://generativelanguage.googleapis.com/v1beta/models/' +
-                encodeURIComponent(model || aiModelName()) + ':generateContent?key=' + encodeURIComponent(aiActiveKey());
+            return '/api/assistant?model=' + encodeURIComponent(model || aiModelName());
         }
 
         function aiModelChain() {
@@ -3355,7 +3328,6 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         }
 
         async function aiPostJSON(body, timeoutMs) {
-            if (aiCfg.proxy) return aiPostOnce(body, timeoutMs, aiModelName());
             const chain = aiModelChain();
             let lastErr = null;
             for (let i = 0; i < chain.length; i++) {
@@ -3461,7 +3433,7 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                 data = await aiPostJSON(body);
             } catch (err) {
                 const msg = (err && err.message) || '';
-                if (!aiCfg.proxy && /thinking/i.test(msg)) {
+                if (/thinking/i.test(msg)) {
                     // موديل مابيدعمش thinking
                     delete body.generationConfig.thinkingConfig;
                     data = await aiPostJSON(body);
@@ -3553,7 +3525,7 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             try {
                 data = await aiPostJSON(body);
             } catch (err) {
-                if (!aiCfg.proxy && /thinking/i.test((err && err.message) || '')) {
+                if (/thinking/i.test((err && err.message) || '')) {
                     delete body.generationConfig.thinkingConfig;
                     data = await aiPostJSON(body);
                 } else { throw err; }
@@ -4081,25 +4053,17 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
 
         // ---------- إعدادات المساعد ----------
         function aiFillSettings() {
-            const k = document.getElementById('ai-cfg-key');
             const m = document.getElementById('ai-cfg-model');
             const n = document.getElementById('ai-cfg-notes');
-            const p = document.getElementById('ai-cfg-proxy');
-            if (k) k.value = aiCfg.key || '';
             if (m) m.value = aiModelName();
             if (n) n.value = aiCfg.notes || '';
-            if (p) p.value = aiCfg.proxy || '';
         }
 
         function aiReadSettings() {
-            const k = document.getElementById('ai-cfg-key');
             const m = document.getElementById('ai-cfg-model');
             const n = document.getElementById('ai-cfg-notes');
-            const p = document.getElementById('ai-cfg-proxy');
-            if (k) aiCfg.key = k.value.trim();
             if (m) aiCfg.model = m.value.trim() || AI_DEFAULT_MODEL;
             if (n) aiCfg.notes = n.value;
-            if (p) aiCfg.proxy = p.value.trim();
             aiSaveCfg();
         }
 
@@ -4110,7 +4074,7 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             const willShow = body.classList.contains('hidden');
             body.classList.toggle('hidden');
             if (chev) chev.textContent = willShow ? '▲' : '▼';
-            if (willShow) { aiFillSettings(); aiRefreshStatus(); aiResetCfgStatus(); try { ysrApplyAssistantAdminUI(); } catch (e) {} }
+            if (willShow) { aiFillSettings(); aiRefreshStatus(); aiResetCfgStatus(); }
         }
 
         function aiSaveSettings() {
@@ -4118,21 +4082,13 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             aiSetCfgStatus('<span class="text-emerald-500">✅ اتحفظ على الجهاز ده</span>');
         }
 
-        function aiClearKey() {
-            aiCfg.key = '';
-            const k = document.getElementById('ai-cfg-key');
-            if (k) k.value = '';
-            aiSaveCfg();
-            aiSetCfgStatus('<span class="text-amber-500">اتمسح — المساعد هيرجع لمكتبة المنصة</span>');
-        }
-
         async function aiTestKey() {
             aiReadSettings();
             if (!aiHasModel()) {
-                aiSetCfgStatus('<span class="text-amber-500">لسه مفيش مفتاح — حطّه الأول</span>');
+                aiSetCfgStatus('<span class="text-amber-500">المساعد غير متاح حاليًا</span>');
                 return;
             }
-            aiSetCfgStatus('<span class="text-slate-400">بنجرب المفتاح…</span>');
+            aiSetCfgStatus('<span class="text-slate-400">بنجرب المساعد…</span>');
             try {
                 const data = await aiPostJSON({
                     contents: [{ role: 'user', parts: [{ text: 'اكتب كلمة واحدة: تمام' }] }],
@@ -4170,25 +4126,17 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             delete st.dataset.touched;
             st.innerHTML = aiHasModel()
                 ? '<span class="text-emerald-500">المساعد متصل وجاهز</span>'
-                : '<span class="text-amber-500">مفيش مفتاح — المساعد بيجاوب من المكتبة الثابتة (حط المفتاح فوق)</span>';
+                : '<span class="text-amber-500">المساعد غير متاح حاليًا — هتظهر إجابة المكتبة الثابتة</span>';
         }
-
-        // إعدادات المساعد (خانة المفتاح) للمشرف بس — متظهرش لأي طالب
-        function ysrApplyAssistantAdminUI() {
-            const blk = document.getElementById('ysr-ai-key-block');
-            if (!blk) return;
-            let admin = false;
-            admin = false;
-            blk.classList.toggle('hidden', !admin);
-        }
-        window.ysrApplyAssistantAdminUI = ysrApplyAssistantAdminUI;
 
         aiFillSettings();
         aiRefreshStatus();
         aiResetCfgStatus();
-        setTimeout(aiRefreshStatus, 1200);
-        ysrApplyAssistantAdminUI();
-        setInterval(ysrApplyAssistantAdminUI, 4000);
+        fetch('/api/assistant?mode=ping').then(function (r) { return r.json(); }).then(function (d) {
+            aiProxyReady = !!(d && d.configured);
+            aiRefreshStatus();
+            aiResetCfgStatus();
+        }).catch(function () { aiProxyReady = false; aiRefreshStatus(); aiResetCfgStatus(); });
 
         function applyAIPlanToToday() {
             const todayName = DAYS_LIST[new Date().getDay()] || 'الأحد';

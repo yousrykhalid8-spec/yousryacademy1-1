@@ -6,7 +6,7 @@
 import {
   $, $$, esc, fmtDate, ago, toast, icon, initial,
   readPath, watchPath, writePath, updatePath, onUser, signOutNow,
-  pinHash, clearPinOk, currentUser
+  pinHash, clearPinOk, currentUser, audit
 } from "./app.js";
 
 /* ---------------- shell ---------------- */
@@ -17,9 +17,12 @@ const NAV = [
   { k: "activity", t: "مين دخل", href: "activity.html", i: "pulse" },
   { grp: "المحتوى" },
   { k: "courses", t: "الكورسات والنشر", href: "courses.html", i: "book" },
+  { k: "questions", t: "بنك الأسئلة", href: "questions.html", i: "list" },
   { k: "codes", t: "أكواد الاشتراك", href: "codes.html", i: "ticket" },
   { k: "announce", t: "الإعلانات", href: "announcements.html", i: "megaphone" },
   { grp: "النظام" },
+  { k: "reports", t: "التقارير", href: "reports.html", i: "chart" },
+  { k: "audit", t: "سجل العمليات", href: "audit.html", i: "list" },
   { k: "errors", t: "سجل الأخطاء", href: "errors.html", i: "alert" },
   { k: "settings", t: "الإعدادات", href: "settings.html", i: "gear" }
 ];
@@ -346,6 +349,7 @@ function openCodeSheet() {
       const rec = { code, courseId: course.id, courseTitle: course.title, status: "unused", createdAt: Date.now() };
       if (days) rec.durationDays = days;
       const ok = await writePath("yousry_codes/" + code, rec);
+      if (ok) audit("code_gen", code + " · " + (rec.courseTitle || ""));
       if (!ok) break;
       made.push(code);
     }
@@ -462,6 +466,7 @@ async function sendAnnouncement() {
     });
   }
 
+  audit("announce", title + " · " + target);
   await writePath("settings/platform/notifLog/" + stamp, {
     title: title.slice(0, 120), body: body.slice(0, 400), target: mode,
     targetLabel: label, count: sent, push: !!push, at: stamp, by: (me && me.email) || "admin"
@@ -608,4 +613,98 @@ export async function mountSettings() {
     if (!confirm("تشيل رمز اللوحة؟")) return;
     if (await writePath("settings/platform/admPinHash", null)) toast("الرمز اتشال", "ok");
   };
+}
+
+/* ============================================================
+   بانر المنصة — settings/platform/banner
+   ============================================================ */
+const BANNER_COLORS = [
+  { k: "#22D3EE", n: "سماوي" },
+  { k: "#38BDF8", n: "أزرق" },
+  { k: "#3DDC84", n: "أخضر" },
+  { k: "#FFB020", n: "برتقالي" }
+];
+
+export async function mountBanner() {
+  const box = $("#bannerPanel");
+  if (!box) return;
+  const [cur0, users0] = await Promise.all([readPath("settings/platform/banner"), readPath("users")]);
+  const cur = cur0 || {};
+  const GRADES = Array.from(new Set(Object.values(users0 || {}).map((u) => u && u.grade).filter(Boolean)));
+  const colors = BANNER_COLORS;
+  const toInput = (ms) => {
+    if (!ms) return "";
+    const d = new Date(Number(ms));
+    const p = (x) => (x < 10 ? "0" : "") + x;
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  };
+
+  box.innerHTML =
+    '<div class="panel-head"><h2>بانر المنصة</h2>' +
+    '<span class="hint">' + (cur.active ? "ظاهر دلوقتي" : "مقفول") + '</span></div>' +
+    '<div class="grid">' +
+    '<div class="field2"><label>نص البانر</label>' +
+    '<input class="input" id="bnText" maxlength="120" placeholder="مثال: الامتحانات الشهرية بتبدأ الأحد" value="' + esc(cur.text || "") + '"></div>' +
+    '<div class="row2">' +
+    '<div class="field2"><label>لينك (اختياري)</label>' +
+    '<input class="input ltr" id="bnLink" placeholder="https://" value="' + esc(cur.link || "") + '"></div>' +
+    '<div class="field2"><label>اللون</label><select class="input" id="bnColor">' +
+    colors.map((c) => '<option value="' + c.k + '"' + ((cur.color || "#22D3EE") === c.k ? " selected" : "") + '>' + c.n + '</option>').join("") +
+    '</select></div></div>' +
+    '<div class="row2">' +
+    '<div class="field2"><label>من تاريخ</label><input class="input" type="date" id="bnFrom" value="' + toInput(cur.from) + '"></div>' +
+    '<div class="field2"><label>لحد تاريخ</label><input class="input" type="date" id="bnTo" value="' + toInput(cur.to) + '"></div>' +
+    '</div>' +
+    '<div class="field2"><label>لمين</label><select class="input" id="bnTarget">' +
+    '<option value="all"' + (cur.target !== "grade" ? " selected" : "") + '>كل الطلبة</option>' +
+    '<option value="grade"' + (cur.target === "grade" ? " selected" : "") + '>صف معيّن</option></select></div>' +
+    '<div class="field2" id="bnGradeWrap" style="' + (cur.target === "grade" ? "" : "display:none") + '"><label>الصف</label>' +
+    '<select class="input" id="bnGrade">' + gradeOptions(cur.grade, GRADES) + '</select></div>' +
+    '</div>' +
+    '<div class="banner-preview" id="bnPrev"></div>' +
+    '<div class="msg-actions"><span class="hint">الطالب بيشوفه فوق المنصة ويقدر يقفله، والقفل بيتسجل لكل حساب لوحده.</span>' +
+    '<button class="btn primary" id="bnSave">حفظ ونشر</button>' +
+    '<button class="btn ghost" id="bnOff"' + (cur.active ? "" : ' disabled') + '>إيقاف البانر</button></div>';
+
+  const paintPrev = () => {
+    const t = $("#bnText").value.trim() || "نص البانر";
+    const c = $("#bnColor").value;
+    $("#bnPrev").innerHTML = '<div class="bn-demo" style="border-color:' + c + '33;background:linear-gradient(90deg,' + c + '1f,' + c + '0a)">' +
+      '<span class="bn-dot" style="background:' + c + '"></span><span>' + esc(t) + '</span>' +
+      ($("#bnLink").value.trim() ? '<span class="bn-link">افتح</span>' : '') + '</div>';
+  };
+  ["#bnText", "#bnColor", "#bnLink"].forEach((sel) => { $(sel).oninput = paintPrev; $(sel).onchange = paintPrev; });
+  paintPrev();
+  $("#bnTarget").onchange = () => {
+    $("#bnGradeWrap").style.display = $("#bnTarget").value === "grade" ? "" : "none";
+  };
+
+  $("#bnSave").onclick = async () => {
+    const text = $("#bnText").value.trim();
+    if (!text) { toast("اكتب نص البانر", "bad"); return; }
+    const from = $("#bnFrom").value ? new Date($("#bnFrom").value + "T00:00:00").getTime() : Date.now();
+    const to = $("#bnTo").value ? new Date($("#bnTo").value + "T23:59:59").getTime() : 0;
+    const payload = {
+      id: cur.id || ("bnr_" + Date.now()),
+      active: true, text, link: $("#bnLink").value.trim(),
+      color: $("#bnColor").value, from, to,
+      target: $("#bnTarget").value,
+      grade: $("#bnTarget").value === "grade" ? $("#bnGrade").value : "",
+      updatedAt: Date.now()
+    };
+    const btn = $("#bnSave"); btn.disabled = true; btn.textContent = "بيحفظ…";
+    const ok = await writePath("settings/platform/banner", payload);
+    btn.disabled = false; btn.textContent = "حفظ ونشر";
+    if (ok) { audit("banner", payload.text + " · " + payload.target); toast("البانر اتنشر — هيظهر للطلبة المستهدفين", "ok"); mountBanner(); }
+  };
+
+  $("#bnOff").onclick = async () => {
+    const ok = await writePath("settings/platform/banner/active", false);
+    if (ok) { toast("البانر اتقفل", "ok"); mountBanner(); }
+  };
+}
+
+function gradeOptions(sel, gs) {
+  const all = (gs && gs.length) ? gs : ["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي"];
+  return all.map((g) => '<option value="' + esc(g) + '"' + (g === sel ? " selected" : "") + '>' + esc(g) + '</option>').join("");
 }

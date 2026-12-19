@@ -11,6 +11,9 @@ import {
 import {
   getDatabase, ref, get, update, set, remove, onValue
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+import {
+  getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyD375zj4KGittFjn7YEWgnWNScHCJ05zog",
@@ -25,6 +28,7 @@ export const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getDatabase(app);
+export const storage = getStorage(app);
 try { setPersistence(auth, browserLocalPersistence).catch(() => {}); } catch (e) {}
 
 /* ---------------- helpers ---------------- */
@@ -103,7 +107,12 @@ const PATHS = {
   lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
-  arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'
+  arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  video: '<rect x="2" y="6" width="14" height="12" rx="3"/><path d="m22 8-6 4 6 4V8Z"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'
 };
 export function icon(name, size) {
   const s = size || 18;
@@ -134,6 +143,86 @@ export function dbError(e) {
     return "قاعدة البيانات رفضت الكتابة — لازم تدخل بحساب صاحب المنصة (إيميل وكلمة سر).";
   }
   return m || "حصل خطأ";
+}
+
+/* ---------------- files (Firebase Storage) ---------------- */
+export const MAX_MB = { video: 200, pdf: 25 };
+
+export function fileError(e) {
+  const m = String((e && (e.code || e.message)) || e || "");
+  if (/unauthorized|permission/i.test(m)) {
+    return "التخزين رفض الرفع — محتاج صلاحية الكتابة في قواعد Storage للحساب ده (storage.rules).";
+  }
+  if (/quota/i.test(m)) return "مساحة التخزين خلصت في المشروع.";
+  if (/canceled/i.test(m)) return "الرفع اتلغى.";
+  if (/retry-limit|network/i.test(m)) return "النت قطع أثناء الرفع — جرّب تاني.";
+  return m || "الرفع فشل";
+}
+
+export function checkFile(file, kind) {
+  const isVideo = kind === "video";
+  const okType = isVideo
+    ? /^video\//.test(file.type) || /\.(mp4|webm|mov|m4v)$/i.test(file.name)
+    : file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  if (!okType) {
+    return isVideo ? "الملف لازم يكون فيديو (MP4 أو WebM أو MOV)." : "الملف لازم يكون PDF.";
+  }
+  const mb = file.size / 1048576;
+  if (mb > (isVideo ? MAX_MB.video : MAX_MB.pdf)) {
+    return "الملف كبير: " + mb.toFixed(1) + " ميجا، والحد " + (isVideo ? MAX_MB.video : MAX_MB.pdf) + " ميجا.";
+  }
+  return "";
+}
+
+/* uploads with progress; returns {url, path, name, size, type} */
+export function uploadFile(path, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const task = uploadBytesResumable(sRef(storage, path), file, { contentType: file.type || "application/octet-stream" });
+    task.on("state_changed",
+      (snap) => { if (onProgress) onProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)); },
+      (err) => reject(err),
+      async () => {
+        try {
+          const url = await getDownloadURL(task.snapshot.ref);
+          resolve({ url, path, name: file.name, size: file.size, type: file.type });
+        } catch (e) { reject(e); }
+      });
+    return task;
+  });
+}
+
+export async function removeFile(path) {
+  if (!path) return true;
+  try { await deleteObject(sRef(storage, path)); return true; }
+  catch (e) { return /not-found|object-not-found/i.test(String(e && e.code)); }
+}
+
+/* ---------------- CSV export (Excel-safe, UTF-8 BOM) ---------------- */
+export function downloadCSV(filename, headers, rows) {
+  const cell = (v) => {
+    const t = String(v == null ? "" : v);
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  const body = [headers].concat(rows).map((r) => r.map(cell).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + body], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+  toast("الملف اتنزل — " + rows.length + " صف", "ok");
+}
+
+/* ---------------- audit log ---------------- */
+export async function audit(action, detail) {
+  const at = Date.now();
+  const by = (auth.currentUser && auth.currentUser.email) || "admin";
+  try {
+    await set(ref(db, "settings/platform/auditLog/" + at + "_" + Math.random().toString(36).slice(2, 6)),
+      { at, action: String(action || ""), detail: String(detail || ""), by });
+    return true;
+  } catch (e) { return false; }
 }
 
 export const signIn = (email, pass) => signInWithEmailAndPassword(auth, email, pass);
@@ -499,6 +588,19 @@ export async function openAccount(uid) {
       : '') +
     '</div>' +
 
+    '<div class="sect"><h3>زيارة كطالب</h3>' +
+    '<div class="mini-row"><span class="grow"><b>معاينة للقراءة فقط</b>' +
+    '<span>شوف اللي الطالب بيشوفه من غير ما تدخل بحسابه</span></span>' +
+    '<button class="btn sm ghost" id="svOpen">افتح</button></div></div>' +
+
+    '<div class="sect"><h3>رسالة للحساب</h3>' +
+    '<div class="msg-box">' +
+    '<textarea class="input" id="dmText" rows="2" maxlength="400" placeholder="اكتب رسالة قصيرة توصل للحساب ده…"></textarea>' +
+    '<div class="msg-actions"><span class="hint" id="dmHint">بتوصل في إشعارات الطالب</span>' +
+    '<button class="btn primary sm" id="dmSend">ابعت</button></div>' +
+    '<div id="dmThread" class="msg-thread"><span class="hint">بنحمّل الرسائل…</span></div>' +
+    '</div></div>' +
+
     '<div class="sect"><h3>صلاحيات المشرف</h3>' +
     (r.t === "صاحب المنصة" || (STATE.users[uid] || {}).isAdmin === true
       ? '<div class="mini-row"><span class="grow"><b>صاحب المنصة</b><span>كل الصلاحيات مفتوحة</span></span><span class="pill owner">كامل</span></div>'
@@ -531,6 +633,11 @@ export async function openAccount(uid) {
     if (!ok) sw.classList.toggle("on", !next);
     else STATE.perms[uid] = Object.assign({}, STATE.perms[uid], { [k]: next });
   });
+  loadThread(uid);
+  const svBtn = $("#svOpen");
+  if (svBtn) svBtn.onclick = () => openStudentView(uid);
+  $("#dmSend").onclick = () => sendDirectMessage(uid);
+
   const assistSw = $("[data-assist]");
   if (assistSw) assistSw.onclick = async () => {
     const next = !assistSw.classList.contains("on");
@@ -613,6 +720,7 @@ async function accountAction(uid, act) {
   if (act === "approve") {
     const ok = await updatePath("users/" + uid, { status: "approved", reviewedAt: Date.now() });
     if (!ok) return;
+    audit("approve", (u.name || "") + " · " + (u.email || uid));
     STATE.users[uid] = Object.assign({}, STATE.users[uid], { status: "approved" });
     toast("الحساب اتفعّل", "ok");
     closeAccount(); renderStats(); renderList();
@@ -628,6 +736,7 @@ async function accountAction(uid, act) {
     const ok2 = await writePath("users/" + uid, null);
     if (!ok2) return;
     delete STATE.users[uid];
+    audit("reject", (u.name || "") + " · " + (u.email || uid));
     toast("الحساب اترفض واتشال من القوائم", "ok");
     closeAccount(); renderStats(); renderList();
   }
@@ -753,4 +862,78 @@ export async function mountAccounts(session) {
   if (sr) sr.oninput = () => { STATE.q = sr.value; renderList(); };
 
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAccount(); });
+}
+
+/* ---------------- direct message to one account ---------------- */
+async function loadThread(uid) {
+  const box = $("#dmThread");
+  if (!box) return;
+  const data = await readPath("users/" + uid + "/adminMessages");
+  const list = data ? Object.entries(data).map(([id, v]) => Object.assign({ id }, v || {}))
+    .sort((a, b) => (b.at || 0) - (a.at || 0)) : [];
+  box.innerHTML = list.length
+    ? list.slice(0, 12).map((m) =>
+        '<div class="msg-row"><div class="msg-bubble">' + esc(m.text || "") + '</div>' +
+        '<div class="msg-meta">' + fmtDate(m.at) + (m.read ? ' · اتقرت' : ' · لسه ما اتقرتش') + '</div></div>').join("")
+    : '<span class="hint">مفيش رسائل مبعوتة للحساب ده</span>';
+}
+
+async function sendDirectMessage(uid) {
+  const ta = $("#dmText");
+  const text = String((ta && ta.value) || "").trim();
+  if (!text) { toast("اكتب الرسالة الأول", "bad"); return; }
+  const btn = $("#dmSend");
+  btn.disabled = true; btn.textContent = "بيبعت…";
+  const at = Date.now();
+  const id = "dm_" + at;
+  const okMsg = await writePath("users/" + uid + "/adminMessages/" + id,
+    { text, at, by: "admin", read: false });
+  const okNotif = await writePath("users/" + uid + "/notifications/" + id,
+    { title: "رسالة من المنصة", body: text, type: "message", createdAt: at, read: false });
+  btn.disabled = false; btn.textContent = "ابعت";
+  if (!okMsg || !okNotif) return;
+  ta.value = "";
+  audit("message", (STATE.users[uid] || {}).name || uid);
+  toast("الرسالة اتبعتت للحساب", "ok");
+  loadThread(uid);
+  const svBtn = $("#svOpen");
+  if (svBtn) svBtn.onclick = () => openStudentView(uid);
+}
+
+/* ---------------- read-only student view ---------------- */
+async function openStudentView(uid) {
+  const u = (STATE.users || {})[uid] || {};
+  const overlay = document.createElement("div");
+  overlay.className = "sv-scrim";
+  overlay.innerHTML = '<div class="sv-box"><div class="sv-head">' +
+    '<div><b>' + esc(u.name || u.email || uid) + '</b><span>معاينة الطالب · للقراءة فقط</span></div>' +
+    '<button class="icon-btn" id="svClose">✕</button></div><div class="sv-body">' +
+    '<p class="hint">بنجمّع بياناته من قاعدة البيانات…</p></div></div>';
+  document.body.appendChild(overlay);
+  overlay.querySelector("#svClose").onclick = () => overlay.remove();
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+  const [courses, notifs] = await Promise.all([
+    readPath("yousry_platform_courses"),
+    readPath("users/" + uid + "/notifications")
+  ]);
+  const now = Date.now();
+  const list = Object.values(courses || {}).filter((c) => !c.publishAt || Number(c.publishAt) <= now);
+  const mine = Object.values(notifs || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
+  const devIds = Array.from(new Set(Object.values((u.activity && u.activity.sessions) || {})
+    .map((x) => x && x.device).filter(Boolean)));
+  const body = overlay.querySelector(".sv-body");
+  body.innerHTML =
+    '<div class="sv-card"><span class="hint">الصف</span><b>' + esc(u.grade || "—") + '</b></div>' +
+    '<div class="sv-card"><span class="hint">الكورسات الظاهرة له</span><b>' + list.length + ' كورس</b></div>' +
+    '<div class="sv-card"><span class="hint">الأجهزة</span><b>' + devIds.length + '</b></div>' +
+    '<h4>الكورسات المنشورة</h4>' +
+    (list.length ? list.map((c) => '<div class="mini-row"><span class="grow"><b>' + esc(c.title || "") + '</b>' +
+      '<span>' + esc((c.lessons || []).length + " درس") + ' · ' + esc(c.priceType === "free" ? "مجاني" : (c.priceAmount || 0) + " ج") + '</span></span></div>').join("")
+      : '<p class="hint">مفيش كورسات منشورة</p>') +
+    '<h4>آخر الإشعارات</h4>' +
+    (mine.length ? mine.map((n) => '<div class="mini-row"><span class="grow"><b>' + esc(n.title || "") + '</b>' +
+      '<span>' + esc(String(n.body || "").slice(0, 70)) + '</span></span><span class="tag">' + fmtDate(n.createdAt) + '</span></div>').join("")
+      : '<p class="hint">مفيش إشعارات</p>') +
+    '<p class="hint" style="margin-top:14px">دي معاينة للقراءة فقط — الدخول الفعلي بيحصل بحساب الطالب نفسه على المنصة.</p>';
 }

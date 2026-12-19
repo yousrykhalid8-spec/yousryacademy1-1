@@ -22,6 +22,8 @@
     <div class="content">
       <section class="panel" id="composer" style="margin-bottom:14px"></section>
 
+      <section class="panel" id="bannerPanel" style="margin-bottom:14px"></section>
+
       <section class="panel"><div class="panel-head"><h2>الإعلانات اللي اتبعتت</h2><span class="hint">الأحدث الأول</span></div>
       <div id="list"></div>
       </section>
@@ -31,8 +33,9 @@
 <div class="scrim" id="scrim"></div>
 
 <script type="module">
-import { mountAnnouncements } from "./assets/pages.js";
+import { mountAnnouncements, mountBanner } from "./assets/pages.js";
 mountAnnouncements();
+mountBanner();
 </script>
 </body>
 </html>

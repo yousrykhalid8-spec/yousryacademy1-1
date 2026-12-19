@@ -6,7 +6,8 @@
 
 import {
   $, $$, esc, fmtDate, ago, toast, icon, initial,
-  readPath, watchPath, writePath, dbError
+  readPath, watchPath, writePath, dbError,
+  uploadFile, removeFile, checkFile, fileError, MAX_MB, audit
 } from "./app.js";
 export { onUser, signOutNow, closeAccount } from "./app.js";
 
@@ -90,6 +91,43 @@ function dtLocal(ms) {
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
+const mb = (b) => (Number(b || 0) / 1048576).toFixed(1) + " ميجا";
+
+function fileSlot(l, i, kind) {
+  const isVideo = kind === "video";
+  const url = isVideo ? l.videoUrl : l.fileUrl;
+  const name = isVideo ? l.videoName : l.fileName;
+  const size = isVideo ? l.videoSize : l.fileSize;
+  const path = isVideo ? l.videoStoragePath : l.fileStoragePath;
+  const label = isVideo ? "فيديو الدرس" : "ملزمة الدرس (PDF)";
+  const hint = isVideo ? "MP4 / WebM / MOV — لحد " + MAX_MB.video + " ميجا" : "لحد " + MAX_MB.pdf + " ميجا";
+
+  if (url) {
+    return '<div class="file-slot on" data-slot="' + kind + '" data-li="' + i + '">' +
+      '<div class="fs-head">' + icon(isVideo ? "video" : "file", 15) +
+      '<b>' + esc(name || label) + '</b>' +
+      (size ? '<span class="fs-size">' + mb(size) + '</span>' : '') +
+      '<span class="pill ok">مرفوع</span></div>' +
+      '<div class="fs-actions">' +
+      '<a class="btn sm ghost" href="' + esc(url) + '" target="_blank" rel="noopener">فتح</a>' +
+      '<button class="btn sm ghost" data-lrep="' + kind + '" data-li="' + i + '">استبدال</button>' +
+      '<button class="btn sm ghost danger" data-lrm="' + kind + '" data-li="' + i + '">حذف</button>' +
+      '</div>' +
+      '<input type="file" hidden data-lfile="' + kind + '" data-li="' + i + '" accept="' + (isVideo ? "video/*" : "application/pdf") + '">' +
+      '<div class="fs-bar"><i style="width:100%"></i></div>' +
+      '<p class="fs-err" hidden></p>' +
+      '</div>';
+  }
+  return '<div class="file-slot" data-slot="' + kind + '" data-li="' + i + '">' +
+    '<div class="fs-head">' + icon(isVideo ? "video" : "file", 15) +
+    '<b>' + label + '</b><span class="fs-size">' + hint + '</span></div>' +
+    '<button class="btn sm" data-lpick="' + kind + '" data-li="' + i + '">اختار ملف من الجهاز</button>' +
+    '<input type="file" hidden data-lfile="' + kind + '" data-li="' + i + '" accept="' + (isVideo ? "video/*" : "application/pdf") + '">' +
+    '<div class="fs-bar" hidden><i style="width:0%"></i></div>' +
+    '<p class="fs-err" hidden></p>' +
+    '</div>';
+}
+
 function lessonRow(l, i) {
   return '<div class="lesson-item" data-li="' + i + '">' +
     '<div class="lh"><span class="n">' + (i + 1) + '</span>' +
@@ -97,10 +135,13 @@ function lessonRow(l, i) {
     '<button class="del" data-ldel="' + i + '" title="حذف الدرس">' + icon("trash", 15) + '</button></div>' +
     '<div class="grid">' +
     '<input class="input" data-lf="title" data-li="' + i + '" placeholder="عنوان الدرس" value="' + esc(l.title || "") + '">' +
-    '<div class="row2">' +
     '<input class="input" data-lf="weekLabel" data-li="' + i + '" placeholder="الأسبوع الأول" value="' + esc(l.weekLabel || "") + '">' +
-    '<input class="input ltr" data-lf="youtubeUrl" data-li="' + i + '" placeholder="رابط يوتيوب" value="' + esc(l.youtubeUrl || "") + '">' +
-    '</div></div></div>';
+    fileSlot(l, i, "video") +
+    fileSlot(l, i, "pdf") +
+    '<details class="alt-src"' + (l.youtubeUrl ? ' open' : '') + '><summary>أو حط رابط يوتيوب بدل الرفع</summary>' +
+    '<input class="input ltr" data-lf="youtubeUrl" data-li="' + i + '" placeholder="https://youtu.be/..." value="' + esc(l.youtubeUrl || "") + '">' +
+    '</details>' +
+    '</div></div>';
 }
 
 function paintLessons() {
@@ -117,6 +158,68 @@ function paintLessons() {
     const l = ST.lessons[Number(inp.dataset.li)];
     if (l) l[inp.dataset.lf] = inp.value;
   });
+  $$("[data-lpick]", box).forEach((b) => b.onclick = () => {
+    const inp = box.querySelector('input[data-lfile="' + b.dataset.lpick + '"][data-li="' + b.dataset.li + '"]');
+    if (inp) inp.click();
+  });
+  $$("[data-lrep]", box).forEach((b) => b.onclick = () => {
+    const inp = box.querySelector('input[data-lfile="' + b.dataset.lrep + '"][data-li="' + b.dataset.li + '"]');
+    if (inp) inp.click();
+  });
+  $$("[data-lrm]", box).forEach((b) => b.onclick = () => {
+    const i = Number(b.dataset.li), kind = b.dataset.lrm;
+    const l = ST.lessons[i];
+    if (!l) return;
+    if (!confirm(kind === "video" ? "تحذف فيديو الدرس؟" : "تحذف الملزمة؟")) return;
+    if (kind === "video") { l.videoUrl = ""; l.videoName = ""; l.videoSize = 0; l.videoStoragePath = ""; }
+    else { l.fileUrl = ""; l.fileName = ""; l.fileSize = 0; l.fileStoragePath = ""; }
+    paintLessons();
+  });
+  $$("input[data-lfile]", box).forEach((inp) => inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if (f) startUpload(Number(inp.dataset.li), inp.dataset.lfile, f, inp);
+    inp.value = "";
+  });
+}
+
+async function startUpload(i, kind, file, inp) {
+  const l = ST.lessons[i];
+  const slot = inp.closest(".file-slot");
+  const bar = slot.querySelector(".fs-bar");
+  const fill = bar.querySelector("i");
+  const err = slot.querySelector(".fs-err");
+  const btn = slot.querySelector("button[data-lpick], button[data-lrep]");
+  err.hidden = true;
+
+  const bad = checkFile(file, kind);
+  if (bad) { err.textContent = bad; err.hidden = false; return; }
+
+  bar.hidden = false;
+  fill.style.width = "0%";
+  if (btn) { btn.disabled = true; btn.textContent = "بيرفع…"; }
+  slot.classList.add("busy");
+
+  const courseId = (ST.editing && ST.editing.id) || "draft";
+  const safe = String(file.name).replace(/[^\w.\-]+/g, "_").slice(-60);
+  const path = "courses/" + courseId + "/" + (l.id || ("les_" + i)) + "/" + kind + "-" + Date.now() + "-" + safe;
+
+  try {
+    const res = await uploadFile(path, file, (pct) => { fill.style.width = pct + "%"; });
+    if (kind === "video") {
+      l.videoUrl = res.url; l.videoStoragePath = res.path; l.videoName = res.name; l.videoSize = res.size;
+      l.videoSourceType = "storage";
+    } else {
+      l.fileUrl = res.url; l.fileStoragePath = res.path; l.fileName = res.name; l.fileSize = res.size;
+    }
+    toast((kind === "video" ? "الفيديو اترفع" : "الملزمة اترفعت") + " — متنساش تحفظ الكورس", "ok");
+    paintLessons();
+  } catch (e) {
+    slot.classList.remove("busy");
+    if (btn) { btn.disabled = false; btn.textContent = "اختار ملف من الجهاز"; }
+    bar.hidden = true;
+    err.textContent = fileError(e);
+    err.hidden = false;
+  }
 }
 
 export function closeEditor() {
@@ -271,7 +374,7 @@ async function save(base) {
       id: l.id || ("les_" + Date.now() + "_" + i),
       title,
       weekLabel: String(l.weekLabel || "").trim() || ("الأسبوع " + (i + 1)),
-      videoSourceType: l.videoBlobKey || l.videoUrl ? (l.videoSourceType || "storage") : "youtube",
+      videoSourceType: l.videoUrl ? "storage" : "youtube",
       youtubeUrl: String(l.youtubeUrl || "").trim()
     });
     lessons.push(out);
@@ -283,6 +386,7 @@ async function save(base) {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span> بنحفظ…';
   const ok = await writePath("yousry_platform_courses/" + c.id, c);
+  if (ok) audit("course_save", (c.title || "") + " · " + lessons.length + " درس");
   btn.disabled = false;
   if (!ok) { btn.textContent = "حاول تاني"; return; }
 
@@ -295,6 +399,7 @@ async function removeCourse(c) {
   if (!c) return;
   if (!confirm("تحذف كورس «" + (c.title || "") + "»؟ هيتمسح من عند الطلبة كلهم.")) return;
   const ok = await writePath("yousry_platform_courses/" + c.id, null);
+  if (ok) audit("course_delete", c.title || String(c.id));
   if (!ok) return;
   toast("الكورس اتمسح", "ok");
   closeEditor();

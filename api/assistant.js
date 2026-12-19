@@ -18,6 +18,11 @@ async function getModelKey() {
   const value = await response.json().catch(() => '');
   return typeof value === 'string' ? value.trim() : '';
 }
+function internalCall(req) {
+  const key = String(process.env.SUPPORT_INTERNAL_KEY || '').trim();
+  if (!key) return false;
+  return String(req.headers['x-ysr-internal'] || '').trim() === key;
+}
 function rateLimited(req) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
   const now = Date.now();
@@ -43,7 +48,7 @@ export default async function handler(req, res) {
     catch (e) { return res.status(200).json({ ok: true, configured: false }); }
   }
   if (req.method !== 'POST') return res.status(405).json({ error: { message: 'Method not allowed' } });
-  if (rateLimited(req)) return res.status(429).json({ error: { message: 'استنى شوية وجرب تاني' } });
+  if (!internalCall(req) && rateLimited(req)) return res.status(429).json({ error: { message: 'استنى شوية وجرب تاني' } });
   const model = String((req.query && req.query.model) || 'gemini-3-flash-preview');
   if (!ALLOWED_MODELS.has(model)) return res.status(400).json({ error: { message: 'اسم الموديل غير مسموح' } });
   let body = req.body;

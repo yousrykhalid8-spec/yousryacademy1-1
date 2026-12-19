@@ -101,30 +101,22 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                 b.classList.toggle('is-on', b.getAttribute('data-mode') === (dark ? 'dark' : 'light'));
             });
         }
-        function setThemeMode(mode, ev) {
+        function setThemeMode(mode) {
             var savedMode = mode === 'light' ? 'light' : 'dark';
-            try { localStorage.setItem('yousry_theme_mode', savedMode); } catch (e) {}
-            var btn = (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect) ? ev.currentTarget : null;
-            if (!btn) { try { btn = document.querySelector('.theme-seg-btn[data-mode="' + savedMode + '"]'); } catch (e) {} }
-            var apply = function () { ysrApplyThemeMode(savedMode); };
-            var hopped = false;
-            try { hopped = !!(window.ysrThemeHop && window.ysrThemeHop(savedMode, btn, apply)); } catch (e) { hopped = false; }
-            if (!hopped) apply();
+            ysrApplyThemeMode(savedMode);
+            Promise.resolve().then(function () {
+                try { localStorage.setItem('yousry_theme_mode', savedMode); } catch (e) {}
+            });
         }
         window.ysrSetTheme = function (mode) { setThemeMode(mode); };
         window.setThemeMode = setThemeMode;
         function ysrApplyThemeMode(mode) {
             const html = document.documentElement;
             const wantDark = mode !== 'light';
-            html.classList.add('theme-anim');
             html.classList.toggle('dark', wantDark);
             html.setAttribute('data-ysr-theme', wantDark ? 'dark' : 'light');
-            try { localStorage.setItem('yousry_theme_mode', wantDark ? 'dark' : 'light'); } catch (e) {}
-            document.querySelectorAll('.theme-icon-sync').forEach(el => {
-                el.textContent = wantDark ? '☀️' : '🌙';
-            });
+            document.querySelectorAll('.theme-icon-sync').forEach(function (el) { el.textContent = wantDark ? '☀️' : '🌙'; });
             syncThemeSeg();
-            setTimeout(function () { try { html.classList.remove('theme-anim'); } catch (e) {} }, 700);
         }
         function hideAiBubble() {
             const b = document.getElementById('ai-fab-bubble');

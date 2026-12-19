@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="dark" data-accent="emerald">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script id="ysr-theme-prepaint">
       (function () {
         var mode = 'dark';
@@ -1166,8 +1166,127 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
 /* The local Tailwind subset omits this utility, so clip the animated gradient to its letters. */
 #external-landing-view .text-shimmer { -webkit-background-clip:text !important; background-clip:text !important; -webkit-text-fill-color:transparent; }
 </style>
+<style id="ysr-landing-refresh">
+  #external-landing-view {
+    isolation: isolate;
+    background: radial-gradient(ellipse 95% 60% at 50% 0%, rgba(255,106,26,.18), transparent 64%),
+                radial-gradient(ellipse 70% 42% at 100% 46%, rgba(117,66,31,.12), transparent 66%),
+                linear-gradient(180deg, #15110f 0%, #171310 48%, #100e0c 100%) !important;
+  }
+  html:not(.dark) #external-landing-view {
+    background: radial-gradient(ellipse 95% 58% at 50% 0%, rgba(255,106,26,.12), transparent 65%),
+                radial-gradient(ellipse 70% 42% at 100% 46%, rgba(245,158,11,.09), transparent 66%),
+                linear-gradient(180deg, #fffaf6 0%, #f7f4f1 55%, #f2efec 100%) !important;
+  }
+  #external-landing-view::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+  #external-landing-view::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 78% 34% at 50% 0%, rgba(255,133,57,.13), transparent 72%);
+  }
+  #external-landing-view .landing-nav-wrap { padding-top: calc(.75rem + max(env(safe-area-inset-top, 0px), 24px)); }
+  #top-header { padding-top: max(env(safe-area-inset-top, 0px), 24px); }
+  #main-nav-bar { top: calc(68px + max(env(safe-area-inset-top, 0px), 24px)); }
+  #external-landing-view .landing-main {
+    display: flex; flex-direction: column; gap: 2rem; padding-top: 1.25rem; padding-bottom: 3.5rem;
+  }
+  #external-landing-view .landing-main > * { margin: 0 !important; }
+  #external-landing-view .landing-hero {
+    display: flex; flex-direction: column; align-items: center; gap: 1.1rem; width: 100%;
+  }
+  #external-landing-view .landing-hero > * { margin: 0 !important; }
+  #external-landing-view .landing-hero > .pt-6 { padding-top: .75rem; }
+  #external-landing-view .landing-hero > div:first-child { align-self: center; }
+  #external-landing-view .landing-title {
+    width: 100%; max-width: 920px; font-size: clamp(2.7rem, 11.5vw, 5.35rem); font-weight: 900;
+    line-height: .98; letter-spacing: -.035em; text-wrap: balance; color: #1c1917;
+  }
+  html.dark #external-landing-view .landing-title { color: #fffaf6; text-shadow: 0 4px 30px rgba(0,0,0,.24); }
+  #external-landing-view .landing-copy { max-width: 42rem; font-size: clamp(.9rem, 3.4vw, 1.12rem); line-height: 1.8; }
+  #external-landing-view .landing-showcase {
+    background: linear-gradient(155deg, rgba(255,255,255,.085), rgba(255,255,255,.025) 58%), linear-gradient(160deg, #221b17, #171310) !important;
+    border-color: rgba(255,170,120,.24) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 24px 60px -36px rgba(0,0,0,.75) !important;
+    animation: landing-rise .7s cubic-bezier(.2,.7,.2,1) both;
+  }
+  html:not(.dark) #external-landing-view .landing-showcase {
+    background: linear-gradient(155deg, rgba(255,255,255,.95), rgba(255,255,255,.68) 58%), linear-gradient(160deg, #fff, #f5eee8) !important;
+    border-color: rgba(160,74,29,.18) !important; box-shadow: inset 0 1px 0 #fff, 0 24px 60px -36px rgba(56,35,22,.24) !important;
+  }
+  @keyframes landing-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  #external-landing-view .landing-showcase-label { font-size: .66rem; letter-spacing: .055em; }
+  #external-landing-view .landing-showcase .grid > div {
+    min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 12px 8px;
+    background: linear-gradient(150deg, rgba(255,255,255,.065), rgba(255,255,255,.018));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 24px -20px rgba(0,0,0,.6);
+  }
+  html:not(.dark) #external-landing-view .landing-showcase .grid > div { border-color: rgba(55,38,25,.1); background: linear-gradient(150deg,#fff,rgba(249,239,230,.78)); }
+  #external-landing-view .landing-mini-icon {
+    width: 38px; height: 38px; display: grid; place-items: center; margin-bottom: 2px; border-radius: 13px;
+    color: #ffac78; background: rgba(255,106,26,.13); border: 1px solid rgba(255,163,110,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  #external-landing-view .landing-mini-icon svg { width: 22px; height: 22px; }
+  #external-landing-view .landing-feature-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  #external-landing-view .landing-feature-card {
+    min-width: 0; display: grid; grid-template-columns: 48px minmax(0,1fr); align-items: start; gap: 14px; direction: rtl;
+    padding: 20px; border-radius: 22px; border: 1px solid rgba(255,255,255,.15);
+    background: linear-gradient(155deg, rgba(255,255,255,.085), rgba(255,255,255,.025) 58%), linear-gradient(145deg,#211b17,#171310);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.105), 0 20px 40px -30px rgba(0,0,0,.8);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  #external-landing-view .landing-feature-card:hover { transform: translateY(-2px); border-color: rgba(255,164,112,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 42px -28px rgba(0,0,0,.85); }
+  html:not(.dark) #external-landing-view .landing-feature-card {
+    background: linear-gradient(155deg,rgba(255,255,255,.96),rgba(255,255,255,.72) 58%),linear-gradient(145deg,#fff,#f5eee8);
+    border-color: rgba(86,55,35,.14); box-shadow: inset 0 1px 0 #fff, 0 18px 36px -30px rgba(67,43,27,.32);
+  }
+  #external-landing-view .landing-feature-icon {
+    width: 48px; height: 48px; display: grid; place-items: center; border-radius: 16px; border: 1px solid currentColor;
+    background: linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 20px -13px currentColor;
+  }
+  #external-landing-view .landing-feature-icon svg { width: 24px; height: 24px; }
+  #external-landing-view .landing-feature-icon.sky { color: #7dd3fc; background-color: rgba(14,165,233,.12); }
+  #external-landing-view .landing-feature-icon.green { color: #86efac; background-color: rgba(34,197,94,.12); }
+  #external-landing-view .landing-feature-icon.amber { color: #fcd34d; background-color: rgba(245,158,11,.12); }
+  #external-landing-view .landing-feature-icon.violet { color: #c4b5fd; background-color: rgba(139,92,246,.13); }
+  #external-landing-view .landing-feature-copy { min-width: 0; padding-top: 1px; }
+  #external-landing-view .landing-feature-title { display: flex; align-items: flex-start; gap: 8px; direction: rtl; }
+  #external-landing-view .landing-feature-number {
+    flex: 0 0 36px; font-family: 'Outfit','Cairo',sans-serif; font-size: 32px; font-weight: 900; line-height: 1;
+    letter-spacing: -.06em; color: rgba(255,157,92,.18); user-select: none;
+  }
+  html:not(.dark) #external-landing-view .landing-feature-number { color: rgba(198,82,24,.15); }
+  #external-landing-view .landing-feature-title h3 { flex: 1; min-width: 0; margin: 0; padding-top: 2px; font-size: 1rem; line-height: 1.45; font-weight: 900; color: #fffaf6; }
+  html:not(.dark) #external-landing-view .landing-feature-title h3 { color: #201a16; }
+  #external-landing-view .landing-feature-copy p { margin: 8px 0 0; color: rgba(245,237,230,.78); font-size: .82rem; line-height: 1.8; font-weight: 650; }
+  html:not(.dark) #external-landing-view .landing-feature-copy p { color: #5e524a; }
+  #external-landing-view:not(.hidden) ~ #ai-fab-bubble { display: none !important; }
+  #external-landing-view > footer { margin-top: 0 !important; padding-top: 2rem !important; }
+  @media (max-width: 380px) {
+    #external-landing-view .landing-nav-wrap { padding-inline: 12px; }
+    #external-landing-view .landing-main { padding-inline: 14px; padding-top: 1rem; }
+    #external-landing-view .landing-title { font-size: clamp(2.55rem, 11vw, 2.85rem); }
+    #external-landing-view .landing-hero { gap: .95rem; }
+    #external-landing-view .landing-showcase { padding: 16px !important; }
+    #external-landing-view .landing-showcase .grid > div { min-height: 104px; padding: 9px 6px; }
+    #external-landing-view .landing-feature-card { grid-template-columns: 42px minmax(0,1fr); gap: 10px; padding: 16px; }
+    #external-landing-view .landing-feature-icon { width: 42px; height: 42px; border-radius: 14px; }
+    #external-landing-view .landing-feature-icon svg { width: 21px; height: 21px; }
+    #external-landing-view .landing-feature-number { flex-basis: 32px; font-size: 29px; }
+    #external-landing-view .landing-feature-title { gap: 6px; }
+    #external-landing-view .landing-feature-title h3 { font-size: .91rem; }
+    #external-landing-view .landing-feature-copy p { font-size: .76rem; }
+  }
+  @media (min-width: 760px) {
+    #external-landing-view .landing-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+    #external-landing-view .landing-main { gap: 2.2rem; }
+  }
+</style>
 </head>
-<body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+<body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen">
     <!-- ===== صحة المنصة: تسجيل الأخطاء (مستقل، خفيف، مش بيمنع أي حاجة) ===== -->
     <script src="assets/js/app-00.js" defer></script>
 <div id="ysr-splash">
@@ -1202,15 +1321,12 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
     <!-- ===================================================================== -->
     <!-- 1. الصفحة الخارجية الفخمة والمتحركة (YOUSRY ACADEMY - قبل الدخول)       -->
     <!-- ===================================================================== -->
-    <div id="external-landing-view" class="min-h-screen flex flex-col justify-between relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-100 dark:from-[#03050a] dark:via-midnight-950 dark:to-[#070e1c] hero-grid-pattern">
+    <div id="external-landing-view" class="landing-shell min-h-screen flex flex-col justify-between relative overflow-hidden">
 
         <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
             <div class="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-brand-500/25 dark:bg-brand-500/15 blur-3xl animate-blob"></div>
             <div class="absolute top-1/3 -left-24 w-[380px] h-[380px] rounded-full bg-amber-400/20 dark:bg-amber-500/12 blur-3xl animate-blob animation-delay-2000"></div>
             <div class="absolute -bottom-24 right-1/3 w-[420px] h-[420px] rounded-full bg-sky-500/20 dark:bg-brand-600/15 blur-3xl animate-blob animation-delay-4000"></div>
-
-            <div class="meteor-streak top-12 right-1/4" style="animation-delay: 0.5s;"></div>
-            <div class="meteor-streak top-40 right-2/3" style="animation-delay: 2.3s;"></div>
 
             <div class="hidden md:flex absolute top-28 right-[8%] w-14 h-14 rounded-2xl bg-white/85 dark:bg-midnight-900/85 border border-brand-500/40 shadow-2xl items-center justify-center text-2xl animate-float">📐</div>
             <div class="hidden md:flex absolute top-44 left-[10%] w-16 h-16 rounded-2xl bg-white/85 dark:bg-midnight-900/85 border border-amber-500/40 shadow-2xl items-center justify-center text-3xl animate-float-reverse">⚛️</div>
@@ -1218,7 +1334,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
             <div class="hidden lg:flex absolute bottom-32 left-[9%] w-14 h-14 rounded-2xl bg-white/85 dark:bg-midnight-900/85 border border-purple-500/40 shadow-2xl items-center justify-center text-2xl animate-float">🚀</div>
         </div>
 
-        <div class="pt-4 px-4 sm:px-6 sticky top-0 z-40">
+        <div class="landing-nav-wrap px-4 sm:px-6 sticky top-0 z-40">
             <header class="max-w-5xl mx-auto rounded-full bg-gradient-to-l from-brand-700 via-brand-600 to-brand-800 text-white px-3 sm:px-6 py-2.5 sm:py-3 shadow-2xl shadow-brand-600/35 border border-white/20 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-3">
                 <div class="ysr-logo select-none cursor-pointer" >
                     <div class="ysr-logo-mark"><img src="logo-mark.webp" alt="منظم" width="128" height="138"></div>
@@ -1238,8 +1354,8 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
             </header>
         </div>
 
-        <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-14">
-            <section class="text-center max-w-3xl mx-auto space-y-6 animate-fade-up">
+        <main class="landing-main relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+            <section class="landing-hero text-center max-w-3xl mx-auto animate-fade-up">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/15 border border-brand-500/40 text-brand-700 dark:text-brand-300 text-xs font-black shadow-sm">
                     <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping"></span>
                     <span class="font-en tracking-wider">منظم • إنجازك يبدأ من هنا</span>
@@ -1249,14 +1365,14 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                     <p id="hero-greet" class="text-sm sm:text-lg font-black text-brand-600 dark:text-brand-300">أهلا بك يا بطل 🎉</p>
                 </div>
 
-<h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight text-slate-900 dark:text-white">
+<h1 class="landing-title text-3xl sm:text-5xl lg:text-6xl font-black leading-tight text-slate-900 dark:text-white">
                     هنا تُصنع الأوائل.. وتُكتب
                     <span class="text-transparent bg-clip-text bg-gradient-to-l from-brand-400 via-amber-400 to-brand-600 text-shimmer block sm:inline">
                         أسطورة تفوقك
                     </span>
                 </h1>
 
-                <p class="text-sm sm:text-lg text-slate-600 dark:text-slate-300 font-bold leading-relaxed max-w-2xl mx-auto">
+                <p class="landing-copy text-sm sm:text-lg text-slate-600 dark:text-slate-300 font-bold leading-relaxed max-w-2xl mx-auto">
                     أهلاً بك في الصرح التعليمي الأذكى لطلاب الثانوية؛ حيث يلتقي التخطيط الاستراتيجي مع الذكاء الاصطناعي، وغرف التحدي المباشرة، والكورسات والامتحانات الإلكترونية لتصل إلى حلمك بأعلى الدرجات.
                 </p>
 
@@ -1273,45 +1389,31 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
 
 
                 <div class="pt-6 flex justify-center">
-                    <div class="relative w-full max-w-2xl p-6 sm:p-8 rounded-3xl bg-white/85 dark:bg-midnight-900/85 backdrop-blur-xl border border-brand-500/35 shadow-2xl animate-float overflow-hidden">
-                        <svg class="absolute -top-16 -left-16 w-48 h-48 text-brand-500/20 animate-orbit pointer-events-none" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="8 6"/>
-                            <circle cx="50" cy="8" r="4" fill="currentColor"/>
-                        </svg>
-                        <svg class="absolute -bottom-16 -right-16 w-48 h-48 text-amber-500/20 animate-orbit-reverse pointer-events-none" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="10 5"/>
-                            <circle cx="92" cy="50" r="4" fill="currentColor"/>
-                        </svg>
-
+                    <div class="landing-showcase relative w-full max-w-2xl p-6 sm:p-8 rounded-3xl bg-white/85 dark:bg-midnight-900/85 backdrop-blur-xl border border-brand-500/35 shadow-2xl overflow-hidden">
                         <div class="flex items-center justify-between mb-5 relative z-10">
-                            <div class="flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-                            </div>
-                            <span class="text-xs font-en font-black px-3 py-1 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-300 border border-brand-500/30">
+                            <span class="landing-showcase-label text-xs font-en font-black px-3 py-1 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-300 border border-brand-500/30">
                                 MONAZZAM SMART ECOSYSTEM • 2026
                             </span>
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center relative z-10">
                             <div class="p-4 rounded-2xl bg-gradient-to-b from-brand-500/15 to-brand-500/5 border border-brand-500/25 hover:scale-105 transition">
-                                <span class="text-3xl block mb-1.5">🤖</span>
+                                <span class="landing-mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span>
                                 <span class="text-xs font-black block">مستشار AI</span>
                                 <span class="text-[10px] text-slate-400 font-bold">تخطيط ذكي</span>
                             </div>
                             <div class="p-4 rounded-2xl bg-gradient-to-b from-amber-500/15 to-amber-500/5 border border-amber-500/25 hover:scale-105 transition">
-                                <span class="text-3xl block mb-1.5">🎬</span>
+                                <span class="landing-mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10 9 5 3-5 3V9Z"/></svg></span>
                                 <span class="text-xs font-black block">كورسات وامتحانات</span>
                                 <span class="text-[10px] text-slate-400 font-bold">شرح وتصحيح فوري</span>
                             </div>
                             <div class="p-4 rounded-2xl bg-gradient-to-b from-sky-500/15 to-sky-500/5 border border-sky-500/25 hover:scale-105 transition">
-                                <span class="text-3xl block mb-1.5">💬</span>
+                                <span class="landing-mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="m12 7 1.3 3 3.2 1.2-3.2 1.3-1.3 3-1.2-3L7.5 11.2l3.3-1.2L12 7Z"/></svg></span>
                                 <span class="text-xs font-black block">غرفة التحدي</span>
                                 <span class="text-[10px] text-slate-400 font-bold">بث سحابي</span>
                             </div>
                             <div class="p-4 rounded-2xl bg-gradient-to-b from-purple-500/15 to-purple-500/5 border border-purple-500/25 hover:scale-105 transition">
-                                <span class="text-3xl block mb-1.5">🛡️</span>
+                                <span class="landing-mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5.2c0 4.5-3 7.7-8 9.8-5-2.1-8-5.3-8-9.8V6l8-3Z"/><path d="m8.8 12 2.1 2.1 4.3-4.4"/></svg></span>
                                 <span class="text-xs font-black block">حماية وأمان</span>
                                 <span class="text-[10px] text-slate-400 font-bold">حماية الحساب</span>
                             </div>
@@ -1320,64 +1422,36 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                 </div>
             </section>
 
-            <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="group rounded-3xl p-6 bg-white/80 dark:bg-midnight-900/80 backdrop-blur-md border border-sky-500/30 hover:border-sky-400 relative overflow-hidden shadow-xl transition-all hover:-translate-y-1">
-                    <span class="absolute top-3 left-5 text-6xl font-en font-black text-sky-500/10 select-none group-hover:scale-110 transition">01</span>
-                    <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center text-3xl shrink-0 shadow-lg shadow-sky-500/30">
-                            ✨
-                        </div>
-                        <div class="space-y-1.5">
-                            <h3 class="text-lg font-black text-slate-900 dark:text-white">تحديد صفك الدراسي ودفعتك فوراً</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                                بمجرد تسجيلك يظهر لك صفك الدراسي وعام دفعتك بوضوح، وتُجهّز المنصة بالكامل لتناسب أهدافك وموادك.
-                            </p>
-                        </div>
+            <section class="landing-feature-grid grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="landing-feature-card group">
+                    <div class="landing-feature-icon sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5.2c0 4.5-3 7.7-8 9.8-5-2.1-8-5.3-8-9.8V6l8-3Z"/><path d="M12 7v6"/><path d="M9 10h6"/></svg></div>
+                    <div class="landing-feature-copy">
+                        <div class="landing-feature-title"><span class="landing-feature-number">01</span><h3>تحديد صفك الدراسي ودفعتك فوراً</h3></div>
+                        <p>بمجرد تسجيلك يظهر لك صفك الدراسي وعام دفعتك بوضوح، وتُجهّز المنصة بالكامل لتناسب أهدافك وموادك.</p>
                     </div>
                 </div>
 
-                <div class="group rounded-3xl p-6 bg-white/80 dark:bg-midnight-900/80 backdrop-blur-md border border-emerald-500/30 hover:border-emerald-400 relative overflow-hidden shadow-xl transition-all hover:-translate-y-1">
-                    <span class="absolute top-3 left-5 text-6xl font-en font-black text-emerald-500/10 select-none group-hover:scale-110 transition">02</span>
-                    <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white flex items-center justify-center text-3xl shrink-0 shadow-lg shadow-emerald-500/30">
-                            🎬
-                        </div>
-                        <div class="space-y-1.5">
-                            <h3 class="text-lg font-black text-slate-900 dark:text-white">كورسات متسلسلة وامتحانات إلكترونية</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                                محاضرات منظمة بالأسابيع، ملازم PDF، وامتحانات بتايمر وتصحيح تلقائي ونموذج إجابة وتفسير فوري.
-                            </p>
-                        </div>
+                <div class="landing-feature-card group">
+                    <div class="landing-feature-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10 9 5 3-5 3V9Z"/><path d="M7 3.5h10"/></svg></div>
+                    <div class="landing-feature-copy">
+                        <div class="landing-feature-title"><span class="landing-feature-number">02</span><h3>كورسات متسلسلة وامتحانات إلكترونية</h3></div>
+                        <p>محاضرات منظمة بالأسابيع، ملازم PDF، وامتحانات بتايمر وتصحيح تلقائي ونموذج إجابة وتفسير فوري.</p>
                     </div>
                 </div>
 
-                <div class="group rounded-3xl p-6 bg-white/80 dark:bg-midnight-900/80 backdrop-blur-md border border-amber-500/30 hover:border-amber-400 relative overflow-hidden shadow-xl transition-all hover:-translate-y-1">
-                    <span class="absolute top-3 left-5 text-6xl font-en font-black text-amber-500/10 select-none group-hover:scale-110 transition">03</span>
-                    <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white flex items-center justify-center text-3xl shrink-0 shadow-lg shadow-amber-500/30">
-                            💬
-                        </div>
-                        <div class="space-y-1.5">
-                            <h3 class="text-lg font-black text-slate-900 dark:text-white">غرفة مذاكرة سحابية متصلة بالسيرفر</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                                تواصل لحظياً عبر Firebase مع مؤشر "يكتب الآن" وعلامات القراءة الحمراء، وصوتيات وملفات.
-                            </p>
-                        </div>
+                <div class="landing-feature-card group">
+                    <div class="landing-feature-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="m12 7 1.3 3 3.2 1.2-3.2 1.3-1.3 3-1.2-3L7.5 11.2l3.3-1.2L12 7Z"/></svg></div>
+                    <div class="landing-feature-copy">
+                        <div class="landing-feature-title"><span class="landing-feature-number">03</span><h3>غرفة مذاكرة سحابية متصلة بالسيرفر</h3></div>
+                        <p>تواصل لحظياً عبر Firebase مع مؤشر "يكتب الآن" وعلامات القراءة الحمراء، وصوتيات وملفات.</p>
                     </div>
                 </div>
 
-                <div class="group rounded-3xl p-6 bg-white/80 dark:bg-midnight-900/80 backdrop-blur-md border border-purple-500/30 hover:border-purple-400 relative overflow-hidden shadow-xl transition-all hover:-translate-y-1">
-                    <span class="absolute top-3 left-5 text-6xl font-en font-black text-purple-500/10 select-none group-hover:scale-110 transition">04</span>
-                    <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-700 text-white flex items-center justify-center text-3xl shrink-0 shadow-lg shadow-purple-500/30">
-                            👑
-                        </div>
-                        <div class="space-y-1.5">
-                            <h3 class="text-lg font-black text-slate-900 dark:text-white">حماية وأمان حسابك</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold">
-                                بياناتك الدراسية وخصوصيتك مهمة أثناء استخدام المنصة.
-                            </p>
-                        </div>
+                <div class="landing-feature-card group">
+                    <div class="landing-feature-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5.2c0 4.5-3 7.7-8 9.8-5-2.1-8-5.3-8-9.8V6l8-3Z"/><path d="m8.8 12 2.1 2.1 4.3-4.4"/></svg></div>
+                    <div class="landing-feature-copy">
+                        <div class="landing-feature-title"><span class="landing-feature-number">04</span><h3>حماية وأمان حسابك</h3></div>
+                        <p>بياناتك الدراسية وخصوصيتك مهمة أثناء استخدام المنصة.</p>
                     </div>
                 </div>
             </section>
@@ -1676,7 +1750,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap">
-                    <a id="ysr-owner-admin-link" href="/admin/" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-2xl border border-cyan-300/35 bg-cyan-400/15 text-cyan-100 hover:bg-cyan-400/25 text-xs font-black transition items-center gap-2 whitespace-nowrap">
+                    <a id="ysr-owner-admin-link" href="/admin/" target="_blank" rel="noopener noreferrer" class="hidden inline-flex px-3 py-2 rounded-2xl border border-cyan-300/35 bg-cyan-400/15 text-cyan-100 hover:bg-cyan-400/25 text-xs font-black transition items-center gap-2 whitespace-nowrap">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 8h8M8 12h5M8 16h3"/><path d="M17 14v4m-2-2h4"/></svg>
                         <span>لوحة الإدارة</span>
                     </a>

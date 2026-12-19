@@ -711,9 +711,10 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             setTimeout(function () { try { window.ysrLoadSettingsFromCloud(); } catch (e) {} }, 1500);
             setTimeout(function () { try { if (typeof admFillSettings === 'function') admFillSettings(); } catch (e) {} }, 2000);
         });
-        function openAuthModal(tab = 'signup') {
-            if (typeof ACCOUNTS_ENABLED !== 'undefined' && ACCOUNTS_ENABLED && String(tab) === 'signup') { acctOpen(); return; }
-            document.getElementById('auth-modal').classList.remove('hidden');
+        function openAuthModal(tab = 'login') {
+            const modal = document.getElementById('auth-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
             switchAuthTab(tab);
         }
 
@@ -730,11 +731,6 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             const tabLogin = document.getElementById('auth-tab-login');
             document.getElementById('auth-error-box').classList.add('hidden');
 
-            if (tab === 'signup' && typeof ACCOUNTS_ENABLED !== 'undefined' && ACCOUNTS_ENABLED) {
-                try { closeAuthModal(); } catch (err) {}
-                try { acctOpen(); } catch (err) {}
-                return;
-            }
             if (tab === 'signup') {
                 signupForm.classList.remove('hidden');
                 loginForm.classList.add('hidden');
@@ -763,18 +759,28 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
 
         function handleSignUp(e) {
             e.preventDefault();
-            // مفيش تسجيل محلي خلاص: أي حساب جديد بيتسجل في قاعدة البيانات ويظهر في لوحة الأدمن
+            // Preserve the selected signup details while continuing through the existing Firebase phone-verification form.
+            const signupForm = e.currentTarget || e.target;
+            const fieldValue = function (selector) { const field = signupForm && signupForm.querySelector(selector); return field ? String(field.value || '').trim() : ''; };
+            const name = fieldValue('#signup-name').replace(/\s+/g, ' ');
+            const email = fieldValue('#signup-email').toLowerCase();
+            const grade = fieldValue('#signup-grade');
+            const year = fieldValue('#signup-year');
+            const passwordField = signupForm && signupForm.querySelector('#signup-password');
+            const password = passwordField ? passwordField.value : '';
             if (typeof ACCOUNTS_ENABLED !== 'undefined' && ACCOUNTS_ENABLED) {
-                try { closeAuthModal(); } catch (err) {}
-                try { acctOpen(); } catch (err) {}
-                showToast('التسجيل بقى من نموذج «إنشاء حساب» — كمّل بياناتك هناك 📝', '📝');
+                if (name.length < 3) { showAuthError('اكتب اسمك بالكامل'); return; }
+                if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showAuthError('الإيميل مش مظبوط'); return; }
+                if (password.length < 6) { showAuthError('كلمة السر 6 حروف على الأقل'); return; }
+                closeAuthModal();
+                acctOpen();
+                document.getElementById('acct-name').value = name;
+                document.getElementById('acct-email').value = email;
+                document.getElementById('acct-grade').value = grade;
+                document.getElementById('acct-pass').value = password;
+                showToast('كمّل رقم الموبايل لإرسال طلب التسجيل 📝', '📝');
                 return;
             }
-            const name = document.getElementById('signup-name').value.trim().replace(/\s+/g, ' ');
-            const email = document.getElementById('signup-email').value.trim().toLowerCase();
-            const grade = document.getElementById('signup-grade').value;
-            const year = document.getElementById('signup-year').value;
-            const password = document.getElementById('signup-password').value;
 
             if (name.length < 2) {
                 showAuthError('من فضلك اكتب اسمك بالكامل بشكل صحيح');

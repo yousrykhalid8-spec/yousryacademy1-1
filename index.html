@@ -1145,6 +1145,8 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
 #ysr-lp .lp-entry-actions { display:grid; gap:10px; }
 #ysr-lp .lp-entry-card { padding:18px 16px 16px; }
 #ysr-lp .lp-btn.secondary { background:rgba(255,255,255,.07); color:#f7f1eb; box-shadow:none; border:1px solid rgba(255,255,255,.12); }
+/* The local Tailwind subset omits this utility, so clip the animated gradient to its letters. */
+#external-landing-view .text-shimmer { -webkit-background-clip:text !important; background-clip:text !important; -webkit-text-fill-color:transparent; }
 </style>
 </head>
 <body class="bg-slate-100 dark:bg-midnight-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
@@ -1245,7 +1247,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                         <span>انضم للمنصة</span>
                         <span class="group-hover:-translate-x-1 transition-transform">←</span>
                     </button>
-                    <button onclick="openAuthModal('login')" class="px-7 py-4 rounded-2xl bg-white/90 dark:bg-midnight-900/90 backdrop-blur-md border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 font-black text-sm shadow-lg transition cursor-pointer">
+                    <button onclick="openAuthModal('login')" class="px-7 py-4 rounded-2xl bg-white/90 dark:bg-midnight-900/90 backdrop-blur-md border-2 border-slate-200 dark:border-slate-700 hover:border-brand-500 font-black text-sm text-slate-900 dark:text-slate-100 shadow-lg transition cursor-pointer">
                         تسجيل الدخول
                     </button>
                 </div>

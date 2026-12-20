@@ -156,6 +156,36 @@ function summaryOf(msg) {
     return 'رسالة جديدة';
 }
 
+async function chatMetadataEvent(body, at) {
+    const room = String(body.room || '').trim();
+    const msgId = String(body.msgId || '').trim();
+    if (!room || room.length > 80 || /[.#$\[\]\/\u0000-\u001f]/.test(room) || !/^[A-Za-z0-9_-]{1,128}$/.test(msgId)) return { ok: false, error: 'message' };
+    const identity = await whoIs(body.idToken);
+    if (!identity) return { ok: false, error: 'auth' };
+    const msg = await dbGet(`yousry_rooms/${room}/messages/${msgId}`, at);
+    if (!msg || String(msg.accountUid || '') !== identity.uid) return { ok: false, error: 'message-owner' };
+    const sentAt = Number(msg.timestamp) || 0;
+    if (!sentAt || Math.abs(Date.now() - sentAt) > 5 * 60 * 1000) return { ok: false, error: 'not-new' };
+    const user = await dbGet('users/' + identity.uid, at);
+    const ownerUid = String((await dbGet('settings/platform/ownerUid', at)) || '');
+    if (!user || (user.status !== 'approved' && identity.uid !== ownerUid && user.isAdmin !== true)) return { ok: false, error: 'account' };
+    const key = crypto.createHash('sha256').update(room + '|' + msgId).digest('hex').slice(0, 32);
+    await dbPut('settings/platform/chatMetadata/' + key, {
+        sender: alertText(user.name || 'طالب', 80),
+        room: alertText(room, 80),
+        at: sentAt
+    }, at);
+    try {
+        const logs = (await dbGet('settings/platform/chatMetadata', at)) || {};
+        const ids = Object.keys(logs);
+        if (ids.length > 1000) {
+            ids.sort((a, b) => (Number(logs[a] && logs[a].at) || 0) - (Number(logs[b] && logs[b].at) || 0));
+            for (const old of ids.slice(0, ids.length - 1000)) await dbPut('settings/platform/chatMetadata/' + old, null, at);
+        }
+    } catch (e) {}
+    return { ok: true };
+}
+
 /* ---------- إشعار رسالة جديدة ---------- */
 async function chatPush(body, at) {
     const room = String(body.room || '').trim();
@@ -433,11 +463,36 @@ async function signupEvent(body, at) {
     if (!user || user.status !== 'pending') return { ok: false, error: 'not-pending' };
     const sent = await notifySlackEvent({
         uid, kind: 'signup', who: user.name || 'طالب جديد',
-        what: `طلب حساب جديد${user.grade ? ' — ' + alertText(user.grade, 50) : ''}`,
+        what: `طلب حساب جديد${user.email ? ' — ' + alertText(user.email, 90) : ''}${user.grade ? ' — ' + alertText(user.grade, 50) : ''}`,
         at: Number(user.createdAt) || Date.now()
     }, at);
     const pushResult = await newAccountNotify({ uid }, at);
     return { ok: true, sent, push: pushResult };
+}
+
+async function createRecoveryRequest(body, at) {
+    const email = String(body.email || '').trim().toLowerCase();
+    if (email.length > 254 || !/^[^@\s]{1,120}@[^@\s]{1,120}\.[^@\s]{1,64}$/.test(email)) return { ok: false, error: 'email' };
+    const note = String(body.note || '').trim().slice(0, 240);
+    const id = 'rr_' + Date.now().toString(36) + '_' + crypto.randomBytes(6).toString('hex');
+    const now = Date.now();
+    await dbPut('recoveryRequests/' + id, {
+        contact: email, note, status: 'pending', via: 'reset-email', ts: now,
+        createdAt: new Date(now).toISOString()
+    }, at);
+    let notification = false;
+    try { notification = (await recoveryRequestEvent({ requestId: id }, at)).sent === true; } catch (e) {}
+    return { ok: true, requestId: id, notification };
+}
+
+async function finishRecoveryRequest(body, at) {
+    const id = String(body.requestId || '').trim();
+    const status = String(body.status || '');
+    if (!/^rr_[A-Za-z0-9_-]{1,100}$/.test(id) || !['sent', 'failed'].includes(status)) return { ok: false, error: 'request' };
+    const rec = await dbGet('recoveryRequests/' + id, at);
+    if (!rec || rec.via !== 'reset-email') return { ok: false, error: 'request' };
+    await dbPatch('recoveryRequests/' + id, { status: status === 'sent' ? 'done' : 'failed', doneAt: Date.now(), via: status === 'sent' ? 'reset-link' : 'reset-failed' }, at);
+    return { ok: true };
 }
 
 async function recoveryRequestEvent(body, at) {
@@ -445,8 +500,8 @@ async function recoveryRequestEvent(body, at) {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return { ok: false, error: 'request' };
     const rec = await dbGet('recoveryRequests/' + id, at);
     if (!rec || rec.via !== 'reset-email' || !rec.contact || Math.abs(Date.now() - (Number(rec.ts) || 0)) > 30 * 60 * 1000) return { ok: false, error: 'request' };
-    const contact = alertText(rec.contact, 90);
-    const sent = await notifySlackEvent({ uid: 'recovery-' + contact, kind: 'recovery', who: contact, what: 'طلب استعادة كلمة السر', at: Number(rec.ts) || Date.now() }, at);
+    const fingerprint = crypto.createHash('sha256').update(String(rec.contact || '')).digest('hex').slice(0, 24);
+    const sent = await notifySlackEvent({ uid: 'recovery-' + fingerprint, kind: 'recovery', who: 'طالب', what: 'طلب استعادة كلمة السر', at: Number(rec.ts) || Date.now() }, at);
     return { ok: true, sent };
 }
 
@@ -629,7 +684,20 @@ async function claimSlackSlot(uid, kind, fingerprint, at) {
     return !!(result && result.ok && !result.skipped);
 }
 
-async function notifySlackEvent({ uid, kind, who, what, at, fingerprint }, access) {
+const ALERT_WHY = {
+    signup: 'مراجعة طلب تسجيل جديد',
+    login: 'متابعة دخول المستخدم',
+    course: 'تسجيل نشاط أو طلب تفعيل كورس',
+    lesson: 'متابعة فتح الدروس',
+    exam: 'تسجيل محاولة امتحان',
+    room: 'متابعة نشاط غرفة الدردشة',
+    recovery: 'متابعة طلب استعادة الحساب',
+    support: 'توجيه طلب مساعدة للمراجعة',
+    error: 'رصد مشكلة تقنية لمراجعتها',
+    test: 'فحص إعدادات التنبيه'
+};
+
+async function notifySlackEvent({ uid, kind, who, what, why, at, fingerprint }, access) {
     if (!String(process.env.SLACK_WEBHOOK_URL || '').trim()) return false;
     const safeKind = String(kind || 'error');
     const sentAt = Number(at) || Date.now();
@@ -637,8 +705,9 @@ async function notifySlackEvent({ uid, kind, who, what, at, fingerprint }, acces
     if (!allowed) return false;
     const actor = alertText(who || 'زائر', 80) || 'زائر';
     const detail = alertText(what || '', 220) || 'نشاط جديد';
+    const reason = alertText(why || ALERT_WHY[safeKind] || 'تسجيل حدث للنظام', 120);
     const link = alertLink(safeKind);
-    return slack('نشاط جديد على منظم', [`${actor} — ${detail} — ${cairoTime(sentAt)}${link ? ' — ' + link : ''}`]);
+    return slack('نشاط جديد على منظم', [`من: ${actor} — ماذا: ${detail} — لماذا: ${reason} — الوقت: ${cairoTime(sentAt)}${link ? ' — ' + link : ''}`]);
 }
 
 function isSameSiteRequest(req) {
@@ -674,6 +743,11 @@ export default async function handler(req, res) {
             let body = req.body;
             if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
             body = body || {};
+            if (body.event === 'chat-metadata') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                return res.status(200).json(await chatMetadataEvent(body, at));
+            }
             if (body.event === 'error') {
                 if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
                 if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
@@ -697,6 +771,16 @@ export default async function handler(req, res) {
                 if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
                 if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
                 return res.status(200).json(await signupEvent(body, at));
+            }
+            if (body.event === 'recovery-create') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                return res.status(200).json(await createRecoveryRequest(body, at));
+            }
+            if (body.event === 'recovery-finish') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                return res.status(200).json(await finishRecoveryRequest(body, at));
             }
             if (body.event === 'recovery-request') {
                 if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });

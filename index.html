@@ -542,7 +542,8 @@ a[href^="#"] { scroll-margin-top: 90px; }
 </style>
 <style id="monazzam-mobile-nav-style">
 #monazzam-mobile-nav { display: none; }
-@media (max-width: 1180px) {
+@media (max-width: 2400px) {
+    body.monazzam-mobile-nav-ready:has(#internal-platform-wrapper.hidden) #monazzam-mobile-nav { display: none !important; }
     body.monazzam-mobile-nav-ready {
         --monazzam-nav-bottom: max(18px, env(safe-area-inset-bottom, 0px));
         --monazzam-nav-height: 65px;
@@ -662,7 +663,7 @@ a[href^="#"] { scroll-margin-top: 90px; }
         border-radius: 50%;
     }
     body.monazzam-mobile-nav-ready #main-nav-bar { display: none; }
-    @media (max-width: 1180px) { body:not(.monazzam-more-open) #main-nav-bar { display: none !important; } }
+    @media (max-width: 2400px) { body:not(.monazzam-more-open) #main-nav-bar { display: none !important; } }
     body.monazzam-mobile-nav-ready.monazzam-more-open #main-nav-bar {
         display: block !important;
         position: fixed;
@@ -700,6 +701,11 @@ a[href^="#"] { scroll-margin-top: 90px; }
     body.monazzam-mobile-nav-ready:has(#internal-platform-wrapper:not(.hidden)) :is(#ysr-strict-bar, #ysr-token-bar) { bottom: var(--monazzam-nav-clearance) !important; }
     body.monazzam-mobile-nav-ready:has(#room-chat-input:focus) #monazzam-mobile-nav { visibility: hidden; }
     body.monazzam-mobile-nav-ready.monazzam-more-open :is(#floating-wa, #ai-fab, #ai-fab-bubble, #ysr-top) { visibility: hidden; }
+}
+@media (min-width: 1181px) and (max-width: 2400px) {
+    body.monazzam-mobile-nav-ready { --monazzam-nav-height: 72px; }
+    body.monazzam-mobile-nav-ready #monazzam-mobile-nav { max-width: 620px; }
+    body.monazzam-mobile-nav-ready.monazzam-more-open #main-nav-bar { max-width: 560px; }
 }
 </style>
 <style id="auth-modal-style">
@@ -1200,8 +1206,8 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
   #external-landing-view .landing-hero > .pt-6 { padding-top: .75rem; }
   #external-landing-view .landing-hero > div:first-child { align-self: center; }
   #external-landing-view .landing-title {
-    width: 100%; max-width: 920px; font-size: clamp(2.7rem, 11.5vw, 5.35rem); font-weight: 900;
-    line-height: .98; letter-spacing: -.035em; text-wrap: balance; color: #1c1917;
+    width: 100%; max-width: 920px; font-size: clamp(2.2rem, 9.6vw, 4.8rem); font-weight: 900;
+    line-height: 1.22; letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere; color: #1c1917;
   }
   html.dark #external-landing-view .landing-title { color: #fffaf6; text-shadow: 0 4px 30px rgba(0,0,0,.24); }
   #external-landing-view .landing-copy { max-width: 42rem; font-size: clamp(.9rem, 3.4vw, 1.12rem); line-height: 1.8; }
@@ -1268,7 +1274,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
   @media (max-width: 380px) {
     #external-landing-view .landing-nav-wrap { padding-inline: 12px; }
     #external-landing-view .landing-main { padding-inline: 14px; padding-top: 1rem; }
-    #external-landing-view .landing-title { font-size: clamp(2.55rem, 11vw, 2.85rem); }
+    #external-landing-view .landing-title { font-size: clamp(2rem, 9.5vw, 2.45rem); line-height: 1.22; letter-spacing: 0; }
     #external-landing-view .landing-hero { gap: .95rem; }
     #external-landing-view .landing-showcase { padding: 16px !important; }
     #external-landing-view .landing-showcase .grid > div { min-height: 104px; padding: 9px 6px; }
@@ -2534,9 +2540,43 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                 </div>
             </div>
 
-            <!-- 5. شبكة بطاقات الكورسات الرئيسية (بتصميم احترافي مستوحى من الصور) -->
+            <section id="brain-sample-entry" class="rounded-3xl border border-orange-500/25 bg-white dark:bg-midnight-900 overflow-hidden shadow-lg grid sm:grid-cols-[180px_1fr] items-center">
+                <img src="assets/anatomy/brain-poster.webp" alt="نموذج ثلاثي الأبعاد للمخ من الجانب" class="w-full h-40 sm:h-full object-contain bg-stone-100 dark:bg-midnight-950 p-2">
+                <div class="p-5 sm:p-6 space-y-2">
+                    <span class="inline-flex rounded-full px-3 py-1 bg-orange-500/10 text-orange-700 dark:text-orange-300 text-[10px] font-black">عينة أولى · المخ فقط</span>
+                    <h3 class="text-lg font-black">استكشف الدماغ ثلاثي الأبعاد</h3>
+                    <p class="text-xs leading-6 text-slate-600 dark:text-slate-300">لفّ النموذج واختر جزءاً لقراءة شرح مختصر. هذه نسخة تجريبية للمراجعة، قبل إضافة أي أعضاء أخرى.</p>
+                    <button type="button" onclick="window.ysrAnatomyOpenBrain()" class="px-5 py-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black shadow cursor-pointer">افتح عينة المخ</button>
+                </div>
+            </section>
+            <!-- 5. شبكة بطاقات الكورسات الرئيسية -->
             <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
+
+        <div id="brain-anatomy-modal" class="hidden fixed inset-0 z-[170] bg-black/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="brain-anatomy-title">
+            <div class="max-w-5xl mx-auto my-auto rounded-3xl overflow-hidden border border-orange-500/25 shadow-2xl" style="background:#17191f;color:#f5f2ef">
+                <header class="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-white/10">
+                    <div><h2 id="brain-anatomy-title" class="text-base sm:text-lg font-black">عينة تشريح الدماغ</h2><p class="mt-1 text-[10px] text-slate-400">حرّك النموذج بإصبعك أو بالفأرة، واختر جزءاً من القائمة.</p></div>
+                    <button type="button" onclick="window.ysrAnatomyCloseBrain()" class="shrink-0 w-10 h-10 rounded-xl bg-white/10 hover:bg-rose-500 text-white text-lg font-black" aria-label="إغلاق">×</button>
+                </header>
+                <div class="grid md:grid-cols-[1.1fr_.9fr]">
+                    <div class="min-h-[300px] sm:min-h-[440px] bg-gradient-to-br from-[#1e2430] to-[#15171c] p-3 sm:p-5 flex flex-col">
+                        <model-viewer id="brain-model-viewer" src="assets/anatomy/brain.glb" poster="assets/anatomy/brain-poster.webp" alt="نموذج ثلاثي الأبعاد للمخ البشري" camera-controls auto-rotate rotation-per-second="14deg" shadow-intensity="1" exposure="1.1" environment-image="neutral" camera-orbit="0deg 72deg 2.5m" touch-action="pan-y" style="width:100%;height:100%;min-height:280px;flex:1;background:transparent;--poster-color:transparent">
+                            <span slot="progress-bar" class="hidden"></span>
+                        </model-viewer>
+                        <p class="text-[9px] text-slate-500 text-center mt-2">النموذج للعرض العام، والأزرار تشرح المناطق ولا تلوّنها على المجسم.</p>
+                    </div>
+                    <div class="p-4 sm:p-6 space-y-4">
+                        <div id="brain-part-list" class="grid grid-cols-2 gap-2" role="group" aria-label="أجزاء الدماغ"></div>
+                        <article class="min-h-32 rounded-2xl border border-white/10 bg-white/5 p-4">
+                            <h3 id="brain-part-title" class="font-black text-orange-300">اختر جزءاً</h3>
+                            <p id="brain-part-description" class="mt-2 text-xs leading-7 text-slate-300">يشرح هذا النموذج مواقع ووظائف عامة بصورة مبسطة. وظائف مناطق الدماغ متداخلة ولا تقتصر على وظيفة واحدة.</p>
+                        </article>
+                        <p class="text-[9px] leading-5 text-slate-500">شرح مبسط للتعلم العام، وليس تشخيصاً أو نصيحة طبية. المصدر: <a href="https://www.brainfacts.org/brain-anatomy-and-function/anatomy/2022/major-brain-landmarks-110822" target="_blank" rel="noopener noreferrer" class="text-orange-300 underline">BrainFacts / Society for Neuroscience</a>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- نافذة الامتحان الإلكتروني التفاعلي (MCQ + تايمر + نموذج الإجابة والتفسير) -->
         <div id="interactive-quiz-modal" class="hidden fixed inset-0 z-[125] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
@@ -3569,5 +3609,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
 <script id="ysr-ds-motion" src="assets/js/ds.js" defer></script>
 <script id="ysr-auth-recovery" src="assets/js/auth-recovery.js" defer></script>
 <script id="ysr-ds-emoji" src="assets/js/ds-emoji.js" defer></script>
+<script src="assets/vendor/model-viewer-4.4.0.min.js" defer></script>
+<script src="assets/js/app-24.js" defer></script>
 </body>
 </html>

@@ -45,41 +45,42 @@
       return;
     }
     var a = api();
-    if (!a || !a.auth || !a.sendPasswordResetEmail || !a.push || !a.ref || !a.set) {
+    if (!a || !a.auth || !a.sendPasswordResetEmail) {
       message('الاتصال لسه بيجهز. جرّب تاني بعد لحظة.', true);
       return;
     }
     if (btn) btn.classList.add('is-loading');
-    var requestRef = a.push(a.ref(a.db, PATH));
-    var logPromise = a.set(requestRef, {
-      contact: email, note: note, status: 'pending', via: 'reset-email',
-      ts: Date.now(), createdAt: new Date().toISOString()
-    });
-    var mailPromise = a.sendPasswordResetEmail(a.auth, email, resetAction(continueUrl()));
+    var requestId = '';
     try {
-      var results = await Promise.allSettled([logPromise, mailPromise]);
-      var logged = results[0].status === 'fulfilled';
-      var sent = results[1].status === 'fulfilled';
-      if (logged) {
-        try {
-          fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'recovery-request', requestId: requestRef.key }), keepalive: true }).catch(function () {});
-        } catch (e) {}
-      }
-      if (logged && sent && a.update) {
-        try { await a.update(a.ref(a.db, PATH + '/' + requestRef.key), { status: 'done', doneAt: Date.now(), via: 'reset-link' }); } catch (e) {}
-      }
-      if (sent) {
-        message('لو البريد مسجل في المنصة، هيجيلك رابط تغيير كلمة السر. افحص الوارد والرسائل غير المرغوب فيها. مش وصلك في دقيقتين؟ ابعت طلب تاني أو كلّم المشرف.', false);
-        var form = field('recovery-form');
-        if (form) { try { form.reset(); } catch (e) {} }
-      } else {
-        message('مش قادرين نبعت رابط الاسترجاع دلوقتي. جرّب تاني بعد شوية، ولو المشكلة كملت كلّم المشرف من المنصة.', true);
-      }
-      if (!logged) console.warn('[recovery] request log could not be saved');
-    } catch (e) {
-      message('مش قادرين نبعت رابط الاسترجاع دلوقتي. جرّب تاني بعد شوية.', true);
-    } finally {
-      if (btn) btn.classList.remove('is-loading');
+      var logRes = await fetch('/api/push', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'recovery-create', email: email, note: note }), keepalive: true
+      });
+      var logData = await logRes.json();
+      if (logData && logData.ok) requestId = String(logData.requestId || '');
+      else console.warn('[recovery] server log could not be saved');
+    } catch (e) { console.warn('[recovery] server log unavailable'); }
+    var sent = false;
+    try {
+      await a.sendPasswordResetEmail(a.auth, email, resetAction(continueUrl()));
+      sent = true;
+    } catch (e) {}
+    if (requestId) {
+      try {
+        fetch('/api/push', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: 'recovery-finish', requestId: requestId, status: sent ? 'sent' : 'failed' }), keepalive: true
+        }).catch(function () {});
+      } catch (e) {}
     }
+    if (sent) {
+      message('لو البريد مسجل في المنصة، هيجيلك رابط تغيير كلمة السر. افحص الوارد والرسائل غير المرغوب فيها. مش وصلك في دقيقتين؟ ابعت طلب تاني أو كلّم المشرف.', false);
+      var form = field('recovery-form');
+      if (form) { try { form.reset(); } catch (e) {} }
+      if (!requestId) console.warn('[recovery] request was not logged for admin review');
+    } else {
+      message('مش قادرين نبعت رابط الاسترجاع دلوقتي. جرّب تاني بعد شوية، ولو المشكلة كملت كلّم المشرف من المنصة.', true);
+    }
+    if (btn) btn.classList.remove('is-loading');
   };
 })();

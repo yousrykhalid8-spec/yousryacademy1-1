@@ -659,7 +659,6 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                     var val = snap.val();
                     ysrApplySettings(val);
                     try { localStorage.setItem(YSR_SETTINGS_KEY, JSON.stringify(val)); } catch (e) {}
-                    try { if (typeof ysrEnforceStrictAuth === 'function') ysrEnforceStrictAuth(); } catch (e) {}
                 }
             } catch (e) {}
         };
@@ -1010,22 +1009,64 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
 
         function checkInitialSession() {
             const raw = localStorage.getItem(SESSION_KEY);
-            if (raw) {
-                try {
-                    currentUser = JSON.parse(raw);
-                    try { window.currentUser = currentUser; } catch (e) {}
-                    if (currentUser && !currentUser.email) {
-                        localStorage.removeItem(SESSION_KEY);
-                        currentUser = null;
-                        return;
-                    }
-                    if (currentUser && currentUser.name) {
-                        enterInternalPlatform();
-                        try { ysrEnforceStrictAuth(); } catch (e) {}
-                        try { ysrCheckToken(); } catch (e) {}
-                    }
-                } catch (e) {}
+            if (!raw) return;
+            let saved = null;
+            try { saved = JSON.parse(raw); } catch (e) {}
+            if (!saved || !saved.email) { localStorage.removeItem(SESSION_KEY); return; }
+            if (!ACCOUNTS_ENABLED) {
+                currentUser = saved;
+                try { window.currentUser = currentUser; } catch (e) {}
+                if (currentUser.name) enterInternalPlatform();
+                return;
             }
+            var stopped = false;
+            var attempts = 0;
+            var timer = setInterval(function () {
+                attempts++;
+                var api = window.__ysrApi;
+                if (!api || !api.auth || !api.onAuthStateChanged || !api.get || !api.ref) {
+                    if (attempts >= 40) { clearInterval(timer); localStorage.removeItem(SESSION_KEY); }
+                    return;
+                }
+                clearInterval(timer);
+                var stopAuth = function () { stopped = true; try { if (typeof unsubscribe === 'function') unsubscribe(); } catch (e) {} };
+                var unsubscribe = null;
+                try {
+                    unsubscribe = api.onAuthStateChanged(api.auth, async function (authUser) {
+                        if (stopped) return;
+                        stopAuth();
+                        if (currentUser && currentUser.uid) return;
+                        if (!authUser || !authUser.uid) { localStorage.removeItem(SESSION_KEY); return; }
+                        if (String(saved.email || '').trim().toLowerCase() !== String(authUser.email || '').trim().toLowerCase()) { localStorage.removeItem(SESSION_KEY); return; }
+                        try {
+                            const snap = await api.get(api.ref(api.db, 'users/' + authUser.uid));
+                            const record = snap && snap.exists && snap.exists() ? snap.val() : null;
+                            if (!record) { localStorage.removeItem(SESSION_KEY); return; }
+                            if (record.status === 'pending') {
+                                localStorage.removeItem(SESSION_KEY);
+                                currentUser = null;
+                                try { window.currentUser = null; } catch (e) {}
+                                acctShowPending();
+                                return;
+                            }
+                            if (record.status !== 'approved') { localStorage.removeItem(SESSION_KEY); return; }
+                            currentUser = {
+                                name: record.name || authUser.email || saved.name || 'طالب',
+                                email: record.email || authUser.email || saved.email,
+                                grade: record.grade || 'الصف الثالث الثانوي',
+                                year: saved.year || '2026 / 2027',
+                                uid: authUser.uid,
+                                createdAt: record.createdAt || saved.createdAt || Date.now()
+                            };
+                            try { window.currentUser = currentUser; } catch (e) {}
+                            try { if (typeof window.__ysrSetDeviceId === 'function') window.__ysrSetDeviceId(authUser.uid); } catch (e) {}
+                            enterInternalPlatform();
+                        } catch (e) {
+                            localStorage.removeItem(SESSION_KEY);
+                        }
+                    });
+                } catch (e) { localStorage.removeItem(SESSION_KEY); }
+            }, 250);
         }
 
         // =====================================================================
@@ -1900,9 +1941,9 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                                 <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">${escapeHTML(c.desc || 'شرح تفصيلي + ملازم PDF + امتحانات إلكترونية')}</p>
 
                                 <!-- حالة النشر والعد التنازلي للمشرف -->
-                                <div class="p-2.5 rounded-xl ${isScheduled ? 'bg-amber-500/15 text-amber-500 border border-amber-500/30' : 'bg-emerald-500/10 text-emerald-500'} text-[11px] font-black flex items-center justify-between">
-                                    <span>${isScheduled ? '⏳ متبقي على النشر:' : '🌐 حالة النشر:'}</span>
-                                    <span>${remText}</span>
+                                <div data-course-status class="p-2.5 rounded-xl ${isScheduled ? 'bg-amber-500/15 text-amber-500 border border-amber-500/30' : 'bg-emerald-500/10 text-emerald-500'} text-[11px] font-black flex items-center justify-between">
+                                    <span data-course-status-label>${isScheduled ? '⏳ متبقي على النشر:' : '🌐 حالة النشر:'}</span>
+                                    <span data-course-publish-at="${isScheduled ? c.publishAt : ''}">${remText}</span>
                                 </div>
 
                                 <!-- شريط التقدم المصغر -->
@@ -4390,10 +4431,25 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         }, 20000);
         checkInitialSession();
         setInterval(updateExamCountdown, 30000);
-        // تحديث العد التنازلي للكورسات المجدولة كل ثانية
+        // تحديث عدادات النشر من غير إعادة بناء شبكة الكورسات كل ثانية
         setInterval(() => {
             const coursesView = document.getElementById('page-courses-view');
-            if (coursesView && !coursesView.classList.contains('hidden') && !activeCourseId) {
-                renderCourses();
-            }
+            if (!coursesView || coursesView.classList.contains('hidden') || activeCourseId) return;
+            const now = Date.now();
+            document.querySelectorAll('#courses-grid [data-course-publish-at]').forEach((countdown) => {
+                const publishAt = Number(countdown.dataset.coursePublishAt || 0);
+                if (!publishAt) return;
+                const status = countdown.closest('[data-course-status]');
+                if (!status) return;
+                if (publishAt > now) {
+                    countdown.textContent = formatRemainingTime(publishAt - now);
+                    return;
+                }
+                const label = status.querySelector('[data-course-status-label]');
+                if (label) label.textContent = '🌐 حالة النشر:';
+                countdown.textContent = 'منشور ومتاح للجميع ✅';
+                status.classList.remove('bg-amber-500/15', 'text-amber-500', 'border', 'border-amber-500/30');
+                status.classList.add('bg-emerald-500/10', 'text-emerald-500');
+                countdown.dataset.coursePublishAt = '';
+            });
         }, 1000);

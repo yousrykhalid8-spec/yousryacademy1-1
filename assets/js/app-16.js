@@ -320,6 +320,106 @@
 
 
 
+    /* ---------------- الإعلانات والبانر داخل التطبيق ---------------- */
+    var noticeUnsubs = [];
+    function stopStudentNotices() {
+        noticeUnsubs.forEach(function (fn) { try { if (typeof fn === 'function') fn(); } catch (e) {} });
+        noticeUnsubs = [];
+    }
+    function dismissed(uid, id) {
+        try { return localStorage.getItem('ysr_notice_dismissed_' + uid + '_' + id) === '1'; } catch (e) { return false; }
+    }
+    function showStudentNotice(uid, record) {
+        var rec = record || {};
+        var id = String(rec.id || '');
+        if (!id || dismissed(uid, id)) return;
+        var wrap = el('internal-platform-wrapper');
+        if (!wrap) return;
+        var box = el('ysr-student-notice');
+        if (!box) {
+            box = document.createElement('section');
+            box.id = 'ysr-student-notice';
+            box.style.cssText = 'position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:122;max-width:620px;margin-inline:auto;padding:14px 16px;border-radius:18px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;box-shadow:0 12px 30px #0003;direction:rtl;font-family:Cairo,sans-serif';
+            document.body.appendChild(box);
+        }
+        box.replaceChildren();
+        var head = document.createElement('div');
+        head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:900';
+        var title = document.createElement('strong'); title.textContent = String(rec.title || 'إعلان جديد').slice(0, 120);
+        var close = document.createElement('button'); close.type = 'button'; close.textContent = 'إغلاق'; close.setAttribute('aria-label', 'إغلاق الإعلان');
+        close.style.cssText = 'border:0;border-radius:10px;padding:6px 10px;background:#e2e8f0;color:#334155;font-weight:800;cursor:pointer';
+        close.onclick = function () {
+            try { localStorage.setItem('ysr_notice_dismissed_' + uid + '_' + id, '1'); } catch (e) {}
+            try { var a = api(); if (a && a.update) a.update(a.ref(a.db, 'users/' + uid + '/notifications/' + id), { read: true }).catch(function () {}); } catch (e) {}
+            box.remove();
+        };
+        head.appendChild(title); head.appendChild(close); box.appendChild(head);
+        var body = document.createElement('p'); body.textContent = String(rec.body || '').slice(0, 400);
+        body.style.cssText = 'margin:8px 0 0;line-height:1.8;font-size:13px;white-space:pre-wrap'; box.appendChild(body);
+        var linkText = String(rec.link || '').trim();
+        if (linkText) {
+            try {
+                var link = new URL(linkText, location.origin);
+                if (link.protocol === 'https:' || link.origin === location.origin) {
+                    var aEl = document.createElement('a'); aEl.href = link.href; aEl.textContent = 'افتح الإعلان';
+                    aEl.rel = 'noopener noreferrer'; aEl.style.cssText = 'display:inline-block;margin-top:8px;color:#c2410c;font-weight:900';
+                    box.appendChild(aEl);
+                }
+            } catch (e) {}
+        }
+    }
+    function showPlatformBanner(uid, grade, raw) {
+        var b = raw || {};
+        var box = el('ysr-platform-banner');
+        if (!box) {
+            box = document.createElement('div'); box.id = 'ysr-platform-banner';
+            box.style.cssText = 'position:sticky;top:0;z-index:118;padding:11px 16px;display:flex;gap:10px;align-items:center;justify-content:center;font-weight:900;text-align:center;direction:rtl';
+            var wrap = el('internal-platform-wrapper'); if (wrap) wrap.prepend(box);
+        }
+        var now = Date.now();
+        var visible = b.active === true && (!Number(b.from) || Number(b.from) <= now) && (!Number(b.to) || Number(b.to) >= now)
+            && (b.target !== 'grade' || String(b.grade || '') === String(grade || ''));
+        if (!visible || !b.id || dismissed(uid, 'banner_' + b.id)) { box.hidden = true; return; }
+        box.hidden = false;
+        box.replaceChildren();
+        var color = ['#22D3EE', '#38BDF8', '#3DDC84', '#FFB020'].indexOf(String(b.color || '')) >= 0 ? String(b.color) : '#22D3EE';
+        box.style.backgroundColor = color + '22'; box.style.borderBottom = '1px solid ' + color;
+        var text = document.createElement('span'); text.textContent = String(b.text || '').slice(0, 120); box.appendChild(text);
+        if (b.link) {
+            try { var link = new URL(String(b.link), location.origin); if (link.protocol === 'https:' || link.origin === location.origin) {
+                var aEl = document.createElement('a'); aEl.href = link.href; aEl.textContent = 'افتح'; aEl.rel = 'noopener noreferrer';
+                aEl.style.cssText = 'font-weight:900;text-decoration:underline'; box.appendChild(aEl);
+            } } catch (e) {}
+        }
+        var close = document.createElement('button'); close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', 'إغلاق البانر');
+        close.style.cssText = 'border:0;background:transparent;font-size:20px;font-weight:900;cursor:pointer';
+        close.onclick = function () { try { localStorage.setItem('ysr_notice_dismissed_' + uid + '_banner_' + b.id, '1'); } catch (e) {} box.hidden = true; };
+        box.appendChild(close);
+    }
+    function subscribeStudentNotices() {
+        var a = api();
+        var authUser = a && a.auth && a.auth.currentUser;
+        var user = me();
+        var uidValue = authUser && authUser.uid;
+        if (!a || !a.onValue || !uidValue || !user) { stopStudentNotices(); return; }
+        stopStudentNotices();
+        var grade = user.grade || '';
+        try {
+            noticeUnsubs.push(a.onValue(a.ref(a.db, 'settings/platform/banner'), function (snap) {
+                showPlatformBanner(uidValue, grade, snap && snap.exists && snap.exists() ? snap.val() : {});
+            }, function () {}));
+        } catch (e) {}
+        try {
+            noticeUnsubs.push(a.onValue(a.ref(a.db, 'users/' + uidValue + '/notifications'), function (snap) {
+                var all = snap && snap.exists && snap.exists() ? snap.val() || {} : {};
+                var unread = Object.keys(all).map(function (key) { return Object.assign({ id: key }, all[key] || {}); })
+                    .filter(function (x) { return x.read !== true && !dismissed(uidValue, x.id); })
+                    .sort(function (x, y) { return (Number(y.createdAt) || 0) - (Number(x.createdAt) || 0); });
+                if (unread.length) showStudentNotice(uidValue, unread[0]);
+            }, function () {}));
+        } catch (e) {}
+    }
+
     /* ---------------- التشغيل ---------------- */
     function boot() {
         try { if (isIOS() && !standalone()) showInstall(true); } catch (e) {}
@@ -330,9 +430,12 @@
                 setTimeout(function () { publishSchedule(); }, 8000);
         setInterval(function () { publishSchedule(); }, 120000);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) publishSchedule(); });
-        window.addEventListener('ysr-auth', function () {
+        window.addEventListener('ysr-auth', function (e) {
+            if (e && e.detail && e.detail.uid) setTimeout(subscribeStudentNotices, 250);
+            else stopStudentNotices();
             setTimeout(function () { autoPush(); publishSchedule(); }, 2000);
         });
+        setTimeout(subscribeStudentNotices, 1200);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

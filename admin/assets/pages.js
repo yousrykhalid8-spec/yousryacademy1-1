@@ -15,6 +15,7 @@ const NAV = [
   { k: "accounts", t: "الحسابات", href: "accounts.html", i: "users" },
   { k: "devices", t: "الأجهزة", href: "devices.html", i: "device" },
   { k: "activity", t: "مين دخل", href: "activity.html", i: "pulse" },
+  { k: "chat", t: "سجل الرسائل الجديدة", href: "chat.html", i: "list" },
   { grp: "المحتوى" },
   { k: "courses", t: "الكورسات والنشر", href: "courses.html", i: "book" },
   { k: "questions", t: "بنك الأسئلة", href: "questions.html", i: "list" },
@@ -61,9 +62,39 @@ export function renderShell(active) {
 
 const statePill = (t, c) => '<span class="pill ' + c + '">' + t + '</span>';
 
+export async function mountChatMetadata() {
+  renderShell("chat");
+  const box = $("#list");
+  const paint = (value) => {
+    const rows = Object.keys(value || {}).map((id) => Object.assign({ id }, value[id] || {}))
+      .filter((r) => Number(r.at) > 0)
+      .sort((a, b) => Number(b.at) - Number(a.at));
+    const stats = $("#stats");
+    if (stats) stats.innerHTML = '<div class="stat accent"><div class="lbl">رسائل مسجلة من تاريخ النشر</div><div class="val num">' + rows.length + '</div></div>';
+    const count = $("#count"); if (count) count.textContent = rows.length + " رسالة";
+    if (!box) return;
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty"><b>لسه مفيش رسائل جديدة مسجلة</b><span>السجل يبدأ من وقت تفعيل الميزة، ومش بيحمّل الرسايل القديمة أو نصوصها.</span></div>';
+      return;
+    }
+    box.innerHTML = rows.slice(0, 500).map((r) =>
+      '<div class="row" style="cursor:default"><div class="who"><div class="av">' + icon("list", 16) + '</div>' +
+      '<div class="nm"><b>' + esc(r.sender || "طالب") + '</b><span>الغرفة: ' + esc(r.room || "—") + '</span></div></div>' +
+      '<div class="meta"><span class="pill soft">' + esc(fmtDate(r.at)) + '</span></div></div>'
+    ).join("");
+  };
+  const value = await readPath("settings/platform/chatMetadata");
+  paint(value);
+  watchPath("settings/platform/chatMetadata", paint);
+}
+
 /* ============================================================
    الأجهزة
    ============================================================ */
+const deviceOnlineNow = (d) => {
+  const seen = Number((d || {}).lastSeen) || 0;
+  return seen > 0 && Math.abs(Date.now() - seen) < 90000;
+};
 const DST = { devices: {}, users: {}, q: "", filter: "all" };
 
 export async function mountDevices() {
@@ -74,6 +105,7 @@ export async function mountDevices() {
     mountDevices._w = 1;
     watchPath("yousry_platform_devices", (v) => { DST.devices = v || {}; paintDevices(); });
     watchPath("users", (v) => { DST.users = v || {}; paintDevices(); });
+    mountDevices._timer = setInterval(paintDevices, 30000);
   }
   const s = $("#searchInput");
   if (s) s.oninput = () => { DST.q = s.value; paintDevices(); };
@@ -98,7 +130,7 @@ function deviceOwnerName(d) {
 
 function paintDevices() {
   const list = Object.keys(DST.devices || {}).map((k) => Object.assign({ id: k }, DST.devices[k] || {}));
-  const online = list.filter((d) => d.isOnlineNow).length;
+  const online = list.filter((d) => deviceOnlineNow(d)).length;
   const admins = list.filter((d) => d.isAdminDevice).length;
 
   const st = $("#stats");
@@ -110,7 +142,7 @@ function paintDevices() {
       list.filter((d) => Date.now() - (Number(d.lastSeen) || 0) < 86400000).length + '</div></div>';
 
   let rows = list;
-  if (DST.filter === "online") rows = rows.filter((d) => d.isOnlineNow);
+  if (DST.filter === "online") rows = rows.filter((d) => deviceOnlineNow(d));
   if (DST.filter === "admin") rows = rows.filter((d) => d.isAdminDevice);
   const q = DST.q.trim().toLowerCase();
   if (q) rows = rows.filter((d) => (String(deviceOwnerName(d)) + " " + d.id + " " + (d.deviceInfo || "")).toLowerCase().includes(q));
@@ -124,12 +156,12 @@ function paintDevices() {
   }
   box.innerHTML = rows.map((d) =>
     '<div class="row" style="cursor:default">' +
-    '<div class="who"><div class="av' + (d.isOnlineNow ? " brand" : "") + '">' + icon("device", 16) + '</div>' +
+    '<div class="who"><div class="av' + (deviceOnlineNow(d) ? " brand" : "") + '">' + icon("device", 16) + '</div>' +
     '<div class="nm"><b>' + esc(deviceOwnerName(d)) + '</b>' +
     '<span dir="ltr">' + esc(d.id) + (d.deviceInfo ? " · " + esc(String(d.deviceInfo).slice(0, 42)) : "") + '</span></div></div>' +
     '<div class="meta">' +
     (d.isAdminDevice ? statePill("إشراف", "owner") : "") +
-    (d.isOnlineNow ? statePill("داخل دلوقتي", "ok") : statePill("آخر ظهور " + ago(d.lastSeen), "soft")) +
+    (deviceOnlineNow(d) ? statePill("داخل دلوقتي", "ok") : statePill("آخر ظهور " + ago(d.lastSeen), "soft")) +
     '<button class="btn sm danger" data-kick="' + esc(d.id) + '">طرد</button>' +
     '</div></div>').join("");
 
@@ -152,6 +184,8 @@ export async function mountActivity() {
   if (!mountActivity._w) {
     mountActivity._w = 1;
     watchPath("users", (v) => { AST.users = v || {}; paintActivity(); });
+    watchPath("yousry_platform_devices", (v) => { AST.devices = v || {}; paintActivity(); });
+    mountActivity._timer = setInterval(paintActivity, 30000);
   }
   $$("[data-af]").forEach((b) => b.onclick = () => {
     AST.filter = b.dataset.af;
@@ -188,7 +222,7 @@ function paintActivity() {
   });
 
   const now = Date.now();
-  const online = Object.keys(AST.devices || {}).filter((k) => (AST.devices[k] || {}).isOnlineNow).length;
+  const online = Object.keys(AST.devices || {}).filter((k) => deviceOnlineNow(AST.devices[k])).length;
   const today = rows.filter((r) => now - r.seen < 86400000).length;
   const week = rows.filter((r) => now - r.seen < 7 * 86400000).length;
 

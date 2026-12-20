@@ -13,11 +13,12 @@
     if (fab) fab.before(fabOrigin);
     function placeAssistant() {
         if (!fab || !bell || !fabOrigin.parentNode) return;
-        var inPlatform = mobile.matches && !wrapper.classList.contains('hidden');
+        var inPlatform = phone.matches && !wrapper.classList.contains('hidden');
         if (inPlatform && fab.parentNode !== bell.parentNode) bell.before(fab);
         if (!inPlatform && fab.previousSibling !== fabOrigin) fabOrigin.after(fab);
     }
-    var mobile = window.matchMedia('(max-width: 767px)');
+    var mobile = window.matchMedia('(max-width: 2400px)');
+    var phone = window.matchMedia('(max-width: 767px)');
     var section = 'today';
     var openingKey = '';
     var scheduled = false, lastSlot = -1;

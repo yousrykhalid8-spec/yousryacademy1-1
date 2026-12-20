@@ -295,6 +295,10 @@ const STATE = {
   settings: {}, rejected: {},
   filter: "all", q: "", openUid: null
 };
+const deviceOnlineNow = (d) => {
+  const seen = Number((d || {}).lastSeen) || 0;
+  return seen > 0 && Math.abs(Date.now() - seen) < 90000;
+};
 
 export const roleOf = (uid) => {
   const owner = String((STATE.settings || {}).ownerUid || "");
@@ -371,7 +375,7 @@ function renderStats() {
   const c = { all: ids.length, pending: 0, approved: 0, rejected: 0 };
   ids.forEach((k) => { c[statusOf(STATE.users[k]).k]++; });
   const devs = Object.keys(STATE.devices || {});
-  const online = devs.filter((k) => (STATE.devices[k] || {}).isOnlineNow).length;
+  const online = devs.filter((k) => deviceOnlineNow(STATE.devices[k])).length;
 
   const el = $("#stats");
   if (el) {
@@ -543,7 +547,7 @@ export async function openAccount(uid) {
       const rec = STATE.devices[d.id] || {};
       const info = rec.deviceInfo || d.ua || "";
       return '<div class="mini-row">' +
-        '<span class="grow"><b>' + esc(shortDevice(info)) + (rec.isOnlineNow ? ' · داخل دلوقتي' : '') + '</b>' +
+        '<span class="grow"><b>' + esc(shortDevice(info)) + (deviceOnlineNow(rec) ? ' · داخل دلوقتي' : '') + '</b>' +
         '<span dir="ltr" style="text-align:right">' + esc(d.id) + '</span>' +
         (info ? '<span>' + esc(String(info).slice(0, 46)) + '</span>' : '') + '</span>' +
         '<span class="tag">' + (rec.lastSeen || d.at ? ago(rec.lastSeen || d.at) : "—") + '</span></div>';
@@ -852,6 +856,7 @@ export async function mountAccounts(session) {
 
   renderStats();
   renderList();
+  if (!mountAccounts._timer) mountAccounts._timer = setInterval(() => { renderStats(); renderList(); }, 30000);
 
   // live updates for the two lists that change most
   if (!mountAccounts._watching) { mountAccounts._watching = true; startWatchers(me); }

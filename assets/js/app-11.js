@@ -172,6 +172,12 @@
                 arr[arr.length - 1].minutes = mins;
                 a.set(a.ref(a.db, 'users/' + uid + '/activity/sessions'), arr);
                 a.set(a.ref(a.db, 'users/' + uid + '/activity/lastSeen'), Date.now());
+                try {
+                    var device = devId();
+                    if (device && device !== 'DEV-LOCAL' && a.update) {
+                        a.update(a.ref(a.db, 'yousry_platform_devices/' + device), { lastSeen: Date.now() });
+                    }
+                } catch (e) {}
             }).catch(function () {});
         } catch (e) {}
     };

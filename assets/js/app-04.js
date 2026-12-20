@@ -1130,26 +1130,20 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             if (rtdb && isCloudConnected) {
                 try {
                     const roomKey = getSafeRoomKey();
-                    // رسالة الطالب بتستنى موافقة المشرف قبل ما تظهر لأي حد
-                    const needReview = !(typeof window.ysrIsStaff === 'function' && window.ysrIsStaff());
-                    const newMsgRef = push(ref(rtdb, `yousry_rooms/${roomKey}/${needReview ? 'pending' : 'messages'}`));
+                    const newMsgRef = push(ref(rtdb, `yousry_rooms/${roomKey}/messages`));
                     const newMsgId = newMsgRef.key;
-                    await set(newMsgRef, needReview ? Object.assign({}, msgObj, { pending: true }) : msgObj);
-                    if (needReview) {
-                        showToast('رسالتك وصلت للمشرف — هتظهر في الغرفة بعد ما يوافق عليها ⏳', '⏳');
-                        try {
-                            const token = window.__ysrApi && window.__ysrApi.auth && window.__ysrApi.auth.currentUser
-                                ? await window.__ysrApi.auth.currentUser.getIdToken() : '';
-                            fetch('/api/push', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ review: roomKey, msgId: newMsgId, idToken: token }),
-                                keepalive: true
-                            }).catch(function () {});
-                        } catch (e) {}
-                    } else {
-                        try { if (window.ysrNotifyChatPush) window.ysrNotifyChatPush(roomKey, newMsgId); } catch (e) {}
-                    }
+                    await set(newMsgRef, msgObj);
+                    try {
+                        const authUser = window.__ysrApi && window.__ysrApi.auth && window.__ysrApi.auth.currentUser;
+                        const idToken = authUser && typeof authUser.getIdToken === 'function' ? await authUser.getIdToken() : '';
+                        fetch('/api/push', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ event: 'chat-metadata', room: roomKey, msgId: newMsgId, idToken: idToken }),
+                            keepalive: true
+                        }).catch(function () {});
+                    } catch (e) {}
+                    try { if (window.ysrNotifyChatPush) window.ysrNotifyChatPush(roomKey, newMsgId); } catch (e) {}
                 } catch (err) {
                     showToast('تعذر إرسال المرفق للسيرفر، حاول تقليل حجم الملف', '⚠️');
                 }

@@ -6,7 +6,7 @@
 import {
   $, $$, esc, fmtDate, ago, toast, icon, initial,
   readPath, watchPath, writePath, updatePath, onUser, signOutNow,
-  pinHash, clearPinOk, currentUser, audit
+  pinHash, clearPinOk, currentUser, audit, resetPassword, authError
 } from "./app.js";
 
 /* ---------------- shell ---------------- */
@@ -20,6 +20,7 @@ const NAV = [
   { k: "questions", t: "بنك الأسئلة", href: "questions.html", i: "list" },
   { k: "codes", t: "أكواد الاشتراك", href: "codes.html", i: "ticket" },
   { k: "announce", t: "الإعلانات", href: "announcements.html", i: "megaphone" },
+  { k: "recovery", t: "طلبات الاسترجاع", href: "recovery.html", i: "lock" },
   { grp: "النظام" },
   { k: "reports", t: "التقارير", href: "reports.html", i: "chart" },
   { k: "audit", t: "سجل العمليات", href: "audit.html", i: "list" },
@@ -708,4 +709,134 @@ export async function mountBanner() {
 function gradeOptions(sel, gs) {
   const all = (gs && gs.length) ? gs : ["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي"];
   return all.map((g) => '<option value="' + esc(g) + '"' + (g === sel ? " selected" : "") + '>' + esc(g) + '</option>').join("");
+}
+
+
+/* ============================================================
+   Recovery requests. Only the platform owner may view or act on them.
+   ============================================================ */
+const RST = { rows: {} };
+const RECOVERY_OWNER_UID = "GCdFWn1rXmV0bMhdTyJYd5Hcvdm2";
+
+async function waitForAdminUser() {
+  return await new Promise((resolve) => {
+    let settled = false;
+    let unsubscribe = null;
+    const finish = (user) => {
+      if (settled) return;
+      settled = true;
+      if (unsubscribe) unsubscribe();
+      resolve(user || null);
+    };
+    unsubscribe = onUser(finish);
+    if (settled && unsubscribe) unsubscribe();
+  });
+}
+
+export async function mountRecovery() {
+  const user = await waitForAdminUser();
+  if (!user) { location.replace("index.html"); return; }
+  const configuredOwner = await readPath("settings/platform/ownerUid");
+  const ownerUid = String(configuredOwner || RECOVERY_OWNER_UID);
+  if (String(user.uid || "") !== ownerUid) { location.replace("index.html"); return; }
+
+  renderShell("recovery");
+  await loadRecovery();
+  if (!mountRecovery._watching) {
+    mountRecovery._watching = true;
+    watchPath("recoveryRequests", (value) => { RST.rows = value || {}; paintRecovery(); });
+  }
+  const refresh = $("#refresh");
+  if (refresh) refresh.onclick = () => loadRecovery();
+}
+
+async function loadRecovery() {
+  RST.rows = (await readPath("recoveryRequests")) || {};
+  paintRecovery();
+}
+
+function recoveryRows() {
+  return Object.keys(RST.rows || {}).map((key) => ({
+    key,
+    row: (RST.rows || {})[key] || {}
+  })).filter((item) => /^[A-Za-z0-9_-]{1,128}$/.test(item.key))
+    .sort((a, b) => (Number(b.row.ts) || 0) - (Number(a.row.ts) || 0));
+}
+
+function paintRecovery() {
+  const rows = recoveryRows();
+  const pending = rows.filter((item) => (item.row.status || "pending") !== "done");
+  const stats = $("#stats");
+  if (stats) stats.innerHTML =
+    '<div class="stat accent"><div class="lbl">' + icon("alert", 13) + ' مستنية رد</div><div class="val num">' + pending.length + '</div></div>' +
+    '<div class="stat"><div class="lbl">اتظبطت</div><div class="val num">' + (rows.length - pending.length) + '</div></div>' +
+    '<div class="stat"><div class="lbl">كل الطلبات</div><div class="val num">' + rows.length + '</div></div>';
+  const count = $("#count");
+  if (count) count.textContent = rows.length + " طلب";
+  const box = $("#list");
+  if (!box) return;
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty">' + icon("lock", 28) +
+      '<b>مفيش طلبات استرجاع</b><span>أي طالب يدوس «نسيت كلمة السر» في المنصة هيظهر هنا على طول</span></div>';
+    return;
+  }
+  box.innerHTML = rows.map(({ key, row }) => {
+    const done = (row.status || "pending") === "done";
+    const contact = String(row.contact || "");
+    const note = String(row.note || "");
+    return '<div class="row" style="cursor:default">' +
+      '<div class="who"><div class="av' + (done ? '' : ' brand') + '">' + icon("lock", 15) + '</div>' +
+      '<div class="nm"><b dir="ltr" style="text-align:right">' + esc(contact || '—') + '</b>' +
+      '<span>' + (note ? esc(note) + ' · ' : '') + fmtDate(row.ts) + (row.doneAt ? ' · اتقفل ' + ago(row.doneAt) : '') + '</span></div></div>' +
+      '<div class="meta">' + (done ? statePill("اتظبط", "no") : statePill("مستني", "wait")) +
+      '<button class="btn sm" data-recovery-action="send" data-key="' + esc(key) + '" data-mail="' + esc(contact) + '">ابعت رابط</button>' +
+      (done ? '' : '<button class="btn sm ok" data-recovery-action="done" data-key="' + esc(key) + '">تم</button>') +
+      '<button class="btn sm danger" data-recovery-action="delete" data-key="' + esc(key) + '">مسح</button>' +
+      '</div></div>';
+  }).join('');
+
+  $$('[data-recovery-action]', box).forEach((button) => {
+    button.onclick = () => recoveryAction(button.dataset.recoveryAction, button.dataset.key, button.dataset.mail || '');
+  });
+}
+
+async function recoveryAction(action, key, contact) {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(String(key || ''))) return;
+  const row = (RST.rows || {})[key] || {};
+  if (action === "send") {
+    const email = String(contact || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      toast("الطلب مش فيه بريد صحيح — ابعت للطالب بنفسك", "bad");
+      return;
+    }
+    try {
+      await resetPassword(email);
+      const ok = await updatePath("recoveryRequests/" + key, { status: "done", doneAt: Date.now(), via: "admin-link" });
+      if (ok) {
+        RST.rows[key] = Object.assign({}, row, { status: "done", doneAt: Date.now(), via: "admin-link" });
+        toast("اتبعت رابط تغيير كلمة السر على " + email, "ok");
+      } else {
+        toast("اتبعت الرابط، لكن الطلب لسه مفتوح في القائمة", "bad");
+      }
+    } catch (error) { toast(authError(error), "bad"); }
+    paintRecovery();
+    return;
+  }
+  if (action === "done") {
+    const doneAt = Date.now();
+    if (await updatePath("recoveryRequests/" + key, { status: "done", doneAt, via: "manual" })) {
+      RST.rows[key] = Object.assign({}, row, { status: "done", doneAt, via: "manual" });
+      toast("اتقفل الطلب", "ok");
+    }
+    paintRecovery();
+    return;
+  }
+  if (action === "delete") {
+    if (!confirm("تمسح الطلب ده من القائمة؟")) return;
+    if (await writePath("recoveryRequests/" + key, null)) {
+      delete RST.rows[key];
+      toast("اتمسح", "ok");
+    }
+    paintRecovery();
+  }
 }

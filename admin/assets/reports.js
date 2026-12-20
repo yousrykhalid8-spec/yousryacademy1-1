@@ -38,6 +38,7 @@ export async function mountReports() {
     '<button class="btn ghost" id="rBackup">نسخة احتياطية (JSON)</button></div>';
 
   await load();
+  const c = $("#count"); if (c) c.textContent = "آخر 30 يوم";
   $("#rCsvAccounts").onclick = exportAccounts;
   $("#rCsvActivity").onclick = exportActivity;
   $("#rBackup").onclick = backup;
@@ -103,7 +104,8 @@ function paintChart() {
   }).join("");
   $("#rChart").innerHTML = '<div class="chart-bars">' + bars + '</div>' +
     '<div class="chart-key"><span><i class="k-a"></i> طلبة نشطين</span><span><i class="k-s"></i> جلسات</span>' +
-    '<span class="hint">أقصى قيمة: ' + max + '</span></div>';
+    '<span class="hint">أقصى قيمة: ' + max + '</span></div>' +
+    '<div class="chart-range">من ' + bs[0].key.slice(5).replace("-", "/") + ' إلى ' + bs[bs.length - 1].key.slice(5).replace("-", "/") + '</div>';
 }
 
 function paintIdle() {
@@ -117,7 +119,7 @@ function paintIdle() {
   $("#rIdle").innerHTML = rows.length ? rows.map((x) =>
     '<div class="mini-row"><span class="grow"><b>' + esc(x.u.name || x.u.email || x.uid) + '</b>' +
     '<span>' + esc(x.u.grade || "") + ' · ' + (x.last ? "آخر ظهور " + fmtDate(x.last) : "ما دخلش خالص") + '</span></span>' +
-    '<span class="tag">' + (x.last ? Math.floor((now - x.last) / DAY) + ' يوم' : "—") + '</span></div>').join("")
+    '<span class="tag">' + (x.last ? Math.floor((now - x.last) / DAY) + ' يوم' : "ما دخلش") + '</span></div>').join("")
     : '<p class="empty"><b>كل الطلبة دخلوا آخر أسبوع</b><span>مفيش حد غايب.</span></p>';
 }
 

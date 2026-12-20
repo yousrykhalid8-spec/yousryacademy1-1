@@ -313,6 +313,7 @@
     window.ysrCertOpen = function (o) {
         o = o || {};
         if (typeof o.pct !== 'number' || isNaN(o.pct)) o.pct = 0;
+        window.__ysrLastCert = o;
         try {
             var cv = window.ysrBuildCertificate(o);
             var modal = document.getElementById('ysr-cert-modal');
@@ -330,9 +331,32 @@
             modal.classList.add('flex');
         } catch (e) {}
     };
-    window.ysrCertClose = function () {
-        var m = document.getElementById('ysr-cert-modal');
+    window.ysrCertClose = function () {        var m = document.getElementById('ysr-cert-modal');
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+    /* شهادة PDF: بنطبع صورة الشهادة على مقاس A4 عرضي، والمتصفح بيحوّلها PDF */
+    window.ysrCertPdf = function () {
+        try {
+            var o = window.__ysrLastCert || {};
+            var cv = window.ysrBuildCertificate(o);
+            var url = cv.toDataURL('image/png');
+            var w = window.open('', '_blank');
+            if (!w) { if (typeof showToast === 'function') showToast('المتصفح منع النافذة — اسمح بالنوافذ المنبثقة وجرب تاني', '⚠️'); return; }
+            w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+                '<title>شهادة إنجاز · منظم</title>' +
+                '<style>@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0;background:#0b1220}' +
+                'img{display:block;width:100%;height:auto}' +
+                '.bar{position:fixed;top:10px;left:50%;transform:translateX(-50%);font:700 14px Arial;color:#fff;background:#0f766e;padding:8px 14px;border-radius:999px;cursor:pointer}' +
+                '@media print{.bar{display:none}}' +
+                '</style></head><body>' +
+                '<button class="bar" onclick="window.print()">🖨️ اطبع أو احفظ PDF</button>' +
+                '<img src="' + url + '" alt="شهادة إنجاز">' +
+                '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script>' +
+                '</body></html>');
+            w.document.close();
+        } catch (e) {
+            if (typeof showToast === 'function') showToast('مش قادر أجهز الشهادة للطباعة', '⚠️');
+        }
     };
     window.ysrCertFromExam = function (id) {
         var s = st(); if (!s || !Array.isArray(s.exams)) return;

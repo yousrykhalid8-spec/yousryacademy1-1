@@ -250,7 +250,10 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                 return;
             }
             try {
-                await api.sendPasswordResetEmail(api.auth, email);
+                await api.sendPasswordResetEmail(api.auth, email, {
+                    url: (location.origin + '/reset-done.html'),
+                    handleCodeInApp: false
+                });
                 showAuthError('بعتنالك لينك تغيير كلمة السر على ' + email + ' — افتحه من الإيميل وغيّرها ✅');
             } catch (e) {
                 var c = (e && e.code) || '';
@@ -326,10 +329,11 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                 });
                 try { localStorage.setItem('yousry_pending_uid_v1', uid); } catch (e) {}
                 try {
+                    const idToken = await cred.user.getIdToken();
                     fetch('/api/push', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ event: 'new-account', uid: uid, name: name, email: email }),
+                        body: JSON.stringify({ event: 'new-account', uid: uid, idToken: idToken }),
                         keepalive: true
                     }).catch(function () {});
                 } catch (e) {}
@@ -862,6 +866,7 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         function completeUserLogin(userObj, showWelcomeCard = false) {
             currentUser = userObj;
             try { window.currentUser = currentUser; } catch (e) {}
+            try { if (window.ysrActivityNotify) window.ysrActivityNotify('login', ''); } catch (e) {}
             try { setTimeout(function () { if (window.ysrSubscribeActivityCloud) window.ysrSubscribeActivityCloud(); }, 0); } catch (e) {}
             localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
             closeAuthModal();
@@ -1938,6 +1943,7 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
         function openCourseDetailView(courseId) {
             const course = appState.courses.find(c => c.id === courseId);
             if (!course) return;
+            try { if (window.ysrActivityNotify) window.ysrActivityNotify('course', course.title || ''); } catch (e) {}
             activeCourseId = courseId;
             try {
                 window.ysrCtx = { kind: 'course', title: course.title || '', subject: course.subject || '', book: course.title || '', unit: '', lesson: '' };
@@ -2378,6 +2384,20 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                 const selectedVal = selectedInput ? parseInt(selectedInput.value, 10) : -1;
                 const isCorrect = selectedVal === item.correctIndex;
                 if (isCorrect) correctCount++;
+
+                /* بنك الأخطاء: الصح يزود العداد والغلط يتسجل لوحده */
+                try {
+                    if (isCorrect) { if (window.ysrMistakeCorrect) window.ysrMistakeCorrect(item.q); }
+                    else if (window.ysrRecordMistake) {
+                        window.ysrRecordMistake({
+                            q: item.q, options: item.options, correct: item.correctIndex, exp: item.explanation,
+                            subject: (course && course.subject) || '',
+                            book: (course && course.title) || '',
+                            lesson: (lesson && lesson.title) || '',
+                            source: 'lesson-quiz'
+                        });
+                    }
+                } catch (e) {}
 
                 const block = document.querySelector(`.quiz-q-block[data-qidx="${qIdx}"]`);
                 const expBox = block.querySelector('.quiz-explanation-box');
@@ -3210,7 +3230,11 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             '23) قاعدة الطول: الرد الافتراضي قصير ومباشر — 3 أسطر كتير على سؤال بسيط، ولو محتاج شرح طويل اعمله على خطوات مرقّمة قصيرة، كل خطوة سطر واحد.',
             '24) ممنوع أي مقدمة أو خاتمة زيادة: ادخل في الإجابة على طول، ومفيش جملة تكرر السؤال ولا تعيد آخر رد قلته قبل كده.',
             '25) استخدم اللي الطالب قاله في الرسايل السابقة (اسمه، مادته، الدرس، مستواه) من غير ما تسأله تاني، ولو ردك السابق ناقص كمّله بدل ما تبدأ من الأول.',
-            '26) لو الرد هيطول أكتر من 8 أسطر، قول له في سطر واحد إن فيه تفصيل أكتر ويطلبه، وكمّل بس لما يطلب.'
+            '26) لو الرد هيطول أكتر من 8 أسطر، قول له في سطر واحد إن فيه تفصيل أكتر ويطلبه، وكمّل بس لما يطلب.',
+            '27) عندك خريطة منهج المنصة وأسئلة الدرس المفتوح في السياق اللي تحت. استخدمها الأول: لو الطالب بيسأل عن درس أو باب موجود في المنصة، اربط إجابتك بنفس اسم الدرس ونفس ترتيب الكتاب، وقوله يفتح الدرس ده في المنصة. لو الدرس مش موجود في المنصة، قول كده بصراحة بدل ما تدّعي.',
+            '28) لو الطالب طلب امتحان أو «اصنع امتحان» أو أسئلة على درس معين: اسأله سؤال واحد بس (المادة/الدرس/عدد الأسئلة لو مش واضح)، وبعدها قوله يفتح زر «اصنع امتحان» في صفحة الكورسات أو مني هنا، واقترح عليه اسم الدرس بالظبط زي ما هو في المنهج. ممنوع تألّف أسئلة على درس مش موجود.',
+            '29) لو المساعد الذكي مش متاح دلوقتي (مفيش مفتاح أو السيرفر وقع)، قول للطالب بالحرف إن المساعد الذكي مش متاح حالياً وإن المشرف هو اللي بيظبطه، واعرض عليه بديلين: بنك الأسئلة في المنصة، أو يبعت سؤاله للمشرف. متقدّمش أي إجابة محفوظة كأنها رد المساعد.',
+            '30) أي رقم صفحة أو مرجع أو درجة: متكتبهوش إلا لو جاي في السياق اللي اتبعتلك. لو مش متأكد قول «مش متأكد من رقم الصفحة».'
         ].join('\n');
 
         function aiPickExcerpt(notes, question, limit) {
@@ -3274,6 +3298,46 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                         return (b.name || '') + ' (' + (b.subject || '') + ') — ' + q + ' سؤال';
                     });
                     parts.push('بنك أسئلة كتبه المحفوظ في المنصة: ' + lines.join(' | '));
+                }
+            } catch (e) {}
+            try {
+                const bank2 = window.EXAM_BANK_DATA;
+                if (bank2 && Array.isArray(bank2.books) && bank2.books.length) {
+                    const outline = bank2.books.slice(0, 8).map(function (b) {
+                        const units = (b.units || []).slice(0, 12).map(function (u) {
+                            const ls = (u.lessons || []).slice(0, 10).map(function (l) { return l.name; }).filter(Boolean);
+                            return u.name + (ls.length ? ': ' + ls.join('، ') : '');
+                        });
+                        return '• ' + b.name + ' [' + (b.subject || '') + '] — ' + units.join(' | ');
+                    }).join('\n');
+                    parts.push('خريطة المنهج داخل المنصة (استخدمها في تحديد الدرس والتوجيه):\n' + outline.slice(0, 2600));
+                }
+            } catch (e) {}
+            try {
+                /* أسئلة الدرس المفتوح: مرجع للشرح والإجابات الصح */
+                const c2 = window.ysrCtx || {};
+                const bank3 = window.EXAM_BANK_DATA;
+                if (c2 && c2.lesson && bank3 && Array.isArray(bank3.books)) {
+                    let found = null;
+                    bank3.books.forEach(function (b) {
+                        if (found) return;
+                        (b.units || []).forEach(function (u) {
+                            if (found) return;
+                            (u.lessons || []).forEach(function (l) {
+                                if (found) return;
+                                if (String(l.name || '').indexOf(String(c2.lesson)) !== -1 || String(c2.lesson).indexOf(String(l.name || '\u0000')) !== -1) {
+                                    found = { book: b.name, unit: u.name, lesson: l };
+                                }
+                            });
+                        });
+                    });
+                    if (found && Array.isArray(found.lesson.questions) && found.lesson.questions.length) {
+                        const qs = found.lesson.questions.slice(0, 6).map(function (q, i) {
+                            const opts = (q.options || []).map(function (o, oi) { return (oi + 1) + ') ' + o; }).join(' ');
+                            return (i + 1) + '. ' + q.q + ' — ' + opts + ' | الصح: ' + ((q.options || [])[q.correct] || '') + (q.exp ? ' | التفسير: ' + q.exp : '');
+                        }).join('\n');
+                        parts.push('أسئلة الدرس المفتوح من بنك المنصة (' + found.book + ' › ' + found.unit + ' › ' + found.lesson.name + '):\n' + qs.slice(0, 2400));
+                    }
                 }
             } catch (e) {}
             if (aiCfg.notes && aiCfg.notes.trim()) {
@@ -3986,7 +4050,13 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                 aiBusy = false;
             };
             if (!aiHasModel()) {
-                finish(aiCannedAnswer(clean) + aiNote('المساعد محتاج مفتاح عشان يجاوب على أي سؤال ويحل مسائل. دلوقتي هو شغال على مكتبة المنصة الثابتة بس — حط المفتاح من ⚙️ إعدادات المساعد.'));
+                const isStaffUser = (function () { try { return !!(window.ysrOwnerAdmin && window.ysrOwnerAdmin()); } catch (e) { return false; } })();
+                const kbOnly = aiCannedAnswer(clean);
+                const hasKB = !!(kbOnly && kbOnly.indexOf('محتاج توضيح') === -1);
+                finish((hasKB ? '<div class="text-[11px] font-black text-amber-600 dark:text-amber-400 pb-1.5">📚 من مكتبة المنصة — مش من المساعد الذكي</div>' + kbOnly : '') +
+                    aiNote(isStaffUser
+                        ? 'المساعد الذكي مش شغال دلوقتي لأن مفيش مفتاح محفوظ. حط المفتاح من ⚙️ إعدادات المساعد وابعته للسحابة عشان يشتغل عند كل الطلبة.'
+                        : 'المساعد الذكي مش متاح دلوقتي — المشرف لسه بيظبطه. تقدر تراجع بنك الأسئلة في المنصة، أو تبعت سؤالك للمشرف وهو يرد عليك.'));
                 try {
                     if (window.ysrLogAssistantChat) window.ysrLogAssistantChat({
                         q: clean, a: '(المساعد مكانش متاح — مفيش مفتاح محفوظ)', hasImage: hasImg, hasVoice: hasVoice, voiceSec: vsec, thumb: thumb
@@ -4028,7 +4098,8 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                 } catch (e) {}
             } catch (err) {
                 const why = escapeHTML((err && err.message) ? err.message : 'خطأ');
-                finish(aiCannedAnswer(clean) + aiNote('المساعد مردّش (' + why + ')، فالإجابة دي من مكتبة المنصة الثابتة.'));
+                finish(aiNote('المساعد مش قادر يرد دلوقتي (' + why + '). جرّب تبعت السؤال تاني بعد شوية — لو المشكلة كملت كلّم المشرف.') +
+                    '<div class="text-[11px] font-black text-slate-400 pt-1">مفيش إجابة محفوظة بتتحسب كأنها رد المساعد.</div>');
                 try {
                     if (window.ysrLogAssistantChat) window.ysrLogAssistantChat({
                         q: clean, a: '(المساعد مردّش: ' + String((err && err.message) || 'خطأ').slice(0, 300) + ') — اترد من مكتبة المنصة',

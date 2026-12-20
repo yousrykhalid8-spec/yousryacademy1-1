@@ -543,10 +543,27 @@
         var total = exam.qs.length;
         var pct = total ? Math.round((correct / total) * 100) : 0;
 
+        /* بنك الأخطاء: كل سؤال غلط بيتسجل، والصح بيقرّب السؤال من الحذف */
+        try {
+            var ctx = window.ysrCtx || {};
+            exam.qs.forEach(function (q, i) {
+                if (exam.answers[i] === q.correct) {
+                    if (window.ysrMistakeCorrect) window.ysrMistakeCorrect(q.q);
+                } else if (window.ysrRecordMistake) {
+                    window.ysrRecordMistake({
+                        q: q.q, options: q.options, correct: q.correct, exp: q.exp,
+                        subject: ctx.subject || '', book: ctx.book || '',
+                        lesson: ctx.lesson || '', source: 'exam'
+                    });
+                }
+            });
+        } catch (e) {}
+
         renderResults(correct, total, pct);
         footResults();
 
         if (!exam.demo) {
+            try { if (window.ysrActivityNotify) window.ysrActivityNotify('exam', exam.title || ''); } catch (e) {}
             try {
                 if (!Array.isArray(appState.exams)) appState.exams = [];
                 appState.exams.unshift({ id: Date.now(), name: exam.title, score: correct, total: total });

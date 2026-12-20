@@ -71,6 +71,27 @@ async function dbPut(path, val, at) {
     return r.json();
 }
 
+async function dbAtomicUpdate(path, at, update) {
+    const url = `${DB}/${path}.json?access_token=${encodeURIComponent(at)}`;
+    for (let attempt = 0; attempt < 6; attempt++) {
+        const currentRes = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+        if (!currentRes.ok) return { ok: false };
+        const etag = currentRes.headers.get('ETag') || currentRes.headers.get('etag') || 'null_etag';
+        const current = await currentRes.json().catch(() => null);
+        const next = update(current);
+        if (next === null) return { ok: true, skipped: true };
+        const writeRes = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'if-match': etag },
+            body: JSON.stringify(next)
+        });
+        if (writeRes.status === 412) continue;
+        if (!writeRes.ok) return { ok: false };
+        return { ok: true, value: next };
+    }
+    return { ok: false };
+}
+
 async function sendPush(token, title, body, at) {
     // data-only: the service worker always renders it (no duplicate, never swallowed)
     const payload = {
@@ -144,6 +165,15 @@ async function chatPush(body, at) {
     const msg = await dbGet(`yousry_rooms/${room}/messages/${msgId}`, at);
     if (!msg) return { ok: false, error: 'الرسالة مش موجودة' };
     if (msg.pushedAt) return { ok: true, skipped: 'already' };
+    if (msg.accountUid && body.idToken) {
+        try {
+            const identity = await whoIs(body.idToken);
+            if (identity && identity.uid === String(msg.accountUid)) {
+                const user = await dbGet('users/' + identity.uid, at);
+                if (user && !user.isAdmin) await notifySlackEvent({ uid: identity.uid, kind: 'room', who: user.name || 'طالب', what: `أرسل رسالة في غرفة ${alertText(room, 40)}`, at: Number(msg.timestamp) || Date.now() }, at);
+            }
+        } catch (e) {}
+    }
     const ts = Number(msg.timestamp) || 0;
     if (ts && Date.now() - ts > 5 * 60 * 1000) return { ok: true, skipped: 'old' };
 
@@ -198,9 +228,10 @@ async function adminDeviceSet(users, at) {
 /* ---------- إشعار المدير بحساب جديد ---------- */
 async function newAccountNotify(body, at) {
     const users = (await dbGet('users', at)) || {};
+    const account = users[String(body.uid || '')] || {};
     const adminDevs = await adminDeviceSet(users, at);
-    const name = String(body.name || 'طالب جديد').slice(0, 60);
-    const email = String(body.email || '').slice(0, 80);
+    const name = String(account.name || 'طالب جديد').slice(0, 60);
+    const email = String(account.email || '').slice(0, 80);
     const title = 'منظم — حساب جديد مستني موافقة';
     const text = `${name} سجّل حساب جديد${email ? ' — ' + email : ''}. افتح لوحة الإدارة ووافق عليه.`;
     let sent = 0, failed = 0;
@@ -224,6 +255,15 @@ async function reviewNotify(body, at) {
     const msg = await dbGet(`yousry_rooms/${room}/pending/${msgId}`, at);
     if (!msg) return { ok: false, error: 'الرسالة مش موجودة' };
     if (msg.reviewPushedAt) return { ok: true, skipped: 'already' };
+    if (msg.accountUid && body.idToken) {
+        try {
+            const identity = await whoIs(body.idToken);
+            if (identity && identity.uid === String(msg.accountUid)) {
+                const user = await dbGet('users/' + identity.uid, at);
+                if (user && !user.isAdmin) await notifySlackEvent({ uid: identity.uid, kind: 'room', who: user.name || 'طالب', what: `أرسل رسالة تنتظر الموافقة في غرفة ${alertText(room, 40)}`, at: Number(msg.timestamp) || Date.now() }, at);
+            }
+        } catch (e) {}
+    }
     await dbPatch(`yousry_rooms/${room}/pending/${msgId}`, { reviewPushedAt: Date.now() }, at);
     const users = (await dbGet('users', at)) || {};
     const adminDevs = await adminDeviceSet(users, at);
@@ -261,6 +301,31 @@ async function isAdminUid(uid, at) {
         return !!(u && u.isAdmin === true);
     } catch (e) { return false; }
 }
+
+const ACTIVITY_EVENTS = {
+    login: { kind: 'login', label: 'دخل المنصة' },
+    course: { kind: 'course', label: 'فتح كورس' },
+    lesson: { kind: 'lesson', label: 'فتح محاضرة' },
+    exam: { kind: 'exam', label: 'سلّم امتحان' },
+    redeem: { kind: 'course', label: 'طلب تفعيل كورس' }
+};
+
+async function activityEvent(body, at) {
+    const type = String(body.type || '');
+    const spec = ACTIVITY_EVENTS[type];
+    const uid = String(body.uid || '').trim();
+    if (!spec || !uid || uid.length > 128) return { ok: false, error: 'event' };
+    const identity = await whoIs(body.idToken);
+    if (!identity || identity.uid !== uid) return { ok: false, error: 'auth' };
+    const user = await dbGet('users/' + uid, at);
+    const ownerUid = String((await dbGet('settings/platform/ownerUid', at)) || '');
+    if (!user || user.status !== 'approved' || user.isAdmin || uid === ownerUid) return { ok: true, skipped: 'not-student' };
+    const extra = alertText(body.detail || '', 90);
+    const what = extra ? `${spec.label}: ${extra}` : spec.label;
+    const sent = await notifySlackEvent({ uid, kind: spec.kind, who: user.name || 'طالب', what, at: Number(body.at) || Date.now() }, at);
+    return { ok: true, sent, skipped: sent ? undefined : 'dedupe-or-limit' };
+}
+
 async function errorsList(body, at) {
     const me = await whoIs(body.idToken);
     if (!me) return { ok: false, error: 'login' };
@@ -333,27 +398,16 @@ async function errorReport(body, at) {
         lastAt: Date.now()
     }, at);
 
-    // الإشعار: مرة كل دقيقتين بالكتير، عشان الخطأ المتكرر مايغرقش الموبايل
-    let pushed = false;
-    try {
-        const settings = (await dbGet('settings/platform', at)) || {};
-        const last = Number(settings.lastErrorPushAt) || 0;
-        if (Date.now() - last > 120000) {
-            const users = (await dbGet('users', at)) || {};
-            const adminDevs = await adminDeviceSet(users, at);
-            const title = 'خطأ على المنصة 🐞';
-            const text = `${KIND_AR[kind] || kind}: ${msg.slice(0, 120)}${count > 1 ? ` (×${count})` : ''}`;
-            for (const u of Object.keys(users)) {
-                const usr = users[u] || {};
-                for (const tk of tokensOf(usr)) {
-                    if (!(adminDevs.has(tk.device) || adminDevs.has(u) || usr.isAdmin)) continue;
-                    const r = await sendPush(tk.token, title, text, at);
-                    if (r.ok) pushed = true;
-                }
-            }
-            if (pushed) await dbPatch('settings/platform', { lastErrorPushAt: Date.now() }, at);
-        }
-    } catch (e) {}
+    let actor = 'زائر';
+    if (/^[A-Za-z0-9_-]{1,128}$/.test(uid)) {
+        try {
+            const user = await dbGet('users/' + uid, at);
+            if (user && user.name) actor = user.name;
+        } catch (e) {}
+    }
+    const pageName = alertText(page || 'غير محددة', 40);
+    const detail = `${KIND_AR[kind] || alertText(kind, 30)} في شاشة ${pageName}: ${alertText(msg, 180)}${count > 1 ? ` (تكرر ${count} مرة)` : ''}`;
+    const notified = await notifySlackEvent({ uid: uid || dev || 'unknown', kind: 'error', who: actor, what: detail, at: at0, fingerprint: key }, at);
 
     // السجل مايكبرش: نحتفظ بأحدث 120 نوع خطأ
     try {
@@ -367,7 +421,45 @@ async function errorReport(body, at) {
         }
     } catch (e) {}
 
-    return { ok: true, count, pushed };
+    return { ok: true, count, notified };
+}
+
+async function signupEvent(body, at) {
+    const uid = String(body.uid || '').trim();
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) return { ok: false, error: 'uid' };
+    const identity = await whoIs(body.idToken);
+    if (!identity || identity.uid !== uid) return { ok: false, error: 'auth' };
+    const user = await dbGet('users/' + uid, at);
+    if (!user || user.status !== 'pending') return { ok: false, error: 'not-pending' };
+    const sent = await notifySlackEvent({
+        uid, kind: 'signup', who: user.name || 'طالب جديد',
+        what: `طلب حساب جديد${user.grade ? ' — ' + alertText(user.grade, 50) : ''}`,
+        at: Number(user.createdAt) || Date.now()
+    }, at);
+    const pushResult = await newAccountNotify({ uid }, at);
+    return { ok: true, sent, push: pushResult };
+}
+
+async function recoveryRequestEvent(body, at) {
+    const id = String(body.requestId || '').trim();
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return { ok: false, error: 'request' };
+    const rec = await dbGet('recoveryRequests/' + id, at);
+    if (!rec || rec.via !== 'reset-email' || !rec.contact || Math.abs(Date.now() - (Number(rec.ts) || 0)) > 30 * 60 * 1000) return { ok: false, error: 'request' };
+    const contact = alertText(rec.contact, 90);
+    const sent = await notifySlackEvent({ uid: 'recovery-' + contact, kind: 'recovery', who: contact, what: 'طلب استعادة كلمة السر', at: Number(rec.ts) || Date.now() }, at);
+    return { ok: true, sent };
+}
+
+async function supportRequestEvent(body, at) {
+    const id = String(body.requestId || '').trim();
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return { ok: false, error: 'request' };
+    const rec = await dbGet('supportRequests/' + id, at);
+    if (!rec || rec.source !== 'telegram' || rec.status !== 'open' || !Number(rec.createdAt)) return { ok: false, error: 'request' };
+    if (Date.now() - Number(rec.createdAt) > 30 * 60 * 1000) return { ok: true, skipped: 'old' };
+    const actor = String(rec.uid || rec.tgUserId || rec.chatId || id);
+    const who = rec.name || (rec.tgUsername ? '@' + rec.tgUsername : rec.tgName) || 'طالب على تليجرام';
+    const sent = await notifySlackEvent({ uid: actor, kind: 'support', who, what: 'طلب مساعدة جديد على تليجرام', at: Number(rec.createdAt) }, at);
+    return { ok: true, sent };
 }
 
 /* ---------- التذكيرات المجدولة + الإشعار العام ---------- */
@@ -494,13 +586,76 @@ async function slack(title, lines) {
     } catch (e) { return false; }
 }
 
+function alertText(value, max) {
+    let text = String(value || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+    text = text.replace(/(?:password|passwd|passcode|كلمة\s*السر|كلمه\s*السر|باسورد)\s*[:=]?\s*\S+/gi, '[بيانات محجوبة]');
+    text = text.replace(/Bearer\s+\S+/gi, 'Bearer [محجوب]');
+    text = text.replace(/AIza[0-9A-Za-z_-]{20,}/g, '[مفتاح محجوب]');
+    text = text.replace(/[<>]/g, '').replace(/@(everyone|here)\b/gi, '＠$1').replace(/[*_~`]/g, '');
+    return text.slice(0, max || 180);
+}
+
+function cairoTime(ts) {
+    try { return new Intl.DateTimeFormat('ar-EG', { timeZone: TZ, dateStyle: 'short', timeStyle: 'short' }).format(new Date(Number(ts) || Date.now())); }
+    catch (e) { return new Date(Number(ts) || Date.now()).toISOString(); }
+}
+
+const ALERT_PAGES = {
+    signup: 'accounts.html', login: 'activity.html', course: 'courses.html', lesson: 'courses.html',
+    room: '', exam: 'reports.html', recovery: 'recovery.html', support: 'support.html', error: 'errors.html'
+};
+
+function alertLink(kind) {
+    const page = ALERT_PAGES[kind];
+    return page ? `<${SITE}admin/${page}|فتح اللوحة>` : '';
+}
+
+async function claimSlackSlot(uid, kind, fingerprint, at) {
+    const now = Date.now();
+    const dedupeKey = crypto.createHash('sha256').update([uid || 'unknown', kind || 'event', fingerprint || ''].join('|')).digest('hex').slice(0, 24);
+    const hourKey = new Date(now).toISOString().slice(0, 13);
+    const minuteKey = new Date(now).toISOString().slice(0, 16);
+    const result = await dbAtomicUpdate('settings/platform/slackNoticeState', at, (current) => {
+        const state = current && typeof current === 'object' ? current : {};
+        const seen = state.seen && typeof state.seen === 'object' ? state.seen : {};
+        Object.keys(seen).forEach((k) => { if (now - (Number(seen[k]) || 0) > 10 * 60 * 1000) delete seen[k]; });
+        if (Number(seen[dedupeKey]) && now - Number(seen[dedupeKey]) < 3 * 60 * 1000) return null;
+        const hourCount = state.hourKey === hourKey ? Number(state.hourCount) || 0 : 0;
+        const minuteCount = state.minuteKey === minuteKey ? Number(state.minuteCount) || 0 : 0;
+        if (hourCount >= 60 || minuteCount >= 5) return null;
+        seen[dedupeKey] = now;
+        return { hourKey, hourCount: hourCount + 1, minuteKey, minuteCount: minuteCount + 1, seen };
+    });
+    return !!(result && result.ok && !result.skipped);
+}
+
+async function notifySlackEvent({ uid, kind, who, what, at, fingerprint }, access) {
+    if (!String(process.env.SLACK_WEBHOOK_URL || '').trim()) return false;
+    const safeKind = String(kind || 'error');
+    const sentAt = Number(at) || Date.now();
+    const allowed = await claimSlackSlot(uid, safeKind, fingerprint || '', access);
+    if (!allowed) return false;
+    const actor = alertText(who || 'زائر', 80) || 'زائر';
+    const detail = alertText(what || '', 220) || 'نشاط جديد';
+    const link = alertLink(safeKind);
+    return slack('نشاط جديد على منظم', [`${actor} — ${detail} — ${cairoTime(sentAt)}${link ? ' — ' + link : ''}`]);
+}
+
+function isSameSiteRequest(req) {
+    const raw = String((req.headers && req.headers.origin) || '').trim();
+    if (!raw) return false;
+    try {
+        const u = new URL(raw);
+        return ['yousryacademy1-1.vercel.app', 'localhost', '127.0.0.1'].includes(u.hostname) && (u.protocol === 'https:' || u.hostname !== 'yousryacademy1-1.vercel.app');
+    } catch (e) { return false; }
+}
+
 export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     try {
         const mode = String((req.query && req.query.mode) || '').toLowerCase();
         const sa = serviceAccount();
-        const origin = String((req.headers && (req.headers.origin || req.headers.referer)) || '');
-        const sameSite = !origin || /yousryacademy1-1\.vercel\.app|localhost|127\.0\.0\.1/.test(origin);
+        const sameSite = isSameSiteRequest(req);
         const ip = String((req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '').split(',')[0].trim();
 
         if (req.method === 'GET' && mode === 'ping') {
@@ -522,34 +677,36 @@ export default async function handler(req, res) {
             if (body.event === 'error') {
                 if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
                 if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
-                await slack('خطأ في منظم', [
-                    'النوع: ' + String(body.kind || 'other').slice(0, 30),
-                    'الرسالة: ' + String(body.msg || '').slice(0, 300),
-                    body.name ? 'المستخدم: ' + String(body.name).slice(0, 60) : '',
-                    body.page ? 'الصفحة: ' + String(body.page).slice(0, 30) : '',
-                    body.build ? 'الإصدار: ' + String(body.build).slice(0, 20) : ''
-                ]);
                 return res.status(200).json(await errorReport(body, at));
             }
-            if (body.event === 'notice') {
+            if (body.event === 'activity') {
                 if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
-                await slack(String(body.title || 'من منظم').slice(0, 120), String(body.detail || '').split('\n').slice(0, 8).map(function (l) { return String(l).slice(0, 300); }));
-                return res.status(200).json({ ok: true });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                return res.status(200).json(await activityEvent(body, at));
             }
+            if (body.event === 'slack-test') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                const sent = await notifySlackEvent({ uid: 'owner-test', kind: 'test', who: 'منصة منظم', what: 'اختبار ربط تنبيهات Slack', at: Date.now(), fingerprint: 'single-test' }, at);
+                return res.status(200).json({ ok: true, sent });
+            }
+            if (body.event === 'notice') return res.status(200).json({ ok: false, error: 'unsupported' });
             if (body.event === 'errors-list') return res.status(200).json(await errorsList(body, at));
             if (body.event === 'errors-clear') return res.status(200).json(await errorsClear(body, at));
             if (body.event === 'new-account') {
-                await slack('طلب حساب جديد على منظم', [
-                    'الاسم: ' + String(body.name || '').slice(0, 60),
-                    'الإيميل: ' + String(body.email || '').slice(0, 80)
-                ]);
-                return res.status(200).json(await newAccountNotify(body, at));
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                return res.status(200).json(await signupEvent(body, at));
             }
+            if (body.event === 'recovery-request') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                return res.status(200).json(await recoveryRequestEvent(body, at));
+            }
+            if (body.event === 'support-request') return res.status(200).json(await supportRequestEvent(body, at));
             if (body.review) {
-                await slack('رسالة محتاجة مراجعة في منظم', [
-                    String(body.room || '').slice(0, 40) ? 'الغرفة: ' + String(body.room).slice(0, 40) : '',
-                    String(body.text || body.preview || '').slice(0, 300)
-                ]);
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
                 return res.status(200).json(await reviewNotify(body, at));
             }
             const out = await chatPush(body, at);

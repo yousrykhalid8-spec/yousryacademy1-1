@@ -265,6 +265,14 @@ async function escalate(chatId, chat, question, st) {
   const res = await dbPush(REQS, rec);
   const id = (res && res.name) || '';
   await saveChat(chatId, { lastRequestId: id, lastRequestAt: now, awaiting: '' });
+  if (id) {
+    try {
+      await fetch(SITE.replace(/\/$/, '') + '/api/push', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'support-request', requestId: id })
+      });
+    } catch (e) {}
+  }
   return id;
 }
 

@@ -72,6 +72,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             if (OWNER.indexOf(base) !== -1 || OWNER.indexOf(lb) !== -1) return 'المشرف';
             return raw;
         };
+        /* الاسم الأول بس — للوحة الأبطال وقائمة الغرفة (مفيش إيميل ولا رقم موبايل) */
+        window.ysrFirstName = function (v, fallback) {
+            var safe = window.ysrSafeName(v, fallback || 'طالب');
+            if (!safe || safe === 'المشرف' || safe === 'أنت') return safe || 'طالب';
+            var first = String(safe).split(/[\s\-_]+/).filter(Boolean)[0] || safe;
+            first = first.replace(/[\d+]/g, '').trim();
+            if (!first) return 'طالب';
+            return first.length > 14 ? first.slice(0, 14) : first;
+        };
         let myChatDisplayName = localStorage.getItem('yousry_chat_active_name') || '';
         let displayRoomCode = localStorage.getItem('yousry_room_code_display') || 'Yousry2026';
         let chatSoundEnabled = true;
@@ -119,6 +128,21 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 
         let allCachedMessages = [];
         let latestPresenceMap = {};
+        /* Note sharing is limited to account UIDs visible in the current room history. */
+        window.ysrGetNoteShareContacts = function () {
+            const me = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ||
+                (window.currentUser && window.currentUser.uid) || '';
+            if (!me) return [];
+            const contacts = new Map();
+            (Array.isArray(allCachedMessages) ? allCachedMessages : []).forEach(function (msg) {
+                if (!msg || msg.pending) return;
+                const uid = String(msg.accountUid || '').trim();
+                if (!uid || uid === me || !/^[A-Za-z0-9_-]{1,128}$/.test(uid)) return;
+                const name = window.ysrSafeName(msg.accountName || msg.sender || 'طالب', 'طالب');
+                if (!contacts.has(uid)) contacts.set(uid, { uid: uid, name: name });
+            });
+            return Array.from(contacts.values());
+        };
         let latestDevicesMap = {};
         let stagedImages = [];
         let stagedFiles = [];
@@ -696,8 +720,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             const deenView = document.getElementById('page-deen-view');
             const notesView = document.getElementById('page-notes-view');
             const settingsView = document.getElementById('page-settings-view');
+            const mistakesView = document.getElementById('page-mistakes-view');
 
-            [studyView, aiView, coursesView, roomView, deenView, notesView, settingsView].forEach(el => {
+            [studyView, aiView, coursesView, roomView, deenView, notesView, settingsView, mistakesView].forEach(el => {
                 if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
             });
 
@@ -730,6 +755,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             } else if (pageName === 'notes') {
                 showOnly(notesView);
                 try { if (window.ysrNotesOpen) window.ysrNotesOpen(); } catch (e) {}
+            } else if (pageName === 'mistakes') {
+                showOnly(mistakesView);
+                try { if (window.ysrMistakesOpen) window.ysrMistakesOpen(); } catch (e) {}
             } else if (pageName === 'settings') {
                 showOnly(settingsView);
                 try { if (window.ysrSettingsRefresh) window.ysrSettingsRefresh(); } catch (e) {}
@@ -1045,7 +1073,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="w-3 h-3 rounded-full ${isTypingNow ? 'bg-amber-400 animate-ping' : (m.isTimerActive ? 'bg-amber-400 animate-pulse' : 'bg-brand-500')} shrink-0"></span>
                             <div class="min-w-0">
-                                <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(window.ysrSafeName(isMe ? myChatDisplayName : m.displayName, isMe ? 'أنت' : 'عضو'))}${isMe ? ' (أنت)' : ''}</span>
+                                <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(isMe ? 'أنت' : window.ysrFirstName(m.displayName, 'طالب'))}</span>
                                 <span class="text-[11px] ${isTypingNow ? 'text-amber-500 font-black' : 'text-slate-400 font-semibold'} block truncate">
                                     ${isTypingNow ? 'يكتب الآن…' : (m.doneLessons ? 'خلص ' + m.doneLessons + ' درس 📚' : 'متصل الآن')}
                                 </span>
@@ -1068,7 +1096,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="text-lg shrink-0">${badge}</span>
                             <div class="min-w-0">
-                                <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(window.ysrSafeName(isMe ? myChatDisplayName : m.displayName, isMe ? 'أنت' : 'عضو'))}${isMe ? ' (أنت)' : ''}</span>
+                                <span class="text-xs sm:text-sm font-black block truncate">${escapeHTML(isMe ? 'أنت' : window.ysrFirstName(m.displayName, 'طالب'))}</span>
                                 <span class="text-[10px] text-slate-400 font-bold">دروس منجزة: ${m.doneLessons || 0}</span>
                             </div>
                         </div>
@@ -1110,10 +1138,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                     if (needReview) {
                         showToast('رسالتك وصلت للمشرف — هتظهر في الغرفة بعد ما يوافق عليها ⏳', '⏳');
                         try {
+                            const token = window.__ysrApi && window.__ysrApi.auth && window.__ysrApi.auth.currentUser
+                                ? await window.__ysrApi.auth.currentUser.getIdToken() : '';
                             fetch('/api/push', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ review: roomKey, msgId: newMsgId }),
+                                body: JSON.stringify({ review: roomKey, msgId: newMsgId, idToken: token }),
                                 keepalive: true
                             }).catch(function () {});
                         } catch (e) {}
@@ -1480,6 +1510,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
                 // -------- الحسابات: Firebase Auth + RTDB --------
                 try {
                     const fbAuth = getAuth(app);
+                    /* كل رسايل وصفحات فايربيس تطلع بالعربي */
+                    try { fbAuth.languageCode = 'ar'; } catch (e) {}
                     setPersistence(fbAuth, browserLocalPersistence).catch(function () {});
                     window.__ysrApi = {
                         auth: fbAuth, db: rtdb,
@@ -1676,7 +1708,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             try {
                 await update(codeRef, { status: 'pending', requestedBy: { deviceId: myDeviceId, name: currentUser.name || '', at: Date.now() } });
                 redeemMsg('تم إرسال الكود ✅ — في انتظار تفعيل المشرف، وهيفتحلك الكورس تلقائياً أول ما يفعّله', 'wait');
-                try { window.ysrSlack('🎟️ طلب تفعيل كود اشتراك', 'الطالب: ' + ((currentUser && currentUser.name) || '') + '\nالكود: ' + code + '\nالكورس: ' + (redeemCourseId || '')); } catch (e) {}
+                try { if (window.ysrActivityNotify) window.ysrActivityNotify('redeem', ''); } catch (e) {}
             } catch (e) { redeemMsg('حصلت مشكلة وإحنا بنرسل الكود، جرّب تاني', 'err'); }
         };
 

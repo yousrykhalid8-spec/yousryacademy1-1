@@ -83,6 +83,7 @@
     window.ysrActivityLesson = function (title, subject) {
         var a = api(), uid = curUid();
         if (!a || !uid || !title) return;
+        try { if (window.ysrActivityNotify) window.ysrActivityNotify('lesson', String(title) + (subject ? ' — ' + String(subject) : '')); } catch (e) {}
         var k = safeKey(title);
         try {
             a.get(a.ref(a.db, 'users/' + uid + '/activity/lessons/' + k)).then(function (snap) {

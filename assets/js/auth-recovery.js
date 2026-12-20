@@ -1,6 +1,13 @@
 (function () {
   'use strict';
   var PATH = 'recoveryRequests';
+  /* بعد ما الطالب يغير كلمة السر، فايربيس بترجعه للصفحة دي عندنا */
+  function continueUrl() {
+    try { return location.origin + '/reset-done.html'; } catch (e) { return ''; }
+  }
+  function resetAction(url) {
+    return url ? { url: url, handleCodeInApp: false } : undefined;
+  }
   function api() { return window.__ysrApi || null; }
   function field(id) { return document.getElementById(id); }
   function message(text, bad) {
@@ -48,20 +55,25 @@
       contact: email, note: note, status: 'pending', via: 'reset-email',
       ts: Date.now(), createdAt: new Date().toISOString()
     });
-    var mailPromise = a.sendPasswordResetEmail(a.auth, email);
+    var mailPromise = a.sendPasswordResetEmail(a.auth, email, resetAction(continueUrl()));
     try {
       var results = await Promise.allSettled([logPromise, mailPromise]);
       var logged = results[0].status === 'fulfilled';
       var sent = results[1].status === 'fulfilled';
+      if (logged) {
+        try {
+          fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'recovery-request', requestId: requestRef.key }), keepalive: true }).catch(function () {});
+        } catch (e) {}
+      }
       if (logged && sent && a.update) {
         try { await a.update(a.ref(a.db, PATH + '/' + requestRef.key), { status: 'done', doneAt: Date.now(), via: 'reset-link' }); } catch (e) {}
       }
       if (sent) {
-        message('لو البريد مسجل في المنصة، هيجيلك رابط تغيير كلمة السر. افحص الوارد والرسائل غير المرغوب فيها.', false);
+        message('لو البريد مسجل في المنصة، هيجيلك رابط تغيير كلمة السر. افحص الوارد والرسائل غير المرغوب فيها. مش وصلك في دقيقتين؟ ابعت طلب تاني أو كلّم المشرف.', false);
         var form = field('recovery-form');
         if (form) { try { form.reset(); } catch (e) {} }
       } else {
-        message('مش قادرين نبعت رابط الاسترجاع دلوقتي. جرّب تاني بعد شوية.', true);
+        message('مش قادرين نبعت رابط الاسترجاع دلوقتي. جرّب تاني بعد شوية، ولو المشكلة كملت كلّم المشرف من المنصة.', true);
       }
       if (!logged) console.warn('[recovery] request log could not be saved');
     } catch (e) {

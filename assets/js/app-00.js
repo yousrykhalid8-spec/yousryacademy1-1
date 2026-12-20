@@ -20,6 +20,20 @@
             } catch (e) {}
             try { fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: data, keepalive: true }).catch(function () {}); } catch (e) {}
         }
+        window.ysrActivityNotify = async function (type, detail) {
+            try {
+                var api = window.__ysrApi || null;
+                var authUser = api && api.auth && api.auth.currentUser;
+                if (!authUser || !authUser.uid || typeof authUser.getIdToken !== 'function') return false;
+                var idToken = await authUser.getIdToken();
+                if (!idToken) return false;
+                fetch('/api/push', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+                    body: JSON.stringify({ event: 'activity', type: String(type || ''), detail: String(detail || '').slice(0, 120), uid: String(authUser.uid), idToken: idToken, at: Date.now() })
+                }).catch(function () {});
+                return true;
+            } catch (e) { return false; }
+        };
         window.ysrLogError = function (kind, msg, extra) {
             try {
                 kind = String(kind || 'other').slice(0, 20);
@@ -47,17 +61,6 @@
                     localStorage.setItem('ysr_err_local_v1', JSON.stringify(arr.slice(0, 20)));
                 } catch (e) {}
                 post(body);
-                return true;
-            } catch (e) { return false; }
-        };
-        // أي رسالة مهمة تطلع في السلاق على طول (زي: كود اشتراك، حساب جديد)
-        window.ysrSlack = function (title, detail) {
-            try {
-                var data = JSON.stringify({ event: 'notice', title: String(title || ''), detail: String(detail || ''), at: Date.now() });
-                if (navigator.sendBeacon) {
-                    if (navigator.sendBeacon('/api/push', new Blob([data], { type: 'application/json' }))) return true;
-                }
-                fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: data, keepalive: true }).catch(function () {});
                 return true;
             } catch (e) { return false; }
         };

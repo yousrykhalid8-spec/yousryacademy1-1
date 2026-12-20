@@ -51,17 +51,20 @@
     }, 900);
 
     /* إشعار فوري لكل رسالة جديدة (السيرفر هو اللي يبعت الـ push) */
-    window.ysrNotifyChatPush = function (room, msgId) {
-        try {
-            if (!room || !msgId) return;
-            fetch('/api/push', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ room: room, msgId: msgId }),
-                keepalive: true
-            }).catch(function () {});
-        } catch (e) {}
-    };
+        async function notifyChat(room, msgId) {
+            try {
+                if (!room || !msgId) return;
+                const user = window.__ysrApi && window.__ysrApi.auth && window.__ysrApi.auth.currentUser;
+                const idToken = user && typeof user.getIdToken === 'function' ? await user.getIdToken() : '';
+                fetch('/api/push', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ room: room, msgId: msgId, idToken: idToken }),
+                    keepalive: true
+                }).catch(function () {});
+            } catch (e) {}
+        }
+        window.ysrNotifyChatPush = notifyChat;
 
     /* لو دخل غرفة تانية، حدّث غرفة الجهاز عند السيرفر */
     var _join = window.joinCustomRoom;

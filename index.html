@@ -1837,6 +1837,11 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H16l4 4v13.5A2.5 2.5 0 0 1 17.5 22h-11A2.5 2.5 0 0 1 4 19.5z"/><path d="M15 2v5h5"/><path d="M8 13h8M8 17h5"/></svg>
                     <span>ملاحظاتي</span>
                 </button>
+                <button id="nav-tab-mistakes" onclick="switchAppPage('mistakes')" class="app-nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-midnight-800 text-xs sm:text-sm font-extrabold transition relative shrink-0 cursor-pointer">
+                    <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+                    <span>أخطائي</span>
+                    <span id="nav-mistakes-count" class="hidden min-w-[18px] px-1 h-[18px] rounded-full bg-rose-500 text-white text-[10px] font-black leading-[18px] text-center">0</span>
+                </button>
                 <button type="button" id="nav-tab-logout" onclick="logoutUser()" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-300 hover:bg-rose-500/20 text-xs sm:text-sm font-black transition shrink-0 cursor-pointer" aria-label="تسجيل خروج">
                     <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 12H4"/><path d="m7.5 8.5-3.5 3.5 3.5 3.5"/><path d="M11 4.5h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6"/></svg>
                     <span>تسجيل خروج</span>
@@ -2947,6 +2952,33 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
         <!-- ================================================================= -->
         <!-- صفحة ملاحظاتي: صور و PDF + ملاحظة نصية، بالمادة، بحث، حفظ صريح    -->
         <!-- ================================================================= -->
+        <!-- ================================================================= -->
+        <!-- صفحة «أخطائي»: كل سؤال غلط بيتجمع لوحده والطالب يعيده هنا          -->
+        <!-- ================================================================= -->
+        <main id="page-mistakes-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-5">
+            <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 flex items-center justify-center text-2xl text-white shadow-lg shrink-0">🎯</div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black">أخطائي</h2>
+                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-bold">كل سؤال غلطته بيتجمع هنا لوحده — راجعه لحد ما تثبت إنك عرفته.</p>
+                        </div>
+                    </div>
+                    <button onclick="ysrDrillStart()" class="px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black shadow cursor-pointer">🎯 درّبني على الغلط</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="ysr-mistakes-count" class="text-[11px] font-black text-slate-500 dark:text-slate-400">—</span>
+                    <div class="flex-1"></div>
+                    <input id="ysr-mistakes-search" type="text" placeholder="🔍 ابحث في الغلطات..." class="w-48 px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold focus:outline-none focus:border-brand-500">
+                    <select id="ysr-mistakes-subject" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-midnight-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold focus:outline-none focus:border-brand-500">
+                        <option value="">كل المواد</option>
+                    </select>
+                </div>
+                <div id="ysr-mistakes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </main>
+
         <main id="page-notes-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-5">
             <div class="bg-white dark:bg-midnight-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -3429,6 +3461,7 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
                 <img id="ysr-cert-img" alt="شهادة الإنجاز" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800">
                 <div class="flex flex-wrap gap-2">
                     <a id="ysr-cert-dl" download="certificate.png" class="flex-1 text-center py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-black shadow cursor-pointer">⬇️ نزّل الشهادة صورة</a>
+                    <button onclick="ysrCertPdf()" class="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-midnight-950 text-sm font-black shadow cursor-pointer">🧾 نزّل PDF</button>
                     <button onclick="ysrCertClose()" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-midnight-800 text-slate-600 dark:text-slate-300 text-sm font-black cursor-pointer">إغلاق</button>
                 </div>
                 <p class="text-[11px] text-slate-400 font-bold text-center">الشهادة بتنزل صورة PNG على جهازك — تقدر تطبعها أو تبعتها لحد.</p>
@@ -3530,6 +3563,8 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
 
 <script id="ysr-theme-fx-script" src="assets/js/app-21.js" defer></script>
 <script src="assets/js/support-link.js" defer></script>
+<script id="ysr-restore-script" src="assets/js/app-22-restore.js" defer></script>
+<script id="ysr-mistakes-script" src="assets/js/app-23-mistakes.js" defer></script>
 
 <script id="ysr-ds-motion" src="assets/js/ds.js" defer></script>
 <script id="ysr-auth-recovery" src="assets/js/auth-recovery.js" defer></script>

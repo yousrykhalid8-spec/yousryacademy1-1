@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 
 const PROJECT = 'yousrychat';
 const DB = `https://${PROJECT}-default-rtdb.firebaseio.com`;
-const SCOPES = 'https://www.googleapis.com/auth/firebase.database';
+const SCOPES = 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email';
 let cachedDbToken = { token: '', exp: 0 };
 const ALLOWED_MODELS = new Set(['gemini-3-flash-preview', 'gemini-3.5-flash-lite']);
 const MAX_BODY_CHARS = 4000000;
@@ -40,7 +40,7 @@ async function databaseAccessToken() {
 async function dbGet(path) {
   const token = await databaseAccessToken();
   const response = await fetch(`${DB}/${path}.json?access_token=${encodeURIComponent(token)}`);
-  if (!response.ok) throw new Error('database read unavailable');
+  if (!response.ok) throw new Error('database read unavailable (' + response.status + ')');
   return response.json();
 }
 async function getModelKey() {
@@ -48,6 +48,15 @@ async function getModelKey() {
   if (envKey) return envKey;
   const value = await dbGet('settings/assistantKey');
   return typeof value === 'string' ? value.trim() : '';
+}
+async function getModelKeyStatus() {
+  if (String(process.env.GEMINI_API_KEY || '').trim()) return { configured: true, source: 'environment' };
+  try {
+    const value = await dbGet('settings/assistantKey');
+    return { configured: typeof value === 'string' && !!value.trim(), source: typeof value === 'string' && value.trim() ? 'service-account' : 'database-empty' };
+  } catch (e) {
+    return { configured: false, source: 'service-account-read-failed', reason: String((e && e.message) || 'read failed').slice(0, 80) };
+  }
 }
 function internalCall(req) {
   const key = String(process.env.SUPPORT_INTERNAL_KEY || '').trim();
@@ -75,8 +84,8 @@ function modelError(status) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET' && String((req.query && req.query.mode) || '') === 'ping') {
-    try { return res.status(200).json({ ok: true, configured: !!(await getModelKey()) }); }
-    catch (e) { return res.status(200).json({ ok: true, configured: false }); }
+    const status = await getModelKeyStatus();
+    return res.status(200).json({ ok: true, ...status });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: { message: 'Method not allowed' } });
   if (!internalCall(req) && rateLimited(req)) return res.status(429).json({ error: { message: 'استنى شوية وجرب تاني' } });

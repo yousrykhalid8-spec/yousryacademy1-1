@@ -23,6 +23,42 @@
     var openingKey = '';
     var scheduled = false, lastSlot = -1;
     var order = ['deen', 'today', 'schedule', 'assistant', 'focus', 'more'];
+    var scrollPositions = new WeakMap();
+    function getScrollState(event) {
+        var target = event && event.target;
+        if (target && target !== doc && target !== window && typeof target.scrollTop === 'number' && target.scrollHeight > target.clientHeight) {
+            return { node: target, y: target.scrollTop };
+        }
+        var root = doc.scrollingElement || doc.documentElement;
+        return { node: root, y: Math.max(root.scrollTop || 0, window.pageYOffset || 0) };
+    }
+    function setDockVisible(visible) {
+        var hide = !visible && !body.classList.contains('monazzam-more-open') && !body.classList.contains('focus-mode-active');
+        bottom.classList.toggle('ysr-nav-hidden', hide);
+        if (hide) {
+            bottom.setAttribute('aria-hidden', 'true');
+            bottom.setAttribute('inert', '');
+        } else {
+            bottom.removeAttribute('aria-hidden');
+            bottom.removeAttribute('inert');
+        }
+    }
+    function handleScroll(event) {
+        if (!mobile.matches || wrapper.classList.contains('hidden')) return;
+        var state = getScrollState(event);
+        var previous = scrollPositions.get(state.node);
+        if (previous === undefined) { scrollPositions.set(state.node, state.y); return; }
+        var delta = state.y - previous;
+        scrollPositions.set(state.node, state.y);
+        if (Math.abs(delta) < 4) return;
+        if (state.y < 48 || delta < 0 || body.classList.contains('monazzam-more-open') || body.classList.contains('focus-mode-active')) {
+            setDockVisible(true);
+        } else setDockVisible(false);
+    }
+    var initialScroll = getScrollState();
+    scrollPositions.set(initialScroll.node, initialScroll.y);
+    doc.addEventListener('scroll', handleScroll, { capture: true, passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     function currentPage() { return typeof activeAppPage === 'string' ? activeAppPage : 'study'; }
     function sectionDisabled(page) {
@@ -54,7 +90,11 @@
         });
         assistant.disabled = sectionDisabled('ai');
         bottom.querySelector('.monazzam-nav-unread').hidden = !dot || dot.classList.contains('hidden') || sectionDisabled('room');
-        if (!mobile.matches || wrapper.classList.contains('hidden')) closeMore(false);
+        if (!mobile.matches || wrapper.classList.contains('hidden')) {
+            closeMore(false);
+            setDockVisible(true);
+        }
+        if (body.classList.contains('monazzam-more-open')) setDockVisible(true);
     }
     function queueSync() {
         if (!scheduled) { scheduled = true; requestAnimationFrame(sync); }
@@ -73,6 +113,7 @@
     function go(name) {
         if (typeof window.switchAppPage !== 'function') return;
         if (name === 'more') {
+            setDockVisible(true);
             if (body.classList.contains('monazzam-more-open')) closeMore(true);
             else {
                 body.classList.add('monazzam-more-open');
@@ -107,9 +148,16 @@
         }
         sync();
     }
+    more.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openingKey = e.detail === 0;
+        go('more');
+        openingKey = false;
+    });
     bottom.addEventListener('click', function (e) {
         var button = e.target.closest('[data-monazzam-nav]');
-        if (!button || button.disabled) return;
+        if (!button || button === more || button.disabled) return;
         openingKey = e.detail === 0;
         go(button.dataset.monazzamNav);
         openingKey = false;

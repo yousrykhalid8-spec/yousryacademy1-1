@@ -87,8 +87,11 @@
         } catch (e) {}
     }
 
+    var savedThisPage = false;
+
     /* تفعيل الإشعارات على الجهاز ده */
     async function subscribe(silent) {
+        if (silent && savedThisPage) return true;
         if (!supported()) {
             if (!silent) toast('المتصفح ده مش بيدعم الإشعارات — افتح المنصة من كروم', '⚠️');
             return false;
@@ -99,6 +102,7 @@
         if (!a || !a.set || !a.ref) return false;
 
         if (Notification.permission !== 'granted') {
+            if (silent) return false;   // مفيش إذن؟ ما نطلبش إذن من غير ما الطالب يدوس
             var p = 'default';
             try { p = await Notification.requestPermission(); } catch (e) { p = 'denied'; }
             if (p !== 'granted') { if (!silent) toast('الإشعارات مرفوضة — فعّلها من إعدادات المتصفح', '🔕'); return false; }
@@ -144,6 +148,7 @@
             return false;
         }
         try { localStorage.setItem(OK_KEY, '1'); } catch (e) {}
+        savedThisPage = true;
         paint(true);
         if (!silent) toast('الإشعارات اتفعّلت ✅ هتوصلك حتى لو التطبيق مقفول', '🔔');
         return true;
@@ -180,12 +185,22 @@
     function autoHeal() {
         try {
             if (!supported() || Notification.permission !== 'granted') return;
-            if (!uid()) return;
-            setTimeout(function () { subscribe(true); }, 2500);
+            if (savedThisPage) return;
+            // بنحاول كذا مرة: الجلسة ممكن تكون لسه بتحمّل أو الطالب بيسجّل دخول دلوقتي
+            [2500, 8000, 20000, 45000].forEach(function (ms) {
+                setTimeout(function () {
+                    try { if (!savedThisPage && uid()) subscribe(true); } catch (e) {}
+                }, ms);
+            });
         } catch (e) {}
     }
     if (document.readyState === 'complete') autoHeal();
     else window.addEventListener('load', autoHeal);
+    document.addEventListener('visibilitychange', function () {
+        try {
+            if (document.visibilityState === 'visible' && !savedThisPage && uid() && Notification.permission === 'granted') subscribe(true);
+        } catch (e) {}
+    });
 
     /* نبض الجدولة: أي نسخة مفتوحة من المنصة بتخلي السيرفر يفحص الإشعارات المجدولة
        كل ١٠ دقايق — بيساعد لو الكرون الخارجي اتأخر. الإرسال نفسه idempotent. */

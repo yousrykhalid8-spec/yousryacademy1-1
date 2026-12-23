@@ -391,7 +391,7 @@ html[dir=ltr] #toast{transform:translateX(-50%)}
   </header>
   <nav class="tabs" id="tabs"></nav>
   <main class="wrap" id="view"></main>
-  <footer class="app-foot">محكمة البيت · البيانات محفوظة على جهازك · <span id="footJudge">القاضي آلي</span></footer>
+  <footer class="app-foot">محكمة البيت · البيانات محفوظة على السحابة · <span id="footJudge">القاضي آلي</span></footer>
 </div>
 
 <div id="modalRoot"></div>
@@ -603,7 +603,7 @@ html[dir=ltr] #toast{transform:translateX(-50%)}
 
   /* حفظ: بنكتب على مستوى المفاتيح الأساسية بس، عشان جهازين بيعدلوا حاجتين مختلفتين ميتلغوش */
   function saveState(state) {
-    if (!fid || !me || applyingRemote || !state) return Promise.resolve(false);
+    if (!fid || !me || !state) return Promise.resolve(false);
     var json = JSON.stringify(state);
     if (json === lastJson) return Promise.resolve(false);
     var patch = {};
@@ -2038,10 +2038,15 @@ function modalAddMember(){
 }
 function inviteLink(code){return location.href.split('#')[0].split('?')[0]+'?invite='+code;}
 function modalInvite(){
+  var code=familyCode()||'—';
+  var link=inviteLink(code);
   openModal(modalBox('🔗 '+t('invite'),
-    '<div class="field"><label>'+t('yourName')+'</label><input class="inp" id="invName" placeholder="'+t('witnessName')+'"></div>'+
-    '<div class="hint">'+t('joinSub')+'</div><div id="invResult"></div>',
-    '<div class="btn-row mt"><button class="btn btn-primary" data-act="make-invite">'+t('inviteMade')+'</button><button class="btn" data-act="close-modal">'+t('cancel')+'</button></div>'));
+    '<div class="sm muted">ابعت الكود ده لأي حد عايز يدخل المحكمة. هيكتبه في خانة «كود العيلة» وقت إنشاء الحساب.</div>'+
+    '<div class="fam-code mono">'+esc(code)+'</div>'+
+    '<button class="btn btn-gold btn-block" data-act="copy" data-text="'+esc(code)+'">'+t('copy')+'</button>'+
+    '<div class="field mt"><label>أو ابعت اللينك ده</label><input class="inp mono" readonly value="'+esc(link)+'"></div>'+
+    '<button class="btn btn-block" data-act="copy" data-text="'+esc(link)+'">'+t('copy')+'</button>',
+    '<div class="btn-row mt"><button class="btn" data-act="close-modal">'+t('cancel')+'</button></div>'));
 }
 function modalJoin(code){
   var iv=S.invites.filter(function(i){return i.code===code;})[0];
@@ -3108,7 +3113,9 @@ function fbStart(){
   MKFB.onAuth(function(u){
     fbUser=u||null;
     if(!u){
-      S=defaults(); authUI={mode:'login',name:'',msg:null};
+      S=defaults();
+      var m0='login'; try{ m0=localStorage.getItem('mk_seen')?'login':'register'; }catch(e){}
+      authUI={mode:m0,name:'',msg:null};
       fbBooted=true; boot(true); return;
     }
     MKFB.profile().then(function(pr){

@@ -97,6 +97,39 @@ async function dbAtomicUpdate(path, at, update) {
     return { ok: false };
 }
 
+function isUnregisteredFcmResponse(status, body) {
+    if (status !== 404 && status !== 410) return false;
+    const text = String(body || '');
+    try {
+        const root = JSON.parse(text);
+        const error = (root && root.error) || {};
+        if (String(error.status || '').toUpperCase() === 'UNREGISTERED') return true;
+        const details = Array.isArray(error.details) ? error.details : [];
+        if (details.some((item) => String((item && item.errorCode) || '').toUpperCase() === 'UNREGISTERED')) return true;
+    } catch (e) {}
+    return /\b(?:UNREGISTERED|NOTREGISTERED|NOT_REGISTERED)\b/i.test(text);
+}
+
+async function removeUnregisteredPushToken(uid, tk, at) {
+    if (!uid || !tk || !tk.key || !tk.token) return false;
+    const path = `users/${uid}/pushTokens/${tk.key}`;
+    const url = `${DB}/${path}.json?access_token=${encodeURIComponent(at)}`;
+    try {
+        const currentRes = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+        if (!currentRes.ok) return false;
+        const etag = currentRes.headers.get('ETag') || currentRes.headers.get('etag');
+        if (!etag) return false;
+        const current = await currentRes.json().catch(() => null);
+        if (!current || current.token !== tk.token) return false;
+        const deleteRes = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'if-match': etag },
+            body: 'null'
+        });
+        return deleteRes.ok;
+    } catch (e) { return false; }
+}
+
 async function sendPush(token, title, body, at) {
     // data-only: the service worker always renders it (no duplicate, never swallowed)
     const payload = {
@@ -121,7 +154,12 @@ async function sendPush(token, title, body, at) {
     });
     if (r.ok) return { ok: true };
     const t = await r.text().catch(() => '');
-    return { ok: false, status: r.status, err: t.slice(0, 160) };
+    return {
+        ok: false,
+        status: r.status,
+        err: t.slice(0, 160),
+        dead: isUnregisteredFcmResponse(r.status, t)
+    };
 }
 
 function cairoNow() {
@@ -215,9 +253,7 @@ async function pushToUser(uid, user, title, text, at, opts) {
         if (r.ok) sent++;
         else {
             failed++;
-            if (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(r.err || '')) {
-                try { await dbPut(`users/${uid}/pushTokens/${tk.key}`, null, at); } catch (e) {}
-            }
+            if (r.dead) await removeUnregisteredPushToken(uid, tk, at);
         }
     }
     return { sent, failed };
@@ -600,7 +636,11 @@ async function tick(at) {
 
     async function push(uid, tk, title, text) {
         const r = await sendPush(tk.token, title, text, at);
-        if (r.ok) sent++; else failed++;
+        if (r.ok) sent++;
+        else {
+            failed++;
+            if (r.dead) await removeUnregisteredPushToken(uid, tk, at);
+        }
         return r.ok;
     }
 

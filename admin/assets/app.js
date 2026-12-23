@@ -265,6 +265,20 @@ export const PERMS = [
   { k: "viewNotes", label: "يشوف ملاحظات الطلبة", hint: "الملاحظات اللي الطلبة بترفعها" }
 ];
 
+/* إشعار موبايل فوري من السيرفر (موافقة حساب، رفض، إعلان) */
+export async function pushNotify(payload) {
+  try {
+    const u = auth.currentUser;
+    if (!u) return null;
+    const idToken = await u.getIdToken();
+    const r = await fetch("/api/push", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({}, payload, { idToken }))
+    });
+    return await r.json();
+  } catch (e) { return null; }
+}
+
 export async function readPath(path) {
   try {
     const s = await get(ref(db, path));
@@ -724,6 +738,7 @@ async function accountAction(uid, act) {
   if (act === "approve") {
     const ok = await updatePath("users/" + uid, { status: "approved", reviewedAt: Date.now() });
     if (!ok) return;
+    pushNotify({ event: "account-status", uid: uid, status: "approved" });
     audit("approve", (u.name || "") + " · " + (u.email || uid));
     STATE.users[uid] = Object.assign({}, STATE.users[uid], { status: "approved" });
     toast("الحساب اتفعّل", "ok");
@@ -739,6 +754,7 @@ async function accountAction(uid, act) {
     if (!ok1) return;
     const ok2 = await writePath("users/" + uid, null);
     if (!ok2) return;
+    pushNotify({ event: "account-status", uid: uid, status: "rejected", snapshot: { name: u.name || "", email: u.email || "" } });
     delete STATE.users[uid];
     audit("reject", (u.name || "") + " · " + (u.email || uid));
     toast("الحساب اترفض واتشال من القوائم", "ok");

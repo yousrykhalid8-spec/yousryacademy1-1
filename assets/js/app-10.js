@@ -111,22 +111,8 @@
                 enabled: remState.enabled, time: remState.time, lastFired: remState.lastFired || ''
             });
         } catch (e) {}
-        // جدولة إشعار حقيقي على السيرفر: يتنفّذ حتى لو التطبيق مقفول (محتاج /api/push?mode=tick)
-        try {
-            if (remState.enabled === false) return;
-            var parts = String(remState.time || '18:00').split(':');
-            var d = new Date();
-            d.setHours(Number(parts[0]) || 18, Number(parts[1]) || 0, 0, 0);
-            if (d.getTime() <= Date.now()) d = new Date(d.getTime() + 86400000);
-            var dayKey = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
-            a.set(a.ref(a.db, 'settings/platform/pushQueue/rem-' + uid + '-' + dayKey), {
-                title: 'منظم',
-                body: 'منظم بيقولك: ذاكر النهاردة',
-                at: d.getTime(),
-                uid: uid,
-                tag: 'ysr-reminder'
-            });
-        } catch (e) {}
+        // الإشعار المجدول بيتحسب على السيرفر كل دقيقة من users/{uid}/reminder
+        // (مفيش طابور محلي هنا عشان مايتكررش الإشعار مرتين)
         try { window.ysrScheduleLocalReminder && window.ysrScheduleLocalReminder(); } catch (e) {}
     }
     function remCloudLoad() {
@@ -161,7 +147,7 @@
         if (sEl) {
             sEl.textContent = (r.enabled === false)
                 ? 'التذكير مقفول — فعّله من المفتاح فوق'
-                : ('هنفكّرك كل يوم الساعة ' + timeAr(r.time) + ' — «منظم بيقولك: ذاكر النهاردة 💪»');
+                : ('هنفكّرك كل يوم الساعة ' + timeAr(r.time) + ' — «الباشمهندس يسري بيقولك ذاكر»');
         }
     };
     window.ysrSetReminderTime = function (v) {

@@ -6,7 +6,7 @@
    ===================================================================== */
 'use strict';
 
-var CACHE = 'ysr-shell-v5';
+var CACHE = 'ysr-shell-v6';
 var STATIC = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-96.png', './icon-maskable-192.png', './icon-maskable-512.png', './logo-mark.webp', './logo-word.webp', './logo-word-dark.webp', './favicon-32.png'];
 
 self.addEventListener('install', function (event) {
@@ -82,6 +82,16 @@ self.addEventListener('fetch', function (event) {
 });
 
 /* ---------- إشعارات ---------- */
+function pick(raw) {
+    var n = (raw && raw.notification) || {};
+    var d = (raw && raw.data) || {};
+    var title = n.title || d.title || (raw && raw.title) || 'منظم';
+    var body = n.body || d.body || (raw && raw.body) || '';
+    var url = d.url || d.link || n.click_action || './';
+    var icon = d.icon || n.icon || './icon-192.png';
+    return { title: title, body: body, url: url, icon: icon, tag: d.tag || n.tag || 'ysr-push' };
+}
+
 self.addEventListener('push', function (event) {
     var raw = {};
     try { raw = event.data ? event.data.json() : {}; }
@@ -89,27 +99,31 @@ self.addEventListener('push', function (event) {
         try { raw = { title: 'منظم', body: event.data ? event.data.text() : '' }; }
         catch (e2) { raw = {}; }
     }
-    var n = raw.notification || {};
-    var d = raw.data || {};
-    if (!n.title && !d.title && (raw.title || raw.body)) d = raw;
-
-    var title = n.title || d.title || 'منظم';
-    var body = n.body || d.body || '';
-    var url = d.url || d.link || n.click_action || './';
-    var icon = d.icon || n.icon || './icon-192.png';
-
+    var m = pick(raw);
     event.waitUntil(
-        self.registration.showNotification(title, {
-            body: body,
-            icon: icon,
+        self.registration.showNotification(m.title, {
+            body: m.body,
+            icon: m.icon,
             badge: './icon-192.png',
             dir: 'rtl',
             lang: 'ar',
-            tag: d.tag || 'ysr-push',
+            tag: m.tag,
             renotify: true,
             requireInteraction: false,
-            data: { url: url },
+            timestamp: Date.now(),
+            data: { url: m.url },
             vibrate: [120, 60, 120]
+        })
+    );
+});
+
+self.addEventListener('pushsubscriptionchange', function (event) {
+    // الاشتراك اتجدد من المتصفح — بنقول للصفحة تسجله من جديد (لو الصفحة مفتوحة)
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+            for (var i = 0; i < list.length; i++) {
+                try { list[i].postMessage({ type: 'ysr-resubscribe' }); } catch (e) {}
+            }
         })
     );
 });

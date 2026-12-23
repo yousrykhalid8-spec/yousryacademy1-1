@@ -6,12 +6,17 @@
    المفتاح المطلوب: متغير بيئة اسمه YSR_SA_JSON فيه ملف Service Account من فايربيز.
    ===================================================================== */
 import crypto from 'node:crypto';
+import { generateVapidKeys, sendWebPush } from './_webpush.js';
 
 const PROJECT = 'yousrychat';
 const DB = `https://${PROJECT}-default-rtdb.firebaseio.com`;
 const SITE = 'https://yousryacademy1-1.vercel.app/';
 const ICON = SITE + 'icon-192.png';
 const TZ = 'Africa/Cairo';
+const VAPID_PATH = 'yousry_push/vapid';
+const VAPID_SUBJECT = SITE;
+const REMINDER_TEXT = 'الباشمهندس يسري بيقولك ذاكر';
+const HEALTH_PATH = 'settings/platform/pushHealth';
 const FIREBASE_KEY = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyD375zj4KGittFjn7YEWgnWNScHCJ05zog';
 const SCOPES = [
     'https://www.googleapis.com/auth/firebase.messaging',
@@ -146,6 +151,78 @@ function tokensOf(user) {
     return out;
 }
 
+/* اشتراكات الويب القياسية (VAPID) */
+function subsOf(user) {
+    const out = [];
+    const s = (user && user.pushSubs) || {};
+    for (const k of Object.keys(s)) {
+        const v = s[k] || {};
+        if (v && typeof v.endpoint === 'string' && v.endpoint.length > 20 && typeof v.p256dh === 'string' && typeof v.auth === 'string') {
+            out.push({ key: k, endpoint: v.endpoint, p256dh: v.p256dh, auth: v.auth, room: v.room || '', device: v.device || k });
+        }
+    }
+    return out;
+}
+
+let vapidCache = { keys: null, at: 0 };
+async function vapidKeys(at) {
+    const now = Date.now();
+    if (vapidCache.keys && now - vapidCache.at < 6 * 3600 * 1000) return vapidCache.keys;
+    let keys = null;
+    try { keys = await dbGet(VAPID_PATH, at); } catch (e) { keys = null; }
+    if (!keys || !keys.publicKey || !keys.privateKey) {
+        keys = generateVapidKeys();
+        try { await dbPut(VAPID_PATH, { publicKey: keys.publicKey, privateKey: keys.privateKey, createdAt: Date.now() }, at); } catch (e) {}
+    }
+    vapidCache = { keys, at: now };
+    return keys;
+}
+
+/* إرسال لكل أجهزة حساب: اشتراكات الويب (VAPID) + توكنات فايربيز القديمة */
+async function pushToUser(uid, user, title, text, at, opts) {
+    const o = opts || {};
+    let sent = 0, failed = 0;
+    const deadSubs = [];
+    const subs = subsOf(user);
+    if (subs.length) {
+        const keys = await vapidKeys(at);
+        const payload = {
+            title: String(title || 'منظم'),
+            body: String(text || ''),
+            icon: ICON,
+            badge: ICON,
+            url: o.url || SITE,
+            tag: o.tag || ('ysr-' + Date.now())
+        };
+        for (const sub of subs) {
+            const r = await sendWebPush(sub, keys, payload, { subject: VAPID_SUBJECT, ttl: o.ttl || 86400, urgency: o.urgency || 'high' });
+            if (r.ok) sent++;
+            else {
+                failed++;
+                if (r.dead) deadSubs.push(sub.key);
+                if (!o.quiet) {
+                    try { await dbPatch(HEALTH_PATH + '/lastError', { at: Date.now(), uid, device: sub.device, status: Number(r.status) || 0, err: String(r.err || '').slice(0, 140) }, at); } catch (e) {}
+                }
+            }
+        }
+        for (const k of deadSubs) { try { await dbPut(`users/${uid}/pushSubs/${k}`, null, at); } catch (e) {} }
+    }
+    const subDevices = new Set(subs.map((x) => x.device).filter(Boolean));
+    for (const tk of tokensOf(user)) {
+        // نفس الجهاز عنده اشتراك ويب جديد؟ بلاش نبعتله مرتين
+        if (tk.device && subDevices.has(tk.device)) continue;
+        const r = await sendPush(tk.token, title, text, at);
+        if (r.ok) sent++;
+        else {
+            failed++;
+            if (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(r.err || '')) {
+                try { await dbPut(`users/${uid}/pushTokens/${tk.key}`, null, at); } catch (e) {}
+            }
+        }
+    }
+    return { sent, failed };
+}
+
 function summaryOf(msg) {
     const text = String((msg && msg.text) || '').replace(/\s+/g, ' ').trim();
     if (text) return text.slice(0, 140);
@@ -267,12 +344,10 @@ async function newAccountNotify(body, at) {
     let sent = 0, failed = 0;
     for (const uid of Object.keys(users)) {
         const u = users[uid] || {};
-        for (const tk of tokensOf(u)) {
-            if (!(adminDevs.has(tk.device) || adminDevs.has(uid) || u.isAdmin)) continue;
-            if (body.uid && tk.device === body.uid) continue;
-            const r = await sendPush(tk.token, title, text, at);
-            if (r.ok) sent++; else failed++;
-        }
+        if (!(adminDevs.has(uid) || u.isAdmin === true)) continue;
+        if (body.uid && body.uid === uid) continue;
+        const r = await pushToUser(uid, u, title, text, at, { tag: 'ysr-new-account' });
+        sent += r.sent; failed += r.failed;
     }
     return { ok: true, sent, failed };
 }
@@ -302,11 +377,9 @@ async function reviewNotify(body, at) {
     let sent = 0, failed = 0;
     for (const uid of Object.keys(users)) {
         const u = users[uid] || {};
-        for (const tk of tokensOf(u)) {
-            if (!(adminDevs.has(tk.device) || adminDevs.has(uid) || u.isAdmin)) continue;
-            const r = await sendPush(tk.token, title, text, at);
-            if (r.ok) sent++; else failed++;
-        }
+        if (!(adminDevs.has(uid) || u.isAdmin === true)) continue;
+        const r = await pushToUser(uid, u, title, text, at, { tag: 'ysr-review' });
+        sent += r.sent; failed += r.failed;
     }
     return { ok: true, sent, failed };
 }
@@ -523,7 +596,7 @@ async function tick(at) {
     const users = (await dbGet('users', at)) || {};
     const settings = (await dbGet('settings/platform', at)) || {};
     const queue = settings.pushQueue || {};
-    let sent = 0, failed = 0;
+    let sent = 0, failed = 0, totalTokens = 0, totalSubs = 0;
 
     async function push(uid, tk, title, text) {
         const r = await sendPush(tk.token, title, text, at);
@@ -546,7 +619,9 @@ async function tick(at) {
         const only = String(item.uid || '').trim();
         const targets = only ? (users[only] ? [only] : []) : Object.keys(users);
         for (const uid of targets) {
-            for (const tk of tokensOf(users[uid])) await push(uid, tk, title, body);
+            if (!users[uid]) continue;
+            const r = await pushToUser(uid, users[uid], title, body, at, { tag: 'ysr-announce' });
+            sent += r.sent; failed += r.failed;
         }
         await dbPatch(`settings/platform/pushQueue/${id}`, { sentAt: Date.now() }, at);
     }
@@ -554,16 +629,21 @@ async function tick(at) {
     for (const uid of Object.keys(users)) {
         const u = users[uid] || {};
         const toks = tokensOf(u);
-        if (!toks.length) continue;
+        const subs = subsOf(u);
+        totalTokens += toks.length; totalSubs += subs.length;
+        if (!toks.length && !subs.length) continue;
 
+        /* تذكير المذاكرة: مرة واحدة في اليوم. لو الكرون اتأخر بنبعته برضه (متأخر) لحد ٦ ساعات،
+           وبعد كده بنسيبه عشان مايبقاش إزعاج في نص الليل. */
         const rem = u.reminder || {};
-        if (rem.enabled !== false) {
+        if (rem.enabled !== false && u.pushReminderSent !== now.date) {
             const target = toMin(rem.time || '18:00');
-            if (target >= 0 && now.min >= target && now.min < target + 30 && u.pushReminderSent !== now.date) {
-                let ok = false;
-                const remText = String(settings.reminderText || '').trim() || 'منظم بيقولك: ذاكر النهاردة 💪';
-                for (const tk of toks) ok = (await push(uid, tk, String(settings.name || 'منظم'), remText)) || ok;
-                if (ok) await dbPatch(`users/${uid}`, { pushReminderSent: now.date }, at);
+            const late = now.min - target;
+            if (target >= 0 && late >= 0 && late <= 360) {
+                const remText = String(settings.reminderText || '').trim() || REMINDER_TEXT;
+                const r = await pushToUser(uid, u, String(settings.name || 'منظم'), remText, at, { tag: 'ysr-reminder', ttl: 3600 });
+                sent += r.sent; failed += r.failed;
+                if (r.sent) await dbPatch(`users/${uid}`, { pushReminderSent: now.date }, at);
             }
         }
 
@@ -575,9 +655,9 @@ async function tick(at) {
             const key = `${now.date}|${lesson.t}|${lesson.n || ''}`;
             if (u.pushLessonLast === key) continue;
             if (now.min >= m - 15 && now.min < m) {
-                let ok = false;
-                for (const tk of toks) ok = (await push(uid, tk, 'فاضل ربع ساعة ⏰', `درس «${String(lesson.n || '').slice(0, 80)}» هيبدأ ${lesson.t}. يلا استعد 💪`)) || ok;
-                if (ok) await dbPatch(`users/${uid}`, { pushLessonLast: key }, at);
+                const r = await pushToUser(uid, u, 'فاضل ربع ساعة ⏰', `درس «${String(lesson.n || '').slice(0, 80)}» هيبدأ ${lesson.t}. يلا استعد 💪`, at, { tag: 'ysr-lesson', ttl: 1800 });
+                sent += r.sent; failed += r.failed;
+                if (r.sent) await dbPatch(`users/${uid}`, { pushLessonLast: key }, at);
             }
         }
     }
@@ -616,7 +696,9 @@ async function tick(at) {
         }
     } catch (err) {}
 
-    return { ok: true, date: now.date, time: now.hm, users: Object.keys(users).length, sent, failed, expired };
+    const out = { ok: true, date: now.date, time: now.hm, users: Object.keys(users).length, tokens: totalTokens, subs: totalSubs, sent, failed, expired };
+    try { await dbPut(HEALTH_PATH + '/last', Object.assign({ at: Date.now(), source: 'tick' }, out), at); } catch (e) {}
+    return out;
 }
 
 /* ===================== السلاق (Slack) =====================
@@ -719,6 +801,70 @@ function isSameSiteRequest(req) {
     } catch (e) { return false; }
 }
 
+/* ---------- إعلان فوري لكل الطلبة (من غير انتظار الكرون) ---------- */
+async function announceNow(body, at) {
+    const identity = await whoIs(body.idToken);
+    if (!identity || !(await isAdminUid(identity.uid, at))) return { ok: false, error: 'auth' };
+    const users = (await dbGet('users', at)) || {};
+    const key = String(body.key || '').trim();
+    let title = String(body.title || '').slice(0, 120);
+    let text = String(body.body || '').slice(0, 400);
+    let targets = [];
+    if (key) {
+        if (!/^[A-Za-z0-9_-]{1,80}$/.test(key)) return { ok: false, error: 'key' };
+        const item = await dbGet('settings/platform/pushQueue/' + key, at);
+        if (!item) return { ok: false, error: 'not-found' };
+        if (item.sentAt) return { ok: true, skipped: 'already' };
+        title = String(item.title || 'منظم').slice(0, 120);
+        text = String(item.body || '').slice(0, 400);
+        const only = String(item.uid || '').trim();
+        targets = only ? (users[only] ? [only] : []) : Object.keys(users);
+    } else {
+        const list = Array.isArray(body.uids) ? body.uids.slice(0, 500) : [];
+        targets = list.filter((u) => typeof u === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u) && users[u]);
+    }
+    if (!text) return { ok: false, error: 'empty' };
+    let sent = 0, failed = 0;
+    for (const uid of targets) {
+        const r = await pushToUser(uid, users[uid], title, text, at, { tag: 'ysr-announce' });
+        sent += r.sent; failed += r.failed;
+    }
+    if (key) await dbPatch('settings/platform/pushQueue/' + key, { sentAt: Date.now(), sent, failed, by: 'server' }, at);
+    return { ok: true, sent, failed, targets: targets.length };
+}
+
+/* ---------- إشعار الطالب بقبول أو رفض أو إيقاف حسابه ---------- */
+async function accountStatus(body, at) {
+    const uid = String(body.uid || '').trim();
+    const status = String(body.status || '').trim();
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !['approved', 'rejected', 'blocked'].includes(status)) return { ok: false, error: 'input' };
+    const identity = await whoIs(body.idToken);
+    if (!identity || !(await isAdminUid(identity.uid, at))) return { ok: false, error: 'auth' };
+    let user = {};
+    try { user = (await dbGet('users/' + uid, at)) || {}; } catch (e) { user = {}; }
+    if (!user || !Object.keys(user).length) user = body.snapshot || {};
+    const name = String(user.name || '').slice(0, 60);
+    const map = {
+        approved: ['أهلاً بيك في منظم 🎉', (name ? name + '، ' : '') + 'حسابك اتفعّل. افتح المنصة وابدأ من مكتبك الدراسي 🚀'],
+        rejected: ['طلب حسابك', 'طلبك مااتقبلش. كلّم الباشمهندس يسري لو في حاجة.'],
+        blocked: ['حسابك متوقف', 'الحساب اتوقف مؤقتًا. كلّم الباشمهندس يسري.']
+    };
+    const m = map[status];
+    const r = await pushToUser(uid, user, m[0], m[1], at, { tag: 'ysr-account', ttl: 86400 });
+    return { ok: true, status, sent: r.sent, failed: r.failed };
+}
+
+/* ---------- اختبار الإشعارات على أجهزة صاحب الحساب ---------- */
+async function pushTest(body, at) {
+    const identity = await whoIs(body.idToken);
+    if (!identity) return { ok: false, error: 'auth' };
+    let user = {};
+    try { user = (await dbGet('users/' + identity.uid, at)) || {}; } catch (e) { user = {}; }
+    const subs = subsOf(user).length, toks = tokensOf(user).length;
+    const r = await pushToUser(identity.uid, user, 'منظم', 'إشعار تجريبي — الإشعارات شغالة ✅', at, { tag: 'ysr-test', ttl: 600 });
+    return { ok: true, subs, tokens: toks, sent: r.sent, failed: r.failed };
+}
+
 export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     try {
@@ -734,6 +880,16 @@ export default async function handler(req, res) {
             return res.status(200).json({ ok: false, error: 'مفيش مفتاح YSR_SA_JSON في إعدادات فيرسل' });
         }
         const at = await accessToken(sa);
+
+        if (req.method === 'GET' && mode === 'vapid') {
+            const keys = await vapidKeys(at);
+            return res.status(200).json({ ok: true, key: keys.publicKey });
+        }
+        if (req.method === 'GET' && mode === 'health') {
+            let health = null;
+            try { health = await dbGet(HEALTH_PATH, at); } catch (e) {}
+            return res.status(200).json({ ok: true, health });
+        }
 
         if (req.method === 'GET' && mode === 'tick') {
             const out = await tick(at);
@@ -764,6 +920,15 @@ export default async function handler(req, res) {
                 const sent = await notifySlackEvent({ uid: 'owner-test', kind: 'test', who: 'منصة منظم', what: 'اختبار ربط تنبيهات Slack', at: Date.now(), fingerprint: 'single-test' }, at);
                 return res.status(200).json({ ok: true, sent });
             }
+            if (body.event === 'announce') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                return res.status(200).json(await announceNow(body, at));
+            }
+            if (body.event === 'account-status') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                return res.status(200).json(await accountStatus(body, at));
+            }
+            if (body.event === 'push-test') return res.status(200).json(await pushTest(body, at));
             if (body.event === 'notice') return res.status(200).json({ ok: false, error: 'unsupported' });
             if (body.event === 'errors-list') return res.status(200).json(await errorsList(body, at));
             if (body.event === 'errors-clear') return res.status(200).json(await errorsClear(body, at));

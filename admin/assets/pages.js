@@ -460,6 +460,19 @@ function paintComposer() {
   $("#sendAnn").onclick = sendAnnouncement;
 }
 
+async function pushAnnounce(payload) {
+  try {
+    const u = currentUser();
+    if (!u) return null;
+    const idToken = await u.getIdToken();
+    const r = await fetch("https://yousryacademy1-1.vercel.app/api/push", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({}, payload, { idToken }))
+    });
+    return await r.json();
+  } catch (e) { return null; }
+}
+
 async function sendAnnouncement() {
   const title = String($("#annTitle").value || "").trim();
   const body = String($("#annBody").value || "").trim();
@@ -493,14 +506,22 @@ async function sendAnnouncement() {
     if (ok) sent++;
   }
 
-  // push: القناة الحالية بتقرا settings/platform/pushQueue وتبعتها للكل
+  // إشعار الموبايل: بيتبعت فورًا من السيرفر (مش مستنيين الكرون) والطابور بيفضل احتياطي
   let push = false;
+  let pushKey = "";
   if (mode === "all" && sent) {
-    push = await writePath("settings/platform/pushQueue/bc-" + stamp, {
+    const queued = await writePath("settings/platform/pushQueue/bc-" + stamp, {
       title: title.slice(0, 120), body: body.slice(0, 400), at: stamp,
       by: (me && me.email) || "admin"
     });
+    if (queued) pushKey = "bc-" + stamp;
   }
+  try {
+    const res = pushKey
+      ? await pushAnnounce({ event: "announce", key: pushKey })
+      : await pushAnnounce({ event: "announce", title: title.slice(0, 120), body: body.slice(0, 400), uids: targets.map((t) => t.uid) });
+    push = !!(res && res.ok && (Number(res.sent) || 0) > 0);
+  } catch (e) {}
 
   audit("announce", title + " · " + target);
   await writePath("settings/platform/notifLog/" + stamp, {

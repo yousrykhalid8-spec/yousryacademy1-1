@@ -73,13 +73,12 @@
         }).catch(function () {});
       } catch (e) {}
     }
-    if (sent) {
+    if (requestId) {
       message('لو البريد مسجل في المنصة، هيجيلك رابط تغيير كلمة السر. افحص الوارد والرسائل غير المرغوب فيها. مش وصلك في دقيقتين؟ ابعت طلب تاني أو كلّم المشرف.', false);
       var form = field('recovery-form');
       if (form) { try { form.reset(); } catch (e) {} }
-      if (!requestId) console.warn('[recovery] request was not logged for admin review');
     } else {
-      message('مش قادرين نبعت رابط الاسترجاع دلوقتي. جرّب تاني بعد شوية، ولو المشكلة كملت كلّم المشرف من المنصة.', true);
+      message('مش قادرين نسجل طلبك عند المشرف دلوقتي. جرّب تاني بعد شوية. لو وصلك رابط من Firebase، تقدر تستخدمه.', true);
     }
     if (btn) btn.classList.remove('is-loading');
   };

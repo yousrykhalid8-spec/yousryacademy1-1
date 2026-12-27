@@ -483,6 +483,34 @@ async function errorsClear(body, at) {
     return { ok: true };
 }
 
+/* ---------- نشر أي رسائل لسه معلقة في طابور الموافقة ---------- */
+async function chatFlushEvent(body, at) {
+    const me = await whoIs(body.idToken);
+    if (!me) return { ok: false, error: 'login' };
+    if (!(await isAdminUid(me.uid, at))) return { ok: false, error: 'admin' };
+    const rooms = (await dbGet('yousry_rooms', at)) || {};
+    let moved = 0, roomCount = 0;
+    for (const room of Object.keys(rooms)) {
+        const pend = (rooms[room] || {}).pending;
+        if (!pend || typeof pend !== 'object') continue;
+        const ids = Object.keys(pend);
+        if (!ids.length) continue;
+        roomCount++;
+        for (const id of ids) {
+            const m = Object.assign({}, pend[id] || {});
+            delete m.pending;
+            m.approvedAt = Date.now();
+            m.approvedBy = 'auto-flush';
+            try {
+                await dbPut('yousry_rooms/' + room + '/messages/' + id, m, at);
+                await dbPut('yousry_rooms/' + room + '/pending/' + id, null, at);
+                moved++;
+            } catch (e) {}
+        }
+    }
+    return { ok: true, moved, rooms: roomCount };
+}
+
 /* ---------- إشعار صاحب المنصة لما يحصل خطأ ---------- */
 const KIND_AR = {
     script: 'خطأ في الصفحة',
@@ -943,6 +971,11 @@ export default async function handler(req, res) {
                 if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
                 if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
                 return res.status(200).json(await chatMetadataEvent(body, at));
+            }
+            if (body.event === 'chat-flush') {
+                if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });
+                if (ip && rateLimited(ip)) return res.status(200).json({ ok: false, error: 'too many' });
+                return res.status(200).json(await chatFlushEvent(body, at));
             }
             if (body.event === 'error') {
                 if (!sameSite) return res.status(200).json({ ok: false, error: 'origin' });

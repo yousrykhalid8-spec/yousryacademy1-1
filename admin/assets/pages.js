@@ -64,6 +64,16 @@ const statePill = (t, c) => '<span class="pill ' + c + '">' + t + '</span>';
 
 export async function mountChatMetadata() {
   renderShell("chat");
+  const bar = document.querySelector(".toolbar");
+  if (bar && !document.getElementById("flushChat")) {
+    const b = document.createElement("button");
+    b.id = "flushChat";
+    b.className = "btn sm";
+    b.textContent = "انشر الرسائل المعلقة";
+    b.title = "أي رسالة لسه مستنية موافقة بتنزل للغرفة على طول";
+    b.onclick = flushPendingChat;
+    bar.insertBefore(b, bar.firstChild);
+  }
   const box = $("#list");
   const paint = (value) => {
     const rows = Object.keys(value || {}).map((id) => Object.assign({ id }, value[id] || {}))
@@ -86,6 +96,26 @@ export async function mountChatMetadata() {
   const value = await readPath("settings/platform/chatMetadata");
   paint(value);
   watchPath("settings/platform/chatMetadata", paint);
+}
+
+async function flushPendingChat() {
+  const u = currentUser();
+  if (!u) { toast("لازم تدخل بحساب صاحب المنصة", "bad"); return; }
+  const btn = document.getElementById("flushChat");
+  if (btn) { btn.disabled = true; btn.textContent = "بننشر..."; }
+  try {
+    const idToken = await u.getIdToken();
+    const r = await fetch("/api/push", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "chat-flush", idToken })
+    });
+    const j = await r.json().catch(() => null);
+    if (j && j.ok) toast(j.moved ? ("اتنشرت " + j.moved + " رسالة في " + j.rooms + " غرفة") : "مفيش رسائل معلقة", "ok");
+    else toast((j && j.error === "admin") ? "الحساب ده مش صاحب المنصة" : "مش قادر أنشر دلوقتي", "bad");
+  } catch (e) {
+    toast("حصلت مشكلة في الاتصال", "bad");
+  }
+  if (btn) { btn.disabled = false; btn.textContent = "انشر الرسائل المعلقة"; }
 }
 
 /* ============================================================
@@ -122,10 +152,30 @@ async function loadDevices() {
   paintDevices();
 }
 
+function deviceAccount(d) {
+  d = d || {};
+  const users = DST.users || {};
+  const candidateId = String(d.accountUid || d.uid || d.id || '').trim();
+  const byId = candidateId ? users[candidateId] : null;
+  if (d.accountUid || byId) {
+    return { status: 'linked', uid: String(d.accountUid || candidateId), user: byId || null, email: String(d.accountEmail || (byId && byId.email) || '') };
+  }
+  const name = String(d.studentName || '').trim().toLowerCase();
+  if (name) {
+    const matches = Object.entries(users).filter(([, u]) => u && String(u.name || '').trim().toLowerCase() === name);
+    if (matches.length === 1) {
+      return { status: 'linked', uid: matches[0][0], user: matches[0][1], email: String(d.accountEmail || matches[0][1].email || '') };
+    }
+    if (matches.length > 1) return { status: 'unknown', uid: '', user: null, email: '' };
+  }
+  return { status: 'none', uid: '', user: null, email: '' };
+}
+
 function deviceOwnerName(d) {
-  if (d.studentName) return d.studentName;
-  const u = Object.values(DST.users || {}).find((x) => x && String(x.name || "") && String(x.name) === String(d.studentName || ""));
-  return (u && u.name) || "جهاز من غير حساب";
+  if (d && d.studentName) return d.studentName;
+  const account = deviceAccount(d);
+  if (account.user && account.user.name) return account.user.name;
+  return account.status === 'none' ? 'جهاز من غير حساب' : 'حساب غير محسوم';
 }
 
 function paintDevices() {
@@ -139,14 +189,22 @@ function paintDevices() {
     '<div class="stat"><div class="lbl">' + icon("device", 13) + ' كل الأجهزة</div><div class="val num">' + list.length + '</div></div>' +
     '<div class="stat"><div class="lbl">أجهزة إشراف</div><div class="val num">' + admins + '</div></div>' +
     '<div class="stat"><div class="lbl">' + icon("clock", 13) + ' نشِطة آخر ٢٤ ساعة</div><div class="val num">' +
-      list.filter((d) => Date.now() - (Number(d.lastSeen) || 0) < 86400000).length + '</div></div>';
+      list.filter((d) => Date.now() - (Number(d.lastSeen) || 0) < 86400000).length + '</div></div>' +
+    '<div class="stat"><div class="lbl">أجهزة بلا حساب</div><div class="val num">' +
+      '<div class="stat"><div class="lbl">أجهزة بلا حساب</div><div class="val num">' +
+      list.filter((d) => deviceAccount(d).status === 'none').length + '</div></div>';
 
   let rows = list;
   if (DST.filter === "online") rows = rows.filter((d) => deviceOnlineNow(d));
   if (DST.filter === "admin") rows = rows.filter((d) => d.isAdminDevice);
+  if (DST.filter === "noaccount") rows = rows.filter((d) => deviceAccount(d).status === 'none');
   const q = DST.q.trim().toLowerCase();
-  if (q) rows = rows.filter((d) => (String(deviceOwnerName(d)) + " " + d.id + " " + (d.deviceInfo || "")).toLowerCase().includes(q));
-  rows.sort((a, b) => (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0));
+  if (q) rows = rows.filter((d) => (String(deviceOwnerName(d)) + " " + d.id + " " + (d.deviceInfo || "") + " " + String(d.accountEmail || "")).toLowerCase().includes(q));
+  rows.sort((a, b) => {
+    const ao = deviceOnlineNow(a) ? 1 : 0, bo = deviceOnlineNow(b) ? 1 : 0;
+    if (ao !== bo) return bo - ao;
+    return (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0);
+  });
 
   const c = $("#count"); if (c) c.textContent = rows.length + " جهاز";
   const box = $("#list");
@@ -154,16 +212,37 @@ function paintDevices() {
     box.innerHTML = '<div class="empty">' + icon("device", 28) + '<b>مفيش أجهزة بالفلتر ده</b><span>الجهاز بيتسجل أول ما صاحبه يدخل المنصة</span></div>';
     return;
   }
-  box.innerHTML = rows.map((d) =>
-    '<div class="row" style="cursor:default">' +
-    '<div class="who"><div class="av' + (deviceOnlineNow(d) ? " brand" : "") + '">' + icon("device", 16) + '</div>' +
-    '<div class="nm"><b>' + esc(deviceOwnerName(d)) + '</b>' +
-    '<span dir="ltr">' + esc(d.id) + (d.deviceInfo ? " · " + esc(String(d.deviceInfo).slice(0, 42)) : "") + '</span></div></div>' +
-    '<div class="meta">' +
-    (d.isAdminDevice ? statePill("إشراف", "owner") : "") +
-    (deviceOnlineNow(d) ? statePill("داخل دلوقتي", "ok") : statePill("آخر ظهور " + ago(d.lastSeen), "soft")) +
-    '<button class="btn sm danger" data-kick="' + esc(d.id) + '">طرد</button>' +
-    '</div></div>').join("");
+
+  const rowHTML = (d) => {
+    const online = deviceOnlineNow(d);
+    const account = deviceAccount(d);
+    const who = d.studentName || (account.user && account.user.name) || (account.status === 'none' ? 'جهاز من غير حساب' : 'حساب غير محسوم');
+    const mail = account.email;
+    const last = Number(d.lastSeen) || 0;
+    return '<div class="row" style="cursor:default">' +
+      '<div class="who"><div class="av' + (online ? " brand" : "") + '">' + icon("device", 16) + '</div>' +
+      '<div class="nm"><b>' + esc(who) + (online ? ' <span style="color:var(--ok)">•</span>' : '') + '</b>' +
+      '<span>' + (mail ? esc(mail) + ' · ' : '') + (d.deviceInfo ? esc(String(d.deviceInfo).slice(0, 40)) + ' · ' : '') +
+      (last ? ago(last) : 'لسه مادخلش') + '</span>' +
+      '<span dir="ltr" style="opacity:.55;font-size:11px">' + esc(d.id) + '</span></div></div>' +
+      '<div class="meta">' +
+      (d.isAdminDevice ? statePill("إشراف", "owner") : "") +
+      (account.status === 'none' ? statePill("بلا حساب", "soft") : account.status === 'unknown' ? statePill("حساب غير محسوم", "soft") : "") +
+      (online ? statePill("داخل دلوقتي", "ok") : "") +
+      '<button class="btn sm danger" data-kick="' + esc(d.id) + '">طرد</button>' +
+      '</div></div>';
+  };
+
+  const onlineRows = rows.filter((d) => deviceOnlineNow(d));
+  const otherRows = rows.filter((d) => !deviceOnlineNow(d));
+  let html = "";
+  if (onlineRows.length) {
+    html += '<div class="panel-head" style="border-top:0"><h2>داخلين دلوقتي</h2><span class="hint">' + onlineRows.length + ' جهاز</span></div>' + onlineRows.map(rowHTML).join("");
+  }
+  if (otherRows.length) {
+    html += '<div class="panel-head"' + (onlineRows.length ? '' : ' style="border-top:0"') + '><h2>باقي الأجهزة</h2><span class="hint">مرتبة بالأحدث</span></div>' + otherRows.map(rowHTML).join("");
+  }
+  box.innerHTML = html;
 
   $$("[data-kick]", box).forEach((b) => b.onclick = async () => {
     const id = b.dataset.kick;

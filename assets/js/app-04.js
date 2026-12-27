@@ -680,6 +680,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
             const devRecord = {
                 deviceId: myDeviceId,
                 studentName: userObj.name,
+                accountUid: userObj.uid || '',
+                accountEmail: userObj.email || '',
                 grade: userObj.grade || 'الصف الثالث الثانوي',
                 year: userObj.year || '2026 / 2027',
                 deviceInfo: getDeviceInfoString(),

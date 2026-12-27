@@ -1007,7 +1007,14 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
             showToast('تم تسجيل الخروج بنجاح 👋', '🚪');
         }
 
-        function checkInitialSession() {
+        function checkInitialSession(retryCount) {
+            var retries = Number(retryCount) || 0;
+            const MAX_RETRIES = 7;
+            const RETRY_DELAY_MS = 8000;
+            function retryRestore() {
+                if (retries >= MAX_RETRIES) return;
+                setTimeout(function () { try { checkInitialSession(retries + 1); } catch (e) {} }, RETRY_DELAY_MS);
+            }
             const raw = localStorage.getItem(SESSION_KEY);
             if (!raw) return;
             let saved = null;
@@ -1025,7 +1032,8 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                 attempts++;
                 var api = window.__ysrApi;
                 if (!api || !api.auth || !api.onAuthStateChanged || !api.get || !api.ref) {
-                    if (attempts >= 40) { clearInterval(timer); localStorage.removeItem(SESSION_KEY); }
+                    /* نستنى لحد دقيقة، وبعدها نعيد المحاولة بحد أقصى */
+                    if (attempts >= 240) { clearInterval(timer); retryRestore(); }
                     return;
                 }
                 clearInterval(timer);
@@ -1036,7 +1044,8 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                         if (stopped) return;
                         stopAuth();
                         if (currentUser && currentUser.uid) return;
-                        if (!authUser || !authUser.uid) { localStorage.removeItem(SESSION_KEY); return; }
+                        /* حالة null ممكن تكون مؤقتة: نعيد المحاولة من غير مسح الجلسة */
+                        if (!authUser || !authUser.uid) { retryRestore(); return; }
                         if (String(saved.email || '').trim().toLowerCase() !== String(authUser.email || '').trim().toLowerCase()) { localStorage.removeItem(SESSION_KEY); return; }
                         try {
                             const snap = await api.get(api.ref(api.db, 'users/' + authUser.uid));
@@ -1062,10 +1071,13 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                             try { if (typeof window.__ysrSetDeviceId === 'function') window.__ysrSetDeviceId(authUser.uid); } catch (e) {}
                             enterInternalPlatform();
                         } catch (e) {
-                            localStorage.removeItem(SESSION_KEY);
+                            /* مشكلة نت مؤقتة: نسيب الجلسة زي ما هي ونحاول تاني بحد أقصى */
+                            retryRestore();
                         }
                     });
-                } catch (e) { localStorage.removeItem(SESSION_KEY); }
+                } catch (e) { /* فشل تسجيل مستمع الجلسة: نسيب الجلسة ونحاول تاني بحد أقصى */
+                    retryRestore();
+                }
             }, 250);
         }
 

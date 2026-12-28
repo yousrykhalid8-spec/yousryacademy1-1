@@ -57,7 +57,7 @@
         if (!('serviceWorker' in navigator)) return null;
         try {
             var reg = await navigator.serviceWorker.getRegistration();
-            if (!reg) reg = await navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' });
+            if (!reg) reg = await navigator.serviceWorker.register('sw.js?v=2026-12-28b', { scope: './', updateViaCache: 'none' });
             if (navigator.serviceWorker.ready) { try { await navigator.serviceWorker.ready; } catch (e) {} }
             return reg;
         } catch (e) { return null; }

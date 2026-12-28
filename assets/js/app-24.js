@@ -2,9 +2,12 @@
 (function () {
   'use strict';
 
+  var initialized = false;
+
+  function initialize() {
   var modal = document.getElementById('ysr-anatomy-modal');
   var mount = document.getElementById('ysr-anatomy-mount');
-  if (!modal || !mount) return;
+  if (!modal || !mount) return false;
 
   var DB_URL = 'https://yousrychat-default-rtdb.firebaseio.com';
   var CODES_PATH = 'yousry_codes'; // نفس أكواد الكورسات
@@ -449,4 +452,20 @@
     if (gate && gate.classList.contains('open')) closeGate();
     else if (modal.classList.contains('ya-open')) window.ysrAnatomyClose();
   });
+
+  initialized = true;
+  return true;
+  }
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (target && target.nodeType !== 1) target = target.parentElement;
+    var entry = target && target.closest ? target.closest('#anatomy-body-entry') : null;
+    if (!entry) return;
+    event.preventDefault();
+    if (!initialized && !initialize()) return;
+    if (typeof window.ysrAnatomyOpen === 'function') window.ysrAnatomyOpen();
+  });
+
+  initialize();
 })();

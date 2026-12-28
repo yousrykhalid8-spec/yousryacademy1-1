@@ -30,7 +30,7 @@
     /* ---------------- Service Worker ---------------- */
     function regSW() {
         if (!('serviceWorker' in navigator)) return Promise.resolve(null);
-        return navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
+        return navigator.serviceWorker.register('sw.js?v=2026-12-28b', { scope: './', updateViaCache: 'none' })
             .then(function (r) {
                 swReg = r; try { window.ysrSWReg = r; } catch (e) {}
                 try { r.update(); } catch (e) {}

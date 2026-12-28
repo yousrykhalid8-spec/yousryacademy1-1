@@ -362,7 +362,7 @@
 
   /* ---------------- معمل جسم الإنسان (ملف يسري زي ما هو) ---------------- */
 
-  var LAB_SRC = 'assets/anatomy/lab.html';
+  var LAB_SRC = 'assets/anatomy/aefdcb2c67acbaa5ea3927f759ba47c5.html';
   var labFrame = null;
 
   function ensureFrame() {

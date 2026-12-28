@@ -14,8 +14,6 @@
   var MAX_TRIES = 5;
   var LOCK_MS = 60 * 1000;
 
-  var viewer = null;
-  var pending = null;
   var gate = null;
   var busy = false;
 
@@ -362,33 +360,41 @@
       });
   }
 
-  /* ---------------- العارض ---------------- */
+  /* ---------------- معمل جسم الإنسان (ملف يسري زي ما هو) ---------------- */
 
-  function loadViewer() {
-    if (!pending) {
-      pending = import('../anatomy/viewer.js?v=2026-12-28').catch(function (err) {
-        pending = null;
-        throw err;
-      });
-    }
-    return pending;
+  var LAB_SRC = 'assets/anatomy/lab.html';
+  var labFrame = null;
+
+  function ensureFrame() {
+    if (labFrame) return labFrame;
+    labFrame = document.createElement('iframe');
+    labFrame.id = 'ysr-anatomy-frame';
+    labFrame.className = 'ya-lab-frame';
+    labFrame.setAttribute('title', 'معمل جسم الإنسان');
+    labFrame.setAttribute('allow', 'fullscreen; autoplay; clipboard-write');
+    labFrame.setAttribute('allowfullscreen', '');
+    labFrame.setAttribute('loading', 'eager');
+    labFrame.setAttribute('referrerpolicy', 'no-referrer');
+    mount.appendChild(labFrame);
+    return labFrame;
   }
 
   function openViewer() {
+    var f = ensureFrame();
+    if (!f.getAttribute('src')) f.setAttribute('src', LAB_SRC);
     modal.classList.add('ya-open');
     document.body.style.overflow = 'hidden';
-    loadViewer()
-      .then(function (m) {
-        viewer = m;
-        m.open(mount);
-      })
-      .catch(function (err) {
-        console.error('[anatomy] load failed', err);
-        mount.innerHTML =
-          '<div style="display:grid;place-items:center;height:100%;color:#f3efe8;font-family:Cairo,sans-serif;text-align:center;padding:24px;line-height:1.9">' +
-          'مش قادر أحمّل الموديل دلوقتي.<br>اتأكد من الاتصال بالنت وجرّب تاني.</div>';
-      });
   }
+
+  window.ysrAnatomyClose = function () {
+    modal.classList.remove('ya-open');
+    document.body.style.overflow = '';
+    if (labFrame) {
+      labFrame.src = 'about:blank';
+      labFrame.remove();
+      labFrame = null;
+    }
+  };
 
   /** يتأكد من الكود نفسه لو الشبكة سامحة — لو بقى ملغي/منتهي/لحساب تاني يقفل. */
   function revalidate(code) {
@@ -427,12 +433,6 @@
     openGate(why);
   };
 
-  window.ysrAnatomyClose = function () {
-    modal.classList.remove('ya-open');
-    document.body.style.overflow = '';
-    if (viewer && viewer.close) viewer.close();
-  };
-
   // للتجربة من الكونسول: يمسح الفتح المحفوظ على الجهاز
   window.ysrAnatomyLock = function () {
     try {
@@ -440,12 +440,6 @@
     } catch (e) {}
     window.ysrAnatomyClose();
   };
-
-  // The 3D module's own close button only pauses its internals; also close our outer modal.
-  mount.addEventListener('click', function (event) {
-    var closeButton = event.target && event.target.closest && event.target.closest('.ya-close');
-    if (closeButton) window.ysrAnatomyClose();
-  }, true);
 
   modal.addEventListener('click', function (event) {
     if (event.target === modal) window.ysrAnatomyClose();

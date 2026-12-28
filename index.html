@@ -3612,7 +3612,11 @@ a[class*="bg-emerald-"], a[class*="bg-green-"] {
 <script id="ysr-ds-emoji" src="assets/js/ds-emoji.js" defer></script>
 <script src="assets/js/app-24.js" defer></script>
 <div id="ysr-anatomy-modal" class="ya-modal" role="dialog" aria-modal="true" aria-label="جسم الإنسان ثلاثي الأبعاد">
-            <div id="ysr-anatomy-mount"></div>
+            <div id="ysr-anatomy-mount">
+            <button type="button" class="ya-lab-close" onclick="window.ysrAnatomyClose()" aria-label="إغلاق معمل جسم الإنسان">
+                <span aria-hidden="true">✕</span><span>إغلاق</span>
+            </button>
+        </div>
         </div>
 </body>
 </html>

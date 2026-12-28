@@ -465,7 +465,7 @@ const STORAGE_KEY = 'yousry_academy_platform_v4';
                             if (typeof currentUser === 'undefined' || !currentUser) return;
                             if (window.__ysrStrictNoticeShown) return;
                             window.__ysrStrictNoticeShown = true;
-                            ysrStrictBanner();
+                            // بانر «المنصة محتاجة تسجيل دخول» اتشال بطلب يسري — مش بيظهر لغير المسجلين
                         } catch (e) {}
                     });
                 } catch (e) {}

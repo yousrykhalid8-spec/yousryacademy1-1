@@ -375,7 +375,7 @@ function paintCodes() {
     '<div class="stat accent"><div class="lbl">' + icon("ticket", 13) + ' مستخدمة</div><div class="val num">' + used + '</div></div>' +
     '<div class="stat"><div class="lbl">لسه متستخدمتش</div><div class="val num">' + (list.length - used) + '</div></div>' +
     '<div class="stat"><div class="lbl">كل الأكواد</div><div class="val num">' + list.length + '</div></div>' +
-    '<div class="stat"><div class="lbl">كورسات متاحة</div><div class="val num">' + CST.courses.length + '</div></div>';
+    '<div class="stat"><div class="lbl">أكواد جسم الإنسان</div><div class="val num">' + list.filter((x) => x.scope === "anatomy" || x.scope === "both").length + '</div></div>';
 
   const c = $("#count"); if (c) c.textContent = list.length + " كود";
   const box = $("#list");
@@ -396,7 +396,10 @@ function paintCodes() {
     return '<div class="row" style="cursor:default">' +
       '<div class="who"><div class="av' + (on ? "" : " brand") + '">' + icon("ticket", 15) + '</div>' +
       '<div class="nm"><b dir="ltr" style="text-align:right;font-family:ui-monospace,monospace;font-size:13px">' + esc(c2.code || c2.key) + '</b>' +
-      '<span>' + esc(c2.courseTitle || "كورس") + ' · ' + fmtDate(c2.createdAt) + '</span></div></div>' +
+      '<span>' + esc(c2.scope === "anatomy" ? "قسم جسم الإنسان" : c2.scope === "both" ? ((c2.courseTitle || "كورس") + " + جسم الإنسان") : (c2.courseTitle || "كورس")) +
+      (c2.expiresAt ? ' · لحد ' + fmtDate(c2.expiresAt) : '') + ' · ' + fmtDate(c2.createdAt) +
+      (c2.boundUid || c2.boundDevice ? '<br><span style="opacity:.75">' + esc(c2.boundName || (c2.boundUid ? c2.boundUid : 'جهاز: ' + c2.boundDevice)) + '</span>' : '') +
+      '</span></div></div>' +
       '<div class="meta">' + (on ? statePill("مستخدم", "no") : statePill("متستخدمش", "wait")) +
       '<button class="btn sm" data-copy="' + esc(c2.code || c2.key) + '">نسخ</button>' +
       (on ? "" : '<button class="btn sm danger" data-delcode="' + esc(c2.key) + '">حذف</button>') +
@@ -440,31 +443,49 @@ function openCodeSheet() {
     '<div class="id"><b>كود اشتراك جديد</b><span>الطالب بيدخله في المنصة عشان يفتح الكورس</span></div>' +
     '<button class="icon-btn" id="cdClose">' + icon("x", 16) + '</button>';
   $("#drawerBody").innerHTML =
-    '<div class="field2"><label>الكورس</label><select class="input" id="cdCourse">' +
+    '<div class="field2"><label>الكود بيفتح إيه؟</label><select class="input" id="cdScope">' +
+    '<option value="course">كورس من الكورسات</option>' +
+    '<option value="anatomy">قسم جسم الإنسان 3D</option>' +
+    '<option value="both">الكورس + قسم جسم الإنسان</option>' +
+    '</select><div class="hint">كود قسم جسم الإنسان بيتكتب في «كورساتي» ويفتح القسم للمدة اللي تحددها.</div></div>' +
+    '<div class="field2" id="cdCourseWrap"><label>الكورس</label><select class="input" id="cdCourse">' +
     CST.courses.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.title) + '</option>').join("") +
     '</select>' + (CST.courses.length ? "" : '<div class="hint">مفيش كورسات — اعمل كورس الأول من صفحة الكورسات.</div>') + '</div>' +
-    '<div class="field2"><label>مدة الاشتراك (يوم)</label><input class="input ltr" id="cdDays" type="number" min="0" placeholder="0 = مفتوح" value="0">' +
-    '<div class="hint">سيبه ٠ لو الاشتراك مفتوح من غير تاريخ انتهاء.</div></div>' +
+    '<div class="field2"><label>مدة الاشتراك</label>' +
+    '<div style="display:flex;gap:8px">' +
+    '<input class="input ltr" id="cdDays" type="number" min="0" placeholder="0 = مفتوح" value="0" style="flex:1">' +
+    '<select class="input" id="cdUnit" style="flex:1"><option value="d">يوم</option><option value="m">شهر</option><option value="y">سنة</option></select>' +
+    '</div><div class="hint">سيبه ٠ لو الاشتراك مفتوح من غير تاريخ انتهاء. الشهر = ٣٠ يوم، السنة = ٣٦٥ يوم.</div></div>' +
     '<div class="field2"><label>عدد الأكواد</label><input class="input ltr" id="cdCount" type="number" min="1" max="20" value="1"></div>';
   $("#drawerFoot").innerHTML = '<button class="btn primary" id="cdSave" style="flex:1">اعمل الأكواد</button>';
   scrim.classList.add("on"); drawer.classList.add("on");
   const close = () => { scrim.classList.remove("on"); drawer.classList.remove("on"); };
   scrim.onclick = close; $("#cdClose").onclick = close;
 
+  const scopeSel = $("#cdScope");
+  if (scopeSel) scopeSel.onchange = () => {
+    const needCourse = scopeSel.value !== "anatomy";
+    const wrap = $("#cdCourseWrap");
+    if (wrap) wrap.style.display = needCourse ? "" : "none";
+  };
   $("#cdSave").onclick = async () => {
-    const cid = $("#cdCourse").value;
+    const scope = ($("#cdScope") && $("#cdScope").value) || "course";
+    const cid = $("#cdCourse") ? $("#cdCourse").value : "";
     const course = CST.courses.find((c) => String(c.id) === String(cid));
-    if (!course) { toast("اختار كورس", "bad"); return; }
-    const days = Math.max(0, parseInt($("#cdDays").value, 10) || 0);
+    if (scope !== "anatomy" && !course) { toast("اختار كورس", "bad"); return; }
+    const unit = ($("#cdUnit") && $("#cdUnit").value) || "d";
+    const unitDays = unit === "y" ? 365 : unit === "m" ? 30 : 1;
+    const days = Math.max(0, parseInt($("#cdDays").value, 10) || 0) * unitDays;
     const n = Math.max(1, Math.min(20, parseInt($("#cdCount").value, 10) || 1));
     const btn = $("#cdSave"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنعمل…';
     const made = [];
     for (let i = 0; i < n; i++) {
       const code = randCode();
-      const rec = { code, courseId: course.id, courseTitle: course.title, status: "unused", createdAt: Date.now() };
+      const rec = { code, scope, status: "unused", createdAt: Date.now() };
+      if (scope !== "anatomy" && course) { rec.courseId = course.id; rec.courseTitle = course.title; }
       if (days) rec.durationDays = days;
       const ok = await writePath("yousry_codes/" + code, rec);
-      if (ok) audit("code_gen", code + " · " + (rec.courseTitle || ""));
+      if (ok) audit("code_gen", code + " · " + (scope === "anatomy" ? "قسم جسم الإنسان" : scope === "both" ? (rec.courseTitle + " + جسم الإنسان") : (rec.courseTitle || "")));
       if (!ok) break;
       made.push(code);
     }

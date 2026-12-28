@@ -1,0 +1,841 @@
+/* قسم «جسم الإنسان 3D» — ستايل الموبايل أولاً، متسق مع منصة منظم. */
+.ya-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  display: none;
+  background: #0e1014;
+}
+.ya-modal.ya-open {
+  display: block;
+}
+.ya-shell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(120% 80% at 50% 0%, #1a1f27 0%, #0e1014 62%);
+  color: #f3efe8;
+  font-family: 'Cairo', system-ui, sans-serif;
+  overflow: hidden;
+  direction: rtl;
+}
+.ya-shell * {
+  box-sizing: border-box;
+}
+.ya-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 8px;
+  flex: 0 0 auto;
+}
+.ya-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.ya-sub {
+  margin: 3px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #9aa3b0;
+  max-width: 60vw;
+}
+.ya-head-btns {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.ya-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3efe8;
+  font-size: 14px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, transform 0.1s;
+}
+.ya-icon-btn:active {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.16);
+}
+.ya-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.ya-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(58% 42% at 50% 30%, rgba(246, 169, 59, 0.12), transparent 70%),
+    radial-gradient(120% 80% at 50% 4%, #2a3441 0%, #182029 42%, #0a0c10 100%);
+}
+.ya-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(75% 60% at 50% 55%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.ya-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.ya-topbar {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  padding: 0 10px;
+  pointer-events: none;
+}
+.ya-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 12px 6px;
+  scrollbar-width: none;
+  pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+}
+.ya-chips::-webkit-scrollbar,
+.ya-organs::-webkit-scrollbar {
+  display: none;
+}
+.ya-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 19, 24, 0.72);
+  color: #cfd6df;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+.ya-chip.on {
+  background: linear-gradient(180deg, #f6a93b, #e07f1c);
+  border-color: #ffc670;
+  color: #1a1206;
+  box-shadow: 0 6px 18px -8px rgba(240, 150, 40, 0.9);
+}
+.ya-chip.busy {
+  opacity: 0.6;
+  animation: ya-pulse 1.1s ease-in-out infinite;
+}
+.ya-chip.err {
+  border-color: #e35a5a;
+  color: #ffb0b0;
+}
+@keyframes ya-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.ya-reset {
+  position: absolute;
+  left: 10px;
+  top: 52px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(16, 19, 24, 0.7);
+  color: #cfd6df;
+  font-size: 16px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-tap-highlight-color: transparent;
+}
+.ya-hint {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b93a1;
+  background: rgba(16, 19, 24, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 5px 9px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.ya-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translate(-50%, 12px);
+  background: rgba(20, 24, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f3efe8;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 9px 14px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  max-width: 80%;
+  text-align: center;
+}
+.ya-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.ya-organs {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 6px;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  transition: transform 0.28s ease, opacity 0.2s;
+}
+.ya-organs.lifted {
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+}
+.ya-org {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 169, 59, 0.4);
+  background: rgba(246, 169, 59, 0.12);
+  color: #ffcf8a;
+  font-size: 11.5px;
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.ya-org:active {
+  background: rgba(246, 169, 59, 0.3);
+  transform: scale(0.96);
+}
+.ya-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: rgba(12, 14, 18, 0.86);
+  backdrop-filter: blur(3px);
+  transition: opacity 0.45s ease, visibility 0.45s;
+  z-index: 5;
+}
+.ya-loader.ya-gone {
+  opacity: 0;
+  visibility: hidden;
+}
+.ya-loader-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: #f6a93b;
+  animation: ya-spin 0.9s linear infinite;
+}
+@keyframes ya-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ya-loader-txt {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #d7dde5;
+}
+.ya-bar {
+  width: 150px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.ya-bar i {
+  display: block;
+  height: 100%;
+  width: 6%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f6a93b, #ffd08a);
+  transition: width 0.25s ease;
+}
+.ya-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 64%;
+  background: linear-gradient(180deg, rgba(24, 28, 35, 0.98), rgba(16, 19, 24, 0.99));
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -18px 40px -20px rgba(0, 0, 0, 0.9);
+  transform: translateY(105%);
+  transition: transform 0.32s cubic-bezier(0.22, 0.9, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+}
+.ya-sheet.open {
+  transform: translateY(0);
+}
+.ya-sheet-grab {
+  border: 0;
+  background: transparent;
+  padding: 9px 0 3px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.ya-sheet-grab span {
+  display: block;
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0 auto;
+}
+.ya-sheet-body {
+  padding: 2px 16px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.ya-sheet-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ya-sheet-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffd08a;
+  line-height: 1.3;
+}
+.ya-sheet-alt {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #8f98a6;
+  letter-spacing: 0.2px;
+}
+.ya-sheet-cat {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 900;
+  color: #a9e8c8;
+  background: rgba(46, 160, 110, 0.16);
+  border: 1px solid rgba(46, 160, 110, 0.35);
+  border-radius: 999px;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+.ya-sheet-fn {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #e8edf3;
+}
+.ya-sheet-fn span {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  color: #f6a93b;
+  margin-left: 6px;
+}
+.ya-sheet-fn p {
+  display: inline;
+  margin: 0;
+  font-weight: 700;
+}
+.ya-sheet-desc {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.85;
+  color: #b9c1cc;
+  font-weight: 600;
+}
+.ya-sheet-desc.muted {
+  color: #6f7885;
+  font-style: italic;
+}
+.ya-sheet-extra {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #b9c1cc;
+  font-weight: 600;
+}
+.ya-sheet-fact {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: #cfd8e3;
+  background: rgba(246, 169, 59, 0.09);
+  border: 1px solid rgba(246, 169, 59, 0.22);
+  border-radius: 14px;
+  padding: 9px 11px;
+  font-weight: 700;
+}
+.ya-sheet-fact span {
+  font-weight: 900;
+  color: #ffc46b;
+  margin-left: 4px;
+}
+.ya-sheet-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ya-btn {
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  background: linear-gradient(180deg, #f6a93b, #df7c18);
+  color: #1a1206;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s;
+}
+.ya-btn:active {
+  transform: scale(0.97);
+}
+.ya-btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #dfe5ec;
+  flex: 0 0 auto;
+}
+.ya-credit {
+  flex: 0 0 auto;
+  unicode-bidi: isolate;
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  font-size: 9px;
+  font-weight: 700;
+  color: #6b7481;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: #0b0d11;
+}
+.ya-shell.ya-ltr {
+  direction: ltr;
+}
+.ya-shell.ya-ltr .ya-sheet-name,
+.ya-shell.ya-ltr .ya-sub {
+  text-align: left;
+}
+
+/* شاشة كبيرة: الكارت يبقى جنب الموديل مش فوقه */
+@media (min-width: 900px) {
+  .ya-shell {
+    direction: rtl;
+  }
+  .ya-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 370px;
+  }
+  .ya-view {
+    position: relative;
+    inset: auto;
+  }
+  .ya-sheet {
+    position: relative;
+    inset: auto;
+    max-height: none;
+    height: 100%;
+    transform: none;
+    border-radius: 0;
+    border-top: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+    display: flex;
+  }
+  .ya-sheet-grab {
+    display: none;
+  }
+  .ya-sheet-name {
+    font-size: 24px;
+  }
+  .ya-sheet-body {
+    padding: 18px 20px 20px;
+  }
+  .ya-sheet-desc,
+  .ya-sheet-extra,
+  .ya-sheet-fn {
+    font-size: 13px;
+  }
+}
+
+/* ---------- كارت الدخول جوه قسم «كورساتي» ---------- */
+.anatomy-entry {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 26px;
+  border: 1px solid rgba(246, 169, 59, 0.32);
+  background: linear-gradient(135deg, #1b1f27 0%, #12151b 55%, #1d1a16 100%);
+  box-shadow: 0 20px 50px -30px rgba(246, 169, 59, 0.5);
+  direction: rtl;
+  font-family: 'Cairo', system-ui, sans-serif;
+}
+.anatomy-entry-glow {
+  position: absolute;
+  inset: auto -40px -70px auto;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 169, 59, 0.28), transparent 70%);
+  pointer-events: none;
+}
+.anatomy-entry-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.anatomy-entry-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  color: #ffcf8a;
+  background: rgba(246, 169, 59, 0.14);
+  border: 1px solid rgba(246, 169, 59, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.anatomy-entry h3 {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.3;
+}
+.anatomy-entry p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #aab3c0;
+  font-weight: 600;
+  max-width: 52ch;
+}
+.anatomy-entry-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.anatomy-entry-tags span {
+  font-size: 10px;
+  font-weight: 800;
+  color: #d7dee7;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+.anatomy-entry-btn {
+  margin-top: 12px;
+  border: 0;
+  border-radius: 16px;
+  padding: 12px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  color: #1a1206;
+  background: linear-gradient(180deg, #f7b455, #e07f1c);
+  box-shadow: 0 12px 24px -14px rgba(240, 150, 40, 0.9);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease;
+}
+.anatomy-entry-btn:active {
+  transform: scale(0.97);
+}
+.anatomy-entry-note {
+  font-size: 10px !important;
+  color: #7c8593 !important;
+  margin-top: 8px !important;
+}
+.anatomy-entry-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+}
+.anatomy-entry-art img {
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55));
+}
+@media (max-width: 640px) {
+  .anatomy-entry {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .anatomy-entry-art {
+    order: -1;
+    min-height: 0;
+    margin-bottom: 4px;
+  }
+  .anatomy-entry-art img {
+    height: 132px;
+  }
+  .anatomy-entry h3 {
+    font-size: 18px;
+  }
+}
+
+/* ---------- شريط الدخول المدمج جوه «كورساتي» ---------- */
+.anatomy-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 66px;
+  max-height: 66px;
+  min-height: 0;
+  padding: 0 14px;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(246, 169, 59, 0.28);
+  background: linear-gradient(90deg, #191d24 0%, #14171d 60%, #1d1a16 100%);
+  color: #f2f5f8;
+  font-family: 'Cairo', system-ui, sans-serif;
+  text-align: right;
+  cursor: pointer;
+  direction: rtl;
+  box-shadow: 0 10px 26px -22px rgba(246, 169, 59, 0.7);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.anatomy-bar:active {
+  transform: scale(0.985);
+  border-color: rgba(246, 169, 59, 0.6);
+}
+.anatomy-bar-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  max-width: 44px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 35%, rgba(246, 169, 59, 0.22), rgba(255, 255, 255, 0.04));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.anatomy-bar-icon img {
+  width: 40px;
+  height: 40px;
+  max-width: 40px;
+  max-height: 40px;
+  object-fit: contain;
+}
+.anatomy-bar-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.anatomy-bar-txt strong {
+  display: block;
+  font-size: 14px;
+  margin: 0;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.3;
+}
+.anatomy-bar-txt small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #9aa4b2;
+  line-height: 1.4;
+}
+.anatomy-bar-arrow {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(246, 169, 59, 0.14);
+  color: #ffc46b;
+  font-size: 16px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+/* ---------- بوابة كود قسم جسم الإنسان ---------- */
+.ya-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  display: none;
+  place-items: center;
+  padding: 18px;
+  background: rgba(6, 8, 11, 0.78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.ya-gate.open {
+  display: grid;
+}
+.ya-gate-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 22px 18px 18px;
+  border-radius: 24px;
+  border: 1px solid rgba(246, 169, 59, 0.3);
+  background: linear-gradient(180deg, #1a1f27 0%, #10141a 100%);
+  color: #f2f5f8;
+  font-family: 'Cairo', system-ui, sans-serif;
+  direction: rtl;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+}
+.ya-gate-x {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dfe5ec;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ya-gate-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  color: #ffcf8a;
+  background: rgba(246, 169, 59, 0.14);
+  border: 1px solid rgba(246, 169, 59, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.ya-gate-card h3 {
+  margin: 10px 0 0;
+  font-size: 19px;
+  font-weight: 900;
+  color: #fff;
+}
+.ya-gate-sub {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #9aa4b2;
+  font-weight: 600;
+}
+.ya-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.ya-gate-input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-family: 'Outfit', 'Cairo', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+  outline: none;
+}
+.ya-gate-input:focus {
+  border-color: rgba(246, 169, 59, 0.7);
+  background: rgba(246, 169, 59, 0.07);
+}
+.ya-gate-btn {
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f7b455, #e07f1c);
+  color: #1a1206;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ya-gate-btn:active {
+  transform: scale(0.98);
+}
+.ya-gate-msg {
+  min-height: 18px;
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #9aa4b2;
+}
+.ya-gate-msg.err {
+  color: #ff9b9b;
+}
+.ya-gate-msg.ok {
+  color: #8fe0b6;
+}
+.ya-gate-help {
+  margin: 6px 0 0;
+  font-size: 10px;
+  line-height: 1.7;
+  color: #6f7885;
+  font-weight: 700;
+}

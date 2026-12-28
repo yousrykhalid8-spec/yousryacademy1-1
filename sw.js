@@ -6,7 +6,7 @@
    ===================================================================== */
 'use strict';
 
-var CACHE = 'ysr-shell-v6';
+var CACHE = 'ysr-shell-v7';
 var STATIC = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-96.png', './icon-maskable-192.png', './icon-maskable-512.png', './logo-mark.webp', './logo-word.webp', './logo-word-dark.webp', './favicon-32.png'];
 
 self.addEventListener('install', function (event) {
